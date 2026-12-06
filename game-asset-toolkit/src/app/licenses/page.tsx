@@ -26,6 +26,7 @@ const components = [
   { name: "Next.js, React", license: "MIT", source: "https://github.com/vercel/next.js", used: "The site" },
   { name: "Lucide icons", license: "ISC", source: "https://github.com/lucide-icons/lucide", used: "The site" },
   { name: "Geist and Geist Mono fonts", license: "OFL-1.1", source: "https://github.com/vercel/geist-font", used: "The site" },
+  { name: "Bricolage Grotesque font", license: "OFL-1.1", source: "https://github.com/ateliertriay/bricolage", used: "Headlines and share images" },
 ];
 
 const texts = [

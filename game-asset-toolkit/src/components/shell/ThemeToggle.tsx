@@ -7,8 +7,8 @@ import { cn } from "@/lib/utils";
 
 const options: { value: ThemeChoice; label: string; icon: typeof Sun }[] = [
   { value: "system", label: "System", icon: Monitor },
-  { value: "light", label: "Light", icon: Sun },
-  { value: "dark", label: "Dark", icon: Moon },
+  { value: "light", label: "Day", icon: Sun },
+  { value: "dark", label: "Night burrow", icon: Moon },
 ];
 
 /**
@@ -54,7 +54,7 @@ export function ThemeToggle() {
         <Icon className="h-[18px] w-[18px]" aria-hidden />
       </button>
       {open && (
-        <div role="menu" aria-label="Theme" className="absolute right-0 top-[calc(100%+8px)] z-50 w-40 rounded-2xl border border-border bg-surface-elevated p-1.5 shadow-card">
+        <div role="menu" aria-label="Theme" className="absolute right-0 top-[calc(100%+10px)] z-50 w-44 rounded-2xl border-2 border-line bg-surface-elevated p-1.5 shadow-pop">
           {options.map((option, index) => {
             const checked = theme === option.value;
             return (
@@ -67,7 +67,7 @@ export function ThemeToggle() {
                 onClick={() => { setTheme(option.value); setOpen(false); button.current?.focus(); }}
                 className={cn(
                   "flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm transition",
-                  checked ? "bg-accent font-medium text-accent-foreground" : "text-foreground hover:bg-hover",
+                  checked ? "bg-accent font-semibold text-accent-foreground" : "text-foreground hover:bg-hover",
                 )}
               >
                 <option.icon className="h-4 w-4" aria-hidden />

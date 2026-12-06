@@ -584,6 +584,14 @@ export function getTool(id: ToolId): Tool {
 const popularIds: readonly ToolId[] = ["video-compressor", "image-compressor", "svg-to-png", "sprite-sheet-packer", "json-formatter", "jwt-decoder"];
 export const popularTools: readonly Tool[] = popularIds.map(getTool).filter((tool) => tool.status === "live");
 
+/**
+ * Shipped recently: these get a NEW sticker and the "Fresh from the burrow"
+ * strip on the home page. Prune entries after a couple of months.
+ */
+const freshIds: readonly ToolId[] = ["wav-to-ogg", "gif-to-sprite-sheet", "sprite-sheet-splitter", "pixel-art-scaler", "mp4-to-mp3", "mp3-to-ogg"];
+export const freshTools: readonly Tool[] = freshIds.map(getTool).filter((tool) => tool.status === "live");
+export const isFresh = (id: string) => (freshIds as readonly string[]).includes(id);
+
 export function getCategory(id: ToolCategory): Category {
   return categories.find((category) => category.id === id)!;
 }

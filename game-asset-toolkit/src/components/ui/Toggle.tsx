@@ -33,8 +33,8 @@ export default function Toggle({
       disabled={disabled}
       onClick={() => !disabled && onChange(!checked)}
       className={cn(
-        "relative inline-flex h-[28px] w-[48px] shrink-0 cursor-pointer items-center rounded-full transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-        checked ? "bg-primary" : "bg-border-strong",
+        "relative inline-flex h-[28px] w-[48px] shrink-0 cursor-pointer items-center rounded-full border-2 transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+        checked ? "border-pop-ink bg-primary" : "border-border-strong bg-muted",
         disabled && "cursor-not-allowed opacity-50",
         className
       )}
@@ -48,11 +48,11 @@ export default function Toggle({
           mass: 0.7,
         }}
         className={cn(
-          "pointer-events-none absolute top-[3px] flex h-[22px] w-[22px] items-center justify-center rounded-full bg-white",
-          "shadow-[0_1px_3px_rgba(0,0,0,0.15),0_1px_2px_rgba(0,0,0,0.1)]"
+          "pointer-events-none absolute top-[1px] flex h-[22px] w-[22px] items-center justify-center rounded-full border-2 bg-pop-cream",
+          checked ? "border-pop-ink" : "border-border-strong"
         )}
         style={{
-          left: checked ? 23 : 3,
+          left: checked ? 21 : 1,
         }}
       />
     </button>

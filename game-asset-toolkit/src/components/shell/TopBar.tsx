@@ -7,6 +7,7 @@ import { ChevronDown, Menu, Search, X } from "lucide-react";
 import { categories, getToolsByCategory } from "@/lib/tools";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
+import { categoryTone } from "@/components/brand/tones";
 import { CommandPalette } from "./CommandPalette";
 import { LogoMark } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
@@ -70,11 +71,12 @@ export function TopBar() {
 
   return (
     <>
-    <header className="sticky top-0 z-40 border-b border-border bg-background/85 backdrop-blur-md supports-[backdrop-filter]:bg-background/70">
-      <div className="mx-auto flex h-14 max-w-[1400px] items-center gap-1 px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="mr-3 flex shrink-0 items-center gap-2.5 rounded-lg" aria-label={`${site.name} home`}>
-          <LogoMark size={28} />
-          <span className="text-[15px] font-semibold tracking-[0.08em]">{site.name}</span>
+    <header className="sticky top-0 z-40 px-3 pt-3 sm:px-5">
+      {/* A floating comic panel rather than a full-width bar. */}
+      <div className="mx-auto flex h-14 max-w-[1360px] items-center gap-1 rounded-2xl border-2 border-line bg-surface-elevated/90 pl-2.5 pr-2 shadow-pop backdrop-blur-md supports-[backdrop-filter]:bg-surface-elevated/80 sm:pl-3">
+        <Link href="/" className="group mr-2 flex shrink-0 items-center gap-2 rounded-xl" aria-label={`${site.name} home`}>
+          <LogoMark size={32} className="transition-transform duration-200 group-hover:-rotate-6" />
+          <span className="display text-[22px] leading-none tracking-[-0.03em]">{site.name}</span>
         </Link>
 
         <button
@@ -84,7 +86,7 @@ export function TopBar() {
           aria-controls="tools-menu"
           onClick={() => setMenuOpen((open) => !open)}
           className={cn(
-            "hidden h-9 items-center gap-1 rounded-lg px-3 text-sm font-medium text-muted-foreground transition hover:bg-hover hover:text-foreground md:inline-flex",
+            "hidden h-9 items-center gap-1 rounded-xl px-3 text-sm font-semibold text-muted-foreground transition hover:bg-hover hover:text-foreground md:inline-flex",
             menuOpen && "bg-hover text-foreground",
           )}
         >
@@ -99,11 +101,11 @@ export function TopBar() {
           onClick={() => { setMenuOpen(false); setPaletteOpen(true); }}
           aria-label="Search tools"
           aria-keyshortcuts="Meta+K Control+K"
-          className="inline-flex h-9 items-center gap-2 rounded-lg px-2.5 text-sm text-muted-foreground transition hover:bg-hover hover:text-foreground md:w-64 md:border md:border-border md:bg-card md:px-3"
+          className="inline-flex h-9 items-center gap-2 rounded-xl px-2.5 text-sm text-muted-foreground transition hover:bg-hover hover:text-foreground md:w-64 md:border md:border-border md:bg-background md:px-3 md:hover:border-border-strong"
         >
           <Search className="h-[18px] w-[18px] md:h-4 md:w-4" aria-hidden />
           <span className="hidden flex-1 text-left md:inline">Search tools…</span>
-          <kbd className="hidden rounded border border-border bg-background px-1.5 py-0.5 font-sans text-[11px] md:inline" suppressHydrationWarning>{shortcut}</kbd>
+          <kbd className="hidden rounded-md border border-border bg-surface-elevated px-1.5 py-0.5 font-sans text-[11px] md:inline" suppressHydrationWarning>{shortcut}</kbd>
         </button>
 
         <ThemeToggle />
@@ -115,7 +117,7 @@ export function TopBar() {
           aria-controls="tools-menu"
           aria-label={menuOpen ? "Close menu" : "Open menu"}
           onClick={() => setMenuOpen((open) => !open)}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground transition hover:bg-hover hover:text-foreground md:hidden"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-muted-foreground transition hover:bg-hover hover:text-foreground md:hidden"
         >
           {menuOpen ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
         </button>
@@ -128,7 +130,7 @@ export function TopBar() {
         <div
           ref={panel}
           id="tools-menu"
-          className="fixed inset-x-0 bottom-0 top-14 z-40 overflow-y-auto border-t border-border bg-background md:inset-x-auto md:bottom-auto md:left-1/2 md:top-16 md:max-h-[min(640px,calc(100vh-88px))] md:w-[min(1080px,calc(100vw-48px))] md:-translate-x-1/2 md:rounded-2xl md:border md:bg-card md:shadow-card"
+          className="fixed inset-x-3 bottom-3 top-[78px] z-40 overflow-y-auto rounded-2xl border-2 border-line bg-surface-elevated shadow-pop-lg md:inset-x-auto md:bottom-auto md:left-1/2 md:top-[82px] md:max-h-[min(640px,calc(100vh-104px))] md:w-[min(1080px,calc(100vw-48px))] md:-translate-x-1/2"
         >
           <nav aria-label="All tools" className="grid gap-8 p-5 sm:grid-cols-2 md:p-6 lg:grid-cols-4">
             {categories.map((category) => {
@@ -136,9 +138,11 @@ export function TopBar() {
               if (!list.length) return null;
               return (
                 <div key={category.id} className="min-w-0">
-                  <Link href={category.href} onClick={() => closeMenu()} className="mb-2 flex items-center gap-2 rounded-md eyebrow hover:text-foreground">
-                    <category.icon className="h-3.5 w-3.5" aria-hidden />
-                    {category.label}
+                  <Link href={category.href} onClick={() => closeMenu()} className="group mb-3 flex items-center gap-2.5 rounded-lg">
+                    <span className={cn("flex h-7 w-7 items-center justify-center rounded-lg border-2 border-pop-ink text-pop-ink transition-transform group-hover:-rotate-6", categoryTone[category.id].pop)}>
+                      <category.icon className="h-3.5 w-3.5" strokeWidth={2.4} aria-hidden />
+                    </span>
+                    <span className="display text-[17px] tracking-[-0.015em] group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">{category.label}</span>
                   </Link>
                   <ul className="space-y-0.5">
                     {list.map((tool) => (

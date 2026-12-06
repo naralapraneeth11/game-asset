@@ -3,12 +3,13 @@
  * card and the footer, so change it here (and only here) before launch.
  */
 export const site = {
-  name: "RUYIX",
-  tagline: "Free browser tools, built by a game developer.",
-  headline: "Free tools for game and web developers.",
-  promise: "Everything runs in your browser; files never upload.",
+  name: "Rabbit",
+  /** The caption line under the name. */
+  tagline: "A warren of tools",
+  headline: "Free game asset tools.",
+  promise: "Everything runs on your device. Your files never leave the burrow.",
   description:
-    "Free browser tools for game and web developers: compress video and images, pack sprite sheets, convert SVG to PNG, format JSON and more. Files never upload.",
+    "A warren of free browser tools for game and web developers: sprite sheets, game audio, pixel art, video and images, JSON and more. Files never upload.",
   repository: "https://github.com/naralapraneeth11/game-asset",
   feedback: "https://github.com/naralapraneeth11/game-asset/issues/new",
   locale: "en_US",

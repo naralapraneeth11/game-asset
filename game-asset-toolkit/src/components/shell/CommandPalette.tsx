@@ -3,6 +3,8 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import { CornerDownLeft, Search } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { categoryTone } from "@/components/brand/tones";
 import { getCategory, searchTools, type Tool } from "@/lib/tools";
 import { navigateToTool } from "./ToolLink";
 
@@ -64,9 +66,9 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
       aria-label="Search tools"
       onCancel={(event) => { event.preventDefault(); onClose(); }}
       onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}
-      className="m-0 mx-auto mt-[12vh] w-[min(640px,calc(100vw-32px))] max-w-none overflow-hidden rounded-2xl border border-border bg-card p-0 text-foreground shadow-card backdrop:bg-[var(--overlay)] backdrop:backdrop-blur-sm"
+      className="m-0 mx-auto mt-[12vh] w-[min(640px,calc(100vw-32px))] max-w-none overflow-hidden rounded-2xl border-2 border-line bg-surface-elevated p-0 text-foreground shadow-pop-lg backdrop:bg-[var(--overlay)] backdrop:backdrop-blur-sm"
     >
-      <div className="flex items-center gap-3 border-b border-border px-4">
+      <div className="flex items-center gap-3 border-b-2 border-line px-4">
         <Search className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
         <input
           ref={input}
@@ -102,13 +104,13 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
             aria-selected={index === active}
             onMouseMove={() => { if (index !== active) setActive(index); }}
             onClick={() => go(tool)}
-            className="flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 aria-selected:bg-hover"
+            className="flex cursor-pointer items-center gap-3 rounded-xl border-2 border-transparent px-3 py-2 aria-selected:border-line aria-selected:bg-tone-carrot"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-foreground">
-              <tool.icon className="h-4 w-4" aria-hidden />
+            <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border-2 border-pop-ink text-pop-ink", categoryTone[tool.category].pop)}>
+              <tool.icon className="h-4 w-4" strokeWidth={2.2} aria-hidden />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-medium">{tool.name}</span>
+              <span className="block truncate text-sm font-semibold">{tool.name}</span>
               <span className="block truncate text-xs text-muted-foreground">{tool.tagline}</span>
             </span>
             <span className="hidden shrink-0 text-xs text-muted-foreground sm:block">{getCategory(tool.category).label}</span>

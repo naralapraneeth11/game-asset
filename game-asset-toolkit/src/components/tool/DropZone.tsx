@@ -3,6 +3,7 @@
 import { useRef, useState, type ReactNode, type RefObject } from "react";
 import { Upload } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { BunnyBurrow } from "@/components/brand/BunnyBurrow";
 import { buttonClass } from "./buttons";
 
 interface DropZoneProps {
@@ -27,7 +28,10 @@ interface DropZoneProps {
   className?: string;
 }
 
-/** The first zone of every file tool: drop, choose or paste files. */
+/**
+ * The first zone of every file tool: drop, choose or paste files. The bunny
+ * waits in its burrow and pops out while a file is dragged over.
+ */
 export function DropZone({ accept, multiple = true, disabled, onFiles, onDropTransfer, title, hint, icon, buttonLabel = "Choose files", actions, footer, compact, inputRef, className }: DropZoneProps) {
   const ownInput = useRef<HTMLInputElement>(null);
   const input = inputRef ?? ownInput;
@@ -55,8 +59,8 @@ export function DropZone({ accept, multiple = true, disabled, onFiles, onDropTra
       }}
       className={cn(
         "relative rounded-3xl border-2 border-dashed border-border-strong bg-surface transition-colors",
-        "data-[dragging]:border-accent data-[dragging]:bg-accent-soft",
-        compact ? "flex flex-wrap items-center gap-3 px-4 py-3 sm:px-5" : "flex flex-col items-center px-6 py-12 text-center sm:py-16",
+        "data-[dragging]:border-solid data-[dragging]:border-line data-[dragging]:bg-tone-butter",
+        compact ? "flex flex-wrap items-center gap-3 px-4 py-3 sm:px-5" : "flex flex-col items-center px-6 pb-12 pt-8 text-center sm:pb-14 sm:pt-10",
         className,
       )}
     >
@@ -82,8 +86,14 @@ export function DropZone({ accept, multiple = true, disabled, onFiles, onDropTra
         </>
       ) : (
         <>
-          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-muted text-foreground">{icon ?? <Upload className="h-6 w-6" aria-hidden />}</span>
-          <h2 className="mt-5 text-lg font-semibold tracking-tight">{dragging ? "Drop to add" : title}</h2>
+          <div className="relative">
+            <BunnyBurrow width={150} rise={dragging ? 1.08 : 0.84} mood={dragging ? "happy" : "idle"} />
+            {/* The tool's own icon, as a sticker beside the burrow. */}
+            <span aria-hidden className="absolute -right-9 top-1 flex h-10 w-10 rotate-12 items-center justify-center rounded-xl border-2 border-pop-ink bg-pop-butter text-pop-ink shadow-pop [&_svg]:h-5 [&_svg]:w-5">
+              {icon ?? <Upload aria-hidden />}
+            </span>
+          </div>
+          <h2 className="display mt-5 text-[22px]">{dragging ? "Drop it in the burrow!" : title}</h2>
           {hint && <p className="mt-1.5 max-w-md text-sm text-muted-foreground">{hint}</p>}
           <div className="mt-6 flex flex-wrap justify-center gap-2.5">
             <button type="button" className={buttonClass("primary", "lg")} disabled={disabled} onClick={() => input.current?.click()}>

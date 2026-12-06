@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/lib/theme";
 import { site } from "@/lib/site";
@@ -8,13 +8,20 @@ import { ogImage, siteOrigin } from "@/lib/seo";
 import { TopBar } from "@/components/shell/TopBar";
 import { Footer } from "@/components/shell/Footer";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Bricolage for headlines and stickers, Geist for reading, Geist Mono for code.
+const display = Bricolage_Grotesque({
+  variable: "--font-display",
+  subsets: ["latin"],
+  axes: ["opsz"],
+});
+
+const body = Geist({
+  variable: "--font-body",
   subsets: ["latin"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const mono = Geist_Mono({
+  variable: "--font-mono",
   subsets: ["latin"],
 });
 
@@ -40,8 +47,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#edece8" },
-    { media: "(prefers-color-scheme: dark)", color: "#1c1b1a" },
+    { media: "(prefers-color-scheme: light)", color: "#fff8ef" },
+    { media: "(prefers-color-scheme: dark)", color: "#15111d" },
   ],
 };
 
@@ -70,11 +77,11 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className={`${geistSans.variable} ${geistMono.variable} flex min-h-screen flex-col font-sans antialiased`}>
+      <body className={`${display.variable} ${body.variable} ${mono.variable} flex min-h-screen flex-col font-sans antialiased`}>
         <ThemeProvider>
           <a
             href="#main"
-            className="fixed left-3 top-3 z-[60] -translate-y-[200%] rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground focus:translate-y-0"
+            className="fixed left-3 top-3 z-[60] -translate-y-[200%] rounded-lg border-2 border-pop-ink bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-pop focus:translate-y-0"
           >
             Skip to content
           </a>
