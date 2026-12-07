@@ -1,26 +1,34 @@
 import { ArrowUpRight } from "lucide-react";
-import type { Tool } from "@/lib/tools";
+import { isFresh, type Tool } from "@/lib/tools";
 import { ToolLink } from "@/components/shell/ToolLink";
+import { categoryTone } from "@/components/brand/tones";
 import { cn } from "@/lib/utils";
 
-/** Icon, tool name, and one line naming the job. */
+/**
+ * Icon, tool name, and one line naming the job. Outlined and flat at rest so
+ * a grid of them stays calm; it lifts into a comic panel under the pointer.
+ */
 export function ToolCard({ tool, className }: { tool: Tool; className?: string }) {
+  const fresh = isFresh(tool.id);
   return (
     <ToolLink
       tool={tool}
       className={cn(
-        "group relative flex items-start gap-3.5 rounded-2xl border border-border-subtle bg-surface p-4 transition-[border-color,background-color,transform] duration-200 hover:-translate-y-px hover:border-border-strong hover:bg-surface-elevated",
+        "panel-press group relative flex items-start gap-3.5 rounded-2xl border-2 border-line bg-surface-elevated p-4",
         className,
       )}
     >
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-muted text-foreground transition-colors group-hover:text-accent-text">
-        <tool.icon className="h-[18px] w-[18px]" aria-hidden />
+      <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border-2 border-pop-ink text-pop-ink transition-transform duration-200 group-hover:-rotate-6 group-hover:scale-105", categoryTone[tool.category].pop)}>
+        <tool.icon className="h-5 w-5" strokeWidth={2.2} aria-hidden />
       </span>
-      <span className="min-w-0 flex-1 pr-4">
-        <span className="block text-[15px] font-semibold leading-snug tracking-[-0.01em] text-foreground">{tool.name}</span>
+      <span className="min-w-0 flex-1 pr-5">
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="text-[15px] font-semibold leading-snug tracking-[-0.01em] text-foreground">{tool.name}</span>
+          {fresh && <span className="sticker bg-pop-carrot !px-1.5 !py-px !text-[10px] !shadow-none">New</span>}
+        </span>
         <span className="mt-1 block text-[13px] leading-relaxed text-muted-foreground">{tool.tagline}</span>
       </span>
-      <ArrowUpRight className="absolute right-3.5 top-3.5 h-4 w-4 text-accent-text opacity-0 transition-opacity group-hover:opacity-100" aria-hidden />
+      <ArrowUpRight className="absolute right-3.5 top-3.5 h-4 w-4 text-muted-foreground transition-[color,transform] duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground" aria-hidden />
     </ToolLink>
   );
 }

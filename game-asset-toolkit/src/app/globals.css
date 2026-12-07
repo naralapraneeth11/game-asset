@@ -3,68 +3,88 @@
 @tailwind utilities;
 
 /*
- * The only source of color in the app. Components use these variables
- * (directly or through the Tailwind theme), never hard-coded palette values.
- */
-/*
- * The design system: the only source of color in the app.
+ * The Rabbit design system: the only source of color in the app.
  *
- * Two visual themes, Light and Dark ("System" just picks one). Orange is the
- * only chromatic color; everything else is a warm neutral. Status colors and
- * code highlighting are mapped onto orange and neutrals too: before adding any
- * other hue, ask whether it can be orange, and if not, use a neutral.
+ * Two visual themes, Day (cream paper) and Night burrow (deep lavender);
+ * "System" just picks one. Components use these variables, directly or
+ * through the Tailwind theme, never hard-coded palette values.
+ *
+ * Three families of color:
+ * - Neutrals (background, surface, foreground, border...) do the quiet work.
+ * - Carrot (--accent) is the brand: primary buttons, selection, focus.
+ * - Tones are soft panel fills that adapt per theme; pops are the vivid
+ *   sticker colors, identical in both themes and always paired with
+ *   --pop-ink text.
+ *
+ * Comic geometry: --line is the thick outline color and --pop-shadow the
+ * hard offset shadow. Keep them for cards, stickers and buttons; the tool
+ * work areas stay calm with the thin --border.
  */
 :root {
   color-scheme: light;
 
-  /* Warm stone neutrals */
-  --background: #edece8;
-  --surface: #f7f6f3;
+  /* Cream paper neutrals */
+  --background: #fff8ef;
+  --surface: #fffcf6;
   --surface-elevated: #ffffff;
-  --muted: #e4e3de;
-  --hover: #efeeea;
-  --foreground: #161616;
-  --muted-foreground: #5c5a55;
-  --border: #dcdbd5;
-  --border-subtle: #e6e5e0;
-  --border-strong: #c4c3bd;
+  --muted: #f5ecdd;
+  --hover: #f7efe2;
+  --foreground: #16120e;
+  --muted-foreground: #5e5549;
+  --border: #e6dac6;
+  --border-subtle: #efe6d6;
+  --border-strong: #cbbba1;
 
-  /* Snap Orange */
-  --accent: #ff6a00;
-  --accent-hover: #f26200;
-  --accent-active: #db5700;
-  /* Near-black on orange: 6.9:1. White on this orange would fail contrast. */
-  --accent-foreground: #160a00;
-  --accent-soft: #ffe7d4;
-  /* Orange dark enough for small text and icons on the light surfaces (4.7:1). */
-  --accent-text: #b04600;
+  /* Carrot */
+  --accent: #ff6a2b;
+  --accent-hover: #ff7c43;
+  --accent-active: #ef5a1b;
+  /* Ink on carrot: 6.5:1. White on carrot would fail contrast. */
+  --accent-foreground: #16120e;
+  --accent-soft: #ffe2d2;
+  /* Carrot dark enough for small text on cream (5:1). */
+  --accent-text: #b4431a;
   /* Focus rings keep 3:1 against the page. */
-  --ring: #e05a00;
+  --ring: #e3541a;
 
-  /* Status, inside the orange + neutral system */
-  --success: var(--accent-text);
-  --warning: var(--accent-text);
-  --danger: #9c2f00;
+  /* Tones: soft panel fills, ink text */
+  --tone-lavender: #ece3ff;
+  --tone-butter: #fff0b8;
+  --tone-mint: #d6f5e4;
+  --tone-pink: #ffdbe8;
+  --tone-carrot: #ffe2d2;
+
+  /* Comic geometry */
+  --line: #16120e;
+  --pop-shadow-color: #16120e;
+  --pop-shadow: 3px 3px 0 var(--pop-shadow-color);
+  --pop-shadow-lg: 5px 5px 0 var(--pop-shadow-color);
+
+  /* Status */
+  --success: #1d7348;
+  --warning: #8a5300;
+  --danger: #b8261b;
 
   /* Code: JSON syntax and regex match highlights */
-  --syntax-key: #161616;
-  --syntax-string: #b04600;
-  --syntax-number: #7a4a22;
-  --syntax-literal: #5c5a55;
-  --highlight: #ffd9bd;
-  --highlight-foreground: #3a1a00;
+  --syntax-key: #16120e;
+  --syntax-string: #b4431a;
+  --syntax-number: #6440c8;
+  --syntax-literal: #5e5549;
+  --highlight: #ffe27a;
+  --highlight-foreground: #16120e;
 
-  --overlay: rgb(22 20 18 / 0.4);
-  --shadow: 0 1px 2px rgb(40 32 20 / 0.05), 0 12px 32px rgb(40 32 20 / 0.08);
-  --scrollbar: #cfcec8;
-  --scrollbar-hover: #a8a6a0;
-  --selection: rgb(255 106 0 / 0.22);
+  --overlay: rgb(22 18 14 / 0.42);
+  --shadow: 0 1px 2px rgb(60 40 20 / 0.05), 0 14px 36px rgb(60 40 20 / 0.09);
+  --scrollbar: #ddd0ba;
+  --scrollbar-hover: #b9a98f;
+  --selection: rgb(255 106 43 / 0.24);
+  --paper-opacity: 0.05;
 
   /* Geometry, shared by every component */
-  --radius-sm: 10px;
-  --radius: 14px;
-  --radius-lg: 20px;
-  --radius-xl: 28px;
+  --radius-sm: 12px;
+  --radius: 16px;
+  --radius-lg: 22px;
+  --radius-xl: 30px;
 
   /* Aliases kept for existing components */
   --card: var(--surface);
@@ -77,45 +97,68 @@
   --primary-soft: var(--accent-soft);
 }
 
+/* Pops: vivid sticker colors. The same in both themes, always with ink text. */
+:root,
+.dark {
+  --pop-ink: #16120e;
+  --pop-carrot: #ff6a2b;
+  --pop-butter: #ffd84d;
+  --pop-lavender: #b8a1ff;
+  --pop-mint: #7fe0ae;
+  --pop-pink: #ff9ec5;
+  --pop-cream: #fff8ef;
+}
+
+/* Night burrow */
 .dark {
   color-scheme: dark;
 
-  /* Warm charcoal, built from neighbouring tones rather than pure black */
-  --background: #1c1b1a;
-  --surface: #242322;
-  --surface-elevated: #2c2b29;
-  --muted: #302f2c;
-  --hover: #2e2d2b;
-  --foreground: #f2f1ee;
-  --muted-foreground: #aba8a2;
-  --border: #383735;
-  --border-subtle: #2f2e2c;
-  --border-strong: #4d4b47;
+  --background: #15111d;
+  --surface: #1c1726;
+  --surface-elevated: #241e30;
+  --muted: #2b2438;
+  --hover: #2a2335;
+  --foreground: #f5effb;
+  --muted-foreground: #b2a8c3;
+  --border: #393049;
+  --border-subtle: #2e2740;
+  --border-strong: #554a69;
 
-  --accent: #ff6a00;
-  --accent-hover: #ff7d24;
-  --accent-active: #e85f00;
-  --accent-foreground: #160a00;
-  --accent-soft: #3a2415;
-  --accent-text: #ff9045;
-  --ring: #ff7a1a;
+  --accent: #ff6a2b;
+  --accent-hover: #ff8048;
+  --accent-active: #f05d1e;
+  --accent-foreground: #16120e;
+  --accent-soft: #3d2216;
+  --accent-text: #ff9a6b;
+  --ring: #ff7f4a;
 
-  --success: var(--accent-text);
-  --warning: var(--accent-text);
-  --danger: #ff8a5c;
+  --tone-lavender: #2c2347;
+  --tone-butter: #372e14;
+  --tone-mint: #15302a;
+  --tone-pink: #3a1b2e;
+  --tone-carrot: #3d2216;
 
-  --syntax-key: #f2f1ee;
-  --syntax-string: #ff9a55;
-  --syntax-number: #e8b48a;
-  --syntax-literal: #aba8a2;
-  --highlight: #5a2f10;
-  --highlight-foreground: #ffe2cc;
+  /* At night the outlines turn to chalk and the shadows sink into the burrow. */
+  --line: #d9cfe9;
+  --pop-shadow-color: #07050b;
 
-  --overlay: rgb(0 0 0 / 0.55);
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 12px 32px rgb(0 0 0 / 0.35);
-  --scrollbar: #45433f;
-  --scrollbar-hover: #5c5a55;
-  --selection: rgb(255 122 26 / 0.32);
+  --success: #6ee0a4;
+  --warning: #ffc861;
+  --danger: #ff8c7d;
+
+  --syntax-key: #f5effb;
+  --syntax-string: #ffa47a;
+  --syntax-number: #c4b0ff;
+  --syntax-literal: #b2a8c3;
+  --highlight: #5b4a12;
+  --highlight-foreground: #fff3c4;
+
+  --overlay: rgb(5 3 9 / 0.6);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 14px 36px rgb(0 0 0 / 0.4);
+  --scrollbar: #3f3651;
+  --scrollbar-hover: #5c5072;
+  --selection: rgb(255 127 74 / 0.32);
+  --paper-opacity: 0.06;
 }
 
 * {
@@ -126,22 +169,41 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  background: var(--background);
 }
 
 html,
 body {
   max-width: 100vw;
   overflow-x: hidden;
-  background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-body), system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+/*
+ * Paper grain over the page, behind all content. A tiny tiled SVG, so it
+ * costs nothing to scroll. Only <html> paints the page color, so this
+ * negative layer sits between it and everything else.
+ */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--paper-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.dark body::before {
+  filter: invert(1);
+}
+
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
@@ -150,7 +212,7 @@ body {
 
 ::-webkit-scrollbar-thumb {
   background: var(--scrollbar);
-  border-radius: 3px;
+  border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
@@ -175,12 +237,129 @@ input[type="radio"] {
 
 /* Small uppercase mono label, as used for section eyebrows. */
 .eyebrow {
-  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-family: var(--font-mono), ui-monospace, monospace;
   font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--muted-foreground);
+}
+
+@layer components {
+  /* Heavy display lettering for headlines. */
+  .display {
+    font-family: var(--font-display), var(--font-body), system-ui, sans-serif;
+    font-weight: 800;
+    font-variation-settings: "opsz" 96;
+    letter-spacing: -0.022em;
+    line-height: 0.98;
+  }
+
+  /* A comic panel: thick outline, hard offset shadow. */
+  .panel {
+    border: 2px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--pop-shadow-lg);
+  }
+
+  /* Lifts toward the light on hover and presses flat on click. */
+  .panel-press {
+    transition: transform 160ms cubic-bezier(0.3, 0.7, 0.4, 1), box-shadow 160ms cubic-bezier(0.3, 0.7, 0.4, 1);
+  }
+  .panel-press:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 7px 7px 0 var(--pop-shadow-color);
+  }
+  .panel-press:active {
+    transform: translate(3px, 3px);
+    box-shadow: 0 0 0 var(--pop-shadow-color);
+    transition-duration: 60ms;
+  }
+
+  /* Die-cut sticker label. Pair with a bg-pop-* class. */
+  .sticker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    border: 2px solid var(--pop-ink);
+    border-radius: 999px;
+    padding: 0.28em 0.8em;
+    color: var(--pop-ink);
+    font-family: var(--font-display), var(--font-body), sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    line-height: 1.2;
+    text-transform: uppercase;
+    white-space: nowrap;
+    box-shadow: 2px 2px 0 var(--pop-shadow-color);
+  }
+
+  /* Halftone dots, as printed in old comics. Set the dot color with `color`. */
+  .halftone {
+    background-image: radial-gradient(currentColor 1.15px, transparent 1.4px);
+    background-size: 9px 9px;
+  }
+
+  /* A highlighter stroke behind a word in a headline. Set --marker for its color. */
+  .marker {
+    position: relative;
+    display: inline-block;
+    padding: 0 0.16em;
+    color: var(--pop-ink);
+    isolation: isolate;
+  }
+  .marker::before {
+    content: "";
+    position: absolute;
+    inset: 0.1em -0.02em 0.02em;
+    z-index: -1;
+    border: 0.05em solid var(--pop-ink);
+    border-radius: 0.16em;
+    background: var(--marker, var(--pop-carrot));
+    box-shadow: 0.06em 0.06em 0 var(--pop-shadow-color);
+    transform: rotate(-1.6deg);
+  }
+}
+
+/* The mascot's idle life. Every loop stops for people who prefer reduced motion. */
+@keyframes bunny-blink {
+  0%, 93%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.1); }
+}
+@keyframes bunny-ear {
+  0%, 78%, 100% { transform: rotate(0deg); }
+  82% { transform: rotate(10deg); }
+  86% { transform: rotate(-3deg); }
+  90% { transform: rotate(5deg); }
+  94% { transform: rotate(0deg); }
+}
+@keyframes bunny-breathe {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(1.018, 0.982); }
+}
+@keyframes bunny-hop {
+  0%, 100% { transform: translateY(0) scale(1.05, 0.95); }
+  14% { transform: translateY(0) scale(0.96, 1.05); }
+  46% { transform: translateY(-30%) scale(0.98, 1.03); }
+  80% { transform: translateY(0) scale(1.07, 0.92); }
+}
+@keyframes bunny-hop-shadow {
+  0%, 14%, 80%, 100% { transform: scale(1); opacity: 1; }
+  46% { transform: scale(0.62); opacity: 0.45; }
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+  50% { transform: translateY(-7px) rotate(var(--r, 0deg)); }
+}
+@keyframes sticker-in {
+  0% { transform: scale(0.3) rotate(-24deg); opacity: 0; }
+  60% { transform: scale(1.14) rotate(-4deg); opacity: 1; }
+  100% { transform: scale(1) rotate(-8deg); opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {

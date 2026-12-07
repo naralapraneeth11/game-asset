@@ -51,9 +51,9 @@ export const privacyNote =
   "Your files never leave this device. Everything runs in your browser with WebAssembly and web workers, so nothing is uploaded, logged or stored on a server, and closing the tab clears it.";
 
 export const homeSeo = {
-  title: "RUYIX – Free Tools for Game and Web Developers",
+  title: "Rabbit – Free Game Asset & Developer Tools, No Uploads",
   description:
-    "Free browser tools for game and web developers: compress video and images, pack sprite sheets, convert SVG to PNG, format JSON. Files never upload.",
+    "Rabbit is a warren of free tools for game devs: sprite sheets, WAV to OGG, pixel art, GIFs, video and image compression. Files never leave your device.",
 } as const;
 
 export const toolSeo = {

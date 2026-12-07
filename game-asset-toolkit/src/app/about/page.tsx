@@ -14,7 +14,7 @@ export const metadata: Metadata = pageMetadata({
 
 export default function AboutPage() {
   return (
-    <ContentPage title={`About ${site.name}`} path="/about" intro={site.tagline}>
+    <ContentPage title={`About ${site.name}`} path="/about" intro={`${site.tagline}: free browser tools for game and web developers, built by a game developer.`}>
       <section>
         <h2>Why this exists</h2>
         <p>

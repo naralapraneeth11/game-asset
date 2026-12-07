@@ -48,12 +48,15 @@ export function ResultList({ items, onDownloadAll, downloadAllBusy, footer, titl
   const single = items.length === 1;
 
   return (
-    <section aria-label="Results" className="overflow-hidden rounded-2xl border border-border bg-card">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-4 border-b border-border px-5 py-5">
+    <section aria-label="Results" className="panel overflow-hidden bg-surface-elevated">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-4 border-b-2 border-line bg-tone-mint px-5 py-5">
         <div className="min-w-0 flex-1">
-          <p className="eyebrow">{title}</p>
+          <p className="flex items-center gap-2.5">
+            <span className="sticker bg-pop-mint [animation:sticker-in_0.5s_ease-out_both]">Done!</span>
+            {title !== "Done" && <span className="eyebrow">{title}</span>}
+          </p>
           {compare ? (
-            <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xl font-semibold tracking-tight tabular-nums">
+            <p className="mt-2.5 flex flex-wrap items-center gap-x-2 font-display text-[22px] font-bold tracking-[-0.01em] tabular-nums">
               <span className="text-muted-foreground line-through decoration-1">{formatBytes(before)}</span>
               <ArrowRight className="h-4 w-4 text-muted-foreground" aria-hidden />
               <span className="sr-only">to</span>
@@ -61,7 +64,7 @@ export function ResultList({ items, onDownloadAll, downloadAllBusy, footer, titl
               <Saved before={before} after={after} className="text-base" />
             </p>
           ) : (
-            <p className="mt-1 text-xl font-semibold tracking-tight tabular-nums">{single ? items[0].name : `${items.length} files`} · {formatBytes(after)}</p>
+            <p className="mt-2.5 font-display text-[22px] font-bold tracking-[-0.01em] tabular-nums">{single ? items[0].name : `${items.length} files`} · {formatBytes(after)}</p>
           )}
         </div>
         {single ? (

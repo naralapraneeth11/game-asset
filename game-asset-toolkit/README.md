@@ -1,4 +1,4 @@
-# RUYIX: free browser tools for game and web developers
+# Rabbit: a warren of free browser tools for game and web developers
 
 Compress video and images, pack sprite sheets, turn SVG into PNGs, favicons and app icons, and format JSON, with everything
 running in the browser. Files never upload: codecs such as FFmpeg, MozJPEG, libwebp, libavif and OxiPNG are compiled to
@@ -39,7 +39,7 @@ The rule: nothing visible on the site pretends to work.
 ```
 src/
   app/
-    layout.tsx                 metadataBase, "%s | RUYIX" title template, top bar, footer
+    layout.tsx                 metadataBase, "%s | Rabbit" title template, top bar, footer
     page.tsx                   Home: hero, search, popular tools, all tools by category
     sitemap.ts  robots.ts      Generated from the registry (live tools only)
     icon.svg  apple-icon.tsx   Brand mark
@@ -92,8 +92,12 @@ Start new tools with `status: "hidden"` and flip to `"live"` once they work end 
 - **Image Compressor offline mode.** The service worker scope (`Offline.tsx`) and `ROUTE` (`engine/offline-sw.js`) must match the
   page path.
 - **Renamed or removed URLs.** After launch, every change needs a 301 in `LEGACY_REDIRECTS` (`src/lib/routes.ts`).
-- **Colors.** `src/app/globals.css` is the only source of color. The brand orange (`--brand`, `--primary`) is used for primary
-  buttons (with near-black text for contrast), focus rings (`--ring`) and the logo.
+- **Colors.** `src/app/globals.css` is the only source of color: neutrals, carrot (`--accent`) for primary buttons (always with
+  ink text for contrast), focus rings and the logo, soft `--tone-*` panel fills and vivid `--pop-*` sticker colors. Each tool
+  category wears one color (`src/components/brand/tones.ts`). Comic outlines (`--line`) and hard shadows (`.panel`) frame
+  cards and buttons; tool work areas stay calm with the thin `--border`.
+- **Brand.** The bunny mascot is pure SVG (`src/components/brand/Bunny.tsx`). The logo geometry in `Logo.tsx` is repeated in
+  `src/app/icon.svg`. Share images use the bundled font in `src/app/og/fonts/`.
 - **Privacy claims.** The site says it has no analytics and no cookies. If you add cookie-free page-view analytics, update
   `/privacy`, the SVG tool's About notes and `src/tools/developer/README.md`, and never send file names or contents.
 

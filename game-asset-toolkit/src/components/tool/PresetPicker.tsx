@@ -59,16 +59,16 @@ export function PresetPicker<T extends string | number>({ label, options, value,
             onClick={() => onChange(checked && allowEmpty ? null : option.value)}
             onKeyDown={(event) => onKeyDown(event, position)}
             className={cn(
-              "border text-left transition-[border-color,background-color,box-shadow] disabled:cursor-not-allowed disabled:opacity-50",
-              size === "lg" ? "rounded-2xl px-4 py-3.5" : "h-9 rounded-full px-4 text-[13px] font-medium",
+              "border-2 text-left transition-[border-color,background-color,box-shadow,transform] duration-150 disabled:cursor-not-allowed disabled:opacity-50",
+              size === "lg" ? "rounded-2xl px-4 py-3.5" : "h-9 rounded-full px-4 text-[13px] font-semibold",
               checked
-                ? "border-accent bg-accent text-accent-foreground"
-                : "border-border bg-surface hover:border-border-strong",
+                ? "border-pop-ink bg-accent text-accent-foreground shadow-pop"
+                : "border-border bg-surface-elevated hover:border-line",
             )}
           >
             {size === "lg" ? (
               <>
-                <span className="block text-[15px] font-medium">{option.label}</span>
+                <span className="block text-[15px] font-semibold">{option.label}</span>
                 {option.hint && <span className={cn("mt-0.5 block text-[13px]", checked ? "text-accent-foreground/75" : "text-muted-foreground")}>{option.hint}</span>}
               </>
             ) : option.label}
