@@ -30,7 +30,7 @@ export function Panel({ title, actions, children, className, bodyClassName }: { 
 export function Field({ label, hint, children, className }: { label: string; hint?: ReactNode; children: (id: string, describedBy?: string) => ReactNode; className?: string }) {
   const id = useId();
   return (
-    <div className={cn("grid content-start gap-1.5", className)}>
+    <div className={cn("grid min-w-0 content-start gap-1.5", className)}>
       <label htmlFor={id} className="text-[13px] font-medium text-foreground/85">{label}</label>
       {children(id, hint ? `${id}-hint` : undefined)}
       {hint && <p id={`${id}-hint`} className="text-xs leading-relaxed text-muted-foreground">{hint}</p>}

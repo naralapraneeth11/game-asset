@@ -13,6 +13,7 @@ import {
   Fingerprint,
   Film,
   Gamepad2,
+  Grid2x2,
   Globe,
   Grid3X3,
   ImageDown,
@@ -22,6 +23,7 @@ import {
   Link2,
   LockKeyhole,
   Minimize2,
+  Mountain,
   Palette,
   Regex,
   Scissors,
@@ -29,6 +31,7 @@ import {
   Scaling,
   ShieldCheck,
   Shuffle,
+  Type,
   FileImage,
   type LucideIcon,
 } from "lucide-react";
@@ -614,6 +617,36 @@ const definitions = [
     keywords: ["trim audio", "cut audio", "audio cutter", "loop", "seamless loop", "crossfade", "fade", "normalize", "silence", "wav", "ogg", "mp3"],
     status: "live",
   },
+  {
+    id: "bitmap-font-generator",
+    name: "Bitmap Font Generator",
+    shortName: "Bitmap Font",
+    tagline: "TTF or OTF to a PNG atlas with BMFont .fnt, XML or JSON",
+    icon: Type,
+    category: "game-dev",
+    keywords: ["bitmap font", "bmfont", "fnt", "font atlas", "ttf", "otf", "kerning", "pixel font", "godot", "phaser", "pixijs", "libgdx"],
+    status: "live",
+  },
+  {
+    id: "seamless-texture-maker",
+    name: "Seamless Texture Maker",
+    shortName: "Seamless Texture",
+    tagline: "Make photos and textures tile without visible seams",
+    icon: Grid2x2,
+    category: "game-dev",
+    keywords: ["seamless", "tileable", "texture", "tile", "repeat", "pattern", "mirror", "offset", "ground", "background"],
+    status: "live",
+  },
+  {
+    id: "normal-map-generator",
+    name: "Normal Map Generator",
+    shortName: "Normal Map",
+    tagline: "Normal maps for 2D lighting, with a live light preview",
+    icon: Mountain,
+    category: "game-dev",
+    keywords: ["normal map", "2d lighting", "sprite", "height map", "bump map", "bevel", "opengl", "directx", "godot", "unity", "pixel art"],
+    status: "live",
+  },
 ] as const satisfies readonly ToolDefinition[];
 
 export type ToolId = (typeof definitions)[number]["id"];
@@ -643,7 +676,7 @@ export const popularTools: readonly Tool[] = popularIds.map(getTool).filter((too
  * Shipped recently: these get a NEW sticker and the "Fresh from the burrow"
  * strip on the home page. Prune entries after a couple of months.
  */
-const freshIds: readonly ToolId[] = ["sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif", "tileset-extruder", "sprite-trimmer", "wav-to-ogg"];
+const freshIds: readonly ToolId[] = ["bitmap-font-generator", "seamless-texture-maker", "normal-map-generator", "sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif"];
 export const freshTools: readonly Tool[] = freshIds.map(getTool).filter((tool) => tool.status === "live");
 export const isFresh = (id: string) => (freshIds as readonly string[]).includes(id);
 
