@@ -1750,6 +1750,50 @@ export const toolSeo = {
       "pixel art palette converter"
     ]
   },
+  "autotile-generator": {
+    "title": "47-Tile Autotile Generator for Godot & Tiled",
+    "description": "Turn an RPG Maker A2 or 3 × 3 template into all 47 autotiles, with a Godot 4 TileSet, a Tiled terrain set and a JSON lookup. Paint to test. No upload.",
+    "h1": "Generate autotiles from a small template",
+    "intro": "Draw a few tiles and get the whole set. Every one of the 47 blob tiles is built from quarters of your template, with terrain files that let Godot 4 and Tiled paint them for you.",
+    "steps": [
+      "Drop an RPG Maker A2 block or sheet, or a 3 × 3 island with a 2 × 2 inner-corner block.",
+      "Check the tile size and the colored guide, which shows the part each tile is built from.",
+      "Paint on the test map and watch edges, corners and paths connect.",
+      "Download the PNG with a Godot TileSet, a Tiled tileset or JSON, or everything as a ZIP."
+    ],
+    "faq": [
+      {
+        "q": "How do I use it in Godot 4?",
+        "a": "Put the PNG and the .tres file in the same folder of your project and use the .tres as a TileMapLayer's tile set. The terrain is already set up, so pick it in the Terrains tab and paint. For pixel art, set the texture filter to Nearest."
+      },
+      {
+        "q": "What is the difference between 47 and 16 tiles?",
+        "a": "The 47-tile set also checks diagonal neighbors, so it draws inner corners where ground wraps around a gap. The 16-tile set only looks at the four sides, which is simpler but cannot show inner corners."
+      },
+      {
+        "q": "Can it convert RPG Maker autotiles?",
+        "a": "Yes. Drop an RPG Maker MV or MZ A2 sheet and every autotile on it becomes its own terrain, with empty slots skipped. It also turns the simple template into an A2 block for RPG Maker."
+      },
+      {
+        "q": "How should I draw the simple template?",
+        "a": "Draw a 3 × 3 island with its corners and edges, and beside it a 2 × 2 block of ground with a small hole where the four tiles meet. Keep borders the same distance from every tile edge, and try the sample to see one."
+      },
+      {
+        "q": "Why must the tile size be even?",
+        "a": "Each tile is assembled from four quarter tiles, so it has to split evenly in half. 16, 24, 32 and 48 px all work."
+      }
+    ],
+    "searches": [
+      "autotile generator",
+      "47 tile tileset generator",
+      "blob tileset generator",
+      "godot autotile",
+      "godot terrain tileset",
+      "rpg maker autotile to godot",
+      "tiled terrain set",
+      "wang tiles generator"
+    ]
+  },
 } as const satisfies Record<ToolId, ToolSeo>;
 
 export const hubSeo = {
