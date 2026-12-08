@@ -1361,6 +1361,215 @@ export const toolSeo = {
     ],
     searches: ["color converter", "hex to rgb", "rgb to hex", "hex to hsl", "oklch converter"],
   },
+  "sprite-sheet-to-gif": {
+    "title": "Sprite Sheet to GIF – Animation Previewer",
+    "description": "Preview a sprite sheet animation in your browser, set frame rate, ping-pong and scale, then export a looping GIF with transparency. No upload or watermark.",
+    "h1": "Turn a sprite sheet into an animated GIF",
+    "intro": "Watch your frames play the moment you drop a sheet. Tune the frame rate, step through frames with onion skin, then export a pixel-perfect GIF for devlogs, itch.io pages and social posts.",
+    "steps": [
+      "Choose a PNG, WebP or JPEG sprite sheet; strips of square frames are detected automatically.",
+      "Check the grid, then set the frame rate, ping-pong, loop count and scale while the preview plays.",
+      "Choose a transparent or solid background and press Export GIF.",
+      "Watch the finished GIF on the page, then download it."
+    ],
+    "faq": [
+      {
+        "q": "Will my pixel art stay sharp?",
+        "a": "Yes. Frames are scaled by whole numbers with nearest-neighbor sampling, and when the sheet uses 255 colors or fewer every color is kept exactly. Larger palettes are reduced to the 256 colors GIF allows."
+      },
+      {
+        "q": "Why is the frame rate capped at 50 fps?",
+        "a": "GIF stores delays in hundredths of a second, and browsers slow any delay under 20 ms down to 100 ms. The exporter also spreads rounding across frames, so 12 fps really averages 12 fps."
+      },
+      {
+        "q": "Does the GIF keep transparency?",
+        "a": "GIF transparency is all or nothing per pixel. Pixels below the cut-off opacity become transparent and the rest stay solid, so soft shadows and anti-aliased edges look best on a solid background color."
+      },
+      {
+        "q": "What does ping-pong do?",
+        "a": "It plays the frames forward and then backward without repeating the end frames, which turns a short idle, breathing or bobbing cycle into a smooth loop."
+      },
+      {
+        "q": "Do my sprites leave my computer?",
+        "a": "No. The live preview and the GIF encoder both run in this browser tab, and the sheet is never sent anywhere. Encoding happens in a background worker, so the page stays responsive."
+      }
+    ],
+    "searches": [
+      "sprite sheet to gif",
+      "spritesheet to gif",
+      "sprite sheet animation preview",
+      "sprite animation viewer online",
+      "make gif from sprite sheet"
+    ]
+  },
+  "tileset-extruder": {
+    "title": "Tileset Extruder – Fix Tile Bleeding",
+    "description": "Fix thin lines between tiles by extruding tile edges. Get a new PNG, a Tiled .tsx file and margin and spacing for Godot, Unity, LDtk and Phaser. No upload.",
+    "h1": "Extrude a tileset to fix tile seams",
+    "intro": "Thin lines between tiles appear when the camera lands between pixels and the GPU samples a neighboring tile. Extruding repeats each tile's edge pixels outward, so those samples match the tile itself.",
+    "steps": [
+      "Choose your tileset PNG; common tile sizes and 1 px gaps are detected for you.",
+      "Check that the dashed grid sits on your tiles, and correct the tile size, margin or spacing if needed.",
+      "Pick the extrusion, usually 1 px, and press Extrude tileset.",
+      "Download the PNG and Tiled file, then enter the new margin and spacing shown for your engine."
+    ],
+    "faq": [
+      {
+        "q": "Why do lines appear between my tiles?",
+        "a": "Texture filtering and sub-pixel camera positions make the GPU blend a tile's edge with whatever sits next to it on the tileset. When that is another tile or empty space, a seam flickers as the camera moves."
+      },
+      {
+        "q": "Will my existing maps break?",
+        "a": "No. Every tile keeps its row and column, so tile IDs stay the same. Point the tileset at the new image and change its margin and spacing to the values shown after export."
+      },
+      {
+        "q": "How much extrusion do I need?",
+        "a": "One pixel fixes seams caused by camera movement at normal zoom. Use two to four pixels when the map is drawn smaller than its native size or the texture uses mipmaps."
+      },
+      {
+        "q": "Doesn't my engine handle this already?",
+        "a": "Godot 4 TileSets have a Use Texture Padding option that does something similar at runtime, and Unity sprite atlases can add padding. An extruded image works everywhere, including Tiled, Phaser and custom renderers."
+      },
+      {
+        "q": "Where does the processing happen?",
+        "a": "Entirely in your browser. The tileset is copied pixel by pixel in a background worker, so colors and alpha stay exact and the image never leaves your device."
+      }
+    ],
+    "searches": [
+      "tileset extruder",
+      "tile extruder",
+      "fix tile bleeding",
+      "lines between tiles",
+      "tilemap seams fix",
+      "extrude tileset online"
+    ]
+  },
+  "sprite-trimmer": {
+    "title": "Sprite Trimmer – Crop, Outline & Pad PNGs",
+    "description": "Trim transparent space from sprites, add pixel-art outlines and padding, and size to square or power of two. Batch PNGs with an offsets file. No upload.",
+    "h1": "Trim, outline and pad sprites in a batch",
+    "intro": "Clean up exported sprites in one pass. Crop away empty space, keep animation frames aligned with a shared trim box, add an outline, and size every image for your engine.",
+    "steps": [
+      "Choose one sprite or a whole batch of PNG or WebP files.",
+      "Turn on trimming, padding or an outline, and pick a canvas size rule.",
+      "Press Clean up and review the results on the transparency grid.",
+      "Download the ZIP, which includes trim-manifest.json with every crop and placement."
+    ],
+    "faq": [
+      {
+        "q": "Will trimming make my animation jitter?",
+        "a": "Not when the frames share one box. If all sprites are the same size, the tool trims them with the same rectangle, so a character stays in place from frame to frame."
+      },
+      {
+        "q": "What is trim-manifest.json for?",
+        "a": "It records each sprite's original size, the area that was kept and its placement. Engines and atlas packers can use the placement to draw a trimmed sprite exactly where the untrimmed one was."
+      },
+      {
+        "q": "How is the outline drawn?",
+        "a": "It grows outward from the silhouette one pixel per step, so it never covers the art. The pixel-art style skips diagonal corners and round corners add them. Soft edge pixels are blended over the outline color."
+      },
+      {
+        "q": "When should I pad to a power of two?",
+        "a": "Older GPUs and some compressed texture formats need sides such as 32, 64 or 128 pixels. Multiples of 4 suit block-compressed formats like DXT and ETC. Most modern engines accept any size."
+      },
+      {
+        "q": "Do I need an account or an upload?",
+        "a": "No. Sprites are processed in a background worker in this tab and stay on your device. Up to 500 sprites can be cleaned at once."
+      }
+    ],
+    "searches": [
+      "trim transparent pixels",
+      "crop sprite transparent space",
+      "add outline to sprite",
+      "sprite outline generator",
+      "pad image to power of two",
+      "auto crop png"
+    ]
+  },
+  "sound-effect-generator": {
+    "title": "Retro Sound Effect Generator – 8-bit SFX",
+    "description": "Make retro 8-bit sound effects for games: coins, lasers, jumps and explosions. Tweak every knob and download WAV or OGG for free. Runs in your browser.",
+    "h1": "Make retro sound effects for your game",
+    "intro": "Click a preset to hear a new coin, laser, jump or explosion, then shape it with the classic sfxr knobs. Download single sounds or a whole pack as WAV or OGG, free and without an account.",
+    "steps": [
+      "Click a preset such as Coin, Laser or Jump; every click makes a fresh variation.",
+      "Shape it with the envelope, pitch, vibrato and filter knobs, or press Mutate for a close cousin.",
+      "Name the sound and choose normalized loudness, sample rate and bit depth.",
+      "Download it as WAV or OGG, or save every sound from the session as a ZIP pack."
+    ],
+    "faq": [
+      {
+        "q": "Can I use these sounds in a commercial game?",
+        "a": "Yes. The sounds are generated on your device from your own settings, and Rabbit claims no rights over them, so no credit or license is needed."
+      },
+      {
+        "q": "Is OGG export really free?",
+        "a": "Yes. WAV and OGG Vorbis downloads, for single sounds and whole packs, cost nothing. OGG encoding uses the same local engine as the WAV to OGG converter, which loads once on first use."
+      },
+      {
+        "q": "How does this relate to sfxr and jsfxr?",
+        "a": "The synthesizer follows DrPetter's classic sfxr model, the sound of countless game jams, with the same presets and knobs. It adds loudness normalization, sound packs, shareable links and OGG export."
+      },
+      {
+        "q": "What does Normalize loudness do?",
+        "a": "Classic sfxr output peaks far below full scale. Normalizing raises each sound so its loudest point sits at -1 dB, which keeps a pack consistent and leaves a little headroom for mixing."
+      },
+      {
+        "q": "Can I share a sound with my team?",
+        "a": "Copy link puts the sound's settings in the page address. Anyone who opens that link gets the same sound and can tweak it or download it."
+      }
+    ],
+    "searches": [
+      "sound effect generator",
+      "8 bit sound effect generator",
+      "sfxr online",
+      "retro sfx generator",
+      "jsfxr alternative",
+      "game sound effects maker"
+    ]
+  },
+  "audio-trimmer": {
+    "title": "Audio Trimmer & Seamless Loop Maker",
+    "description": "Trim audio, fade in and out, normalize and make seamless loops for game music and ambience. Export WAV with loop points or OGG. Runs in your browser.",
+    "h1": "Trim audio and make seamless loops",
+    "intro": "Cut clips to the sample, remove silence, add fades and set levels. For music and ambience, crossfade the end into the start so the loop never clicks, and export loop points your engine can read.",
+    "steps": [
+      "Choose a WAV, MP3, OGG, FLAC or M4A file; it decodes at its own sample rate.",
+      "Drag the selection on the waveform or type exact times, then trim silence or snap to zero crossings.",
+      "Add fades and set the level, or turn on Make a seamless loop and choose a crossfade.",
+      "Play the result, then export WAV or OGG Vorbis and download it."
+    ],
+    "faq": [
+      {
+        "q": "How does the seamless loop work?",
+        "a": "The last part of the selection, the crossfade, is blended into the beginning with an equal-power curve, and the clip gets that much shorter. Its final sample is followed by exactly the audio it restarts with, so there is no click or dip."
+      },
+      {
+        "q": "Will Godot or Unity loop the file automatically?",
+        "a": "WAV exports carry loop points in a standard smpl chunk, which Godot uses when the import loop mode is Detect From WAV. In Unity, and for OGG files, turn on looping in the import settings or on the audio source."
+      },
+      {
+        "q": "Why snap to zero crossings?",
+        "a": "Cutting where the waveform is far from zero makes an audible click. Snapping moves each cut point up to 5 ms to the nearest place where the wave crosses zero."
+      },
+      {
+        "q": "Does trimming lower the quality?",
+        "a": "WAV export keeps your audio's sample rate and writes 16-bit PCM, so cutting loses nothing beyond 16-bit precision. OGG Vorbis is lossy; pick a higher quality setting for music."
+      },
+      {
+        "q": "Where is the audio processed?",
+        "a": "In this tab. Your browser decodes the file, a background worker applies the edits and, for OGG, a local engine encodes it. Nothing is sent to a server."
+      }
+    ],
+    "searches": [
+      "trim audio online",
+      "audio cutter",
+      "cut mp3 online",
+      "seamless loop maker",
+      "make audio loop seamlessly",
+      "loop music for games"
+    ]
+  },
 } as const satisfies Record<ToolId, ToolSeo>;
 
 export const hubSeo = {

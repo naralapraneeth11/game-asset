@@ -3,7 +3,11 @@ import {
   Binary,
   Box,
   Braces,
+  AudioWaveform,
+  CirclePlay,
   Clapperboard,
+  Crop,
+  Expand,
   Clock3,
   Code2,
   Fingerprint,
@@ -20,6 +24,7 @@ import {
   Minimize2,
   Palette,
   Regex,
+  Scissors,
   Repeat,
   Scaling,
   ShieldCheck,
@@ -559,6 +564,56 @@ const definitions = [
     "isolated": true,
     "status": "live"
   },
+  {
+    id: "sprite-sheet-to-gif",
+    name: "Sprite Sheet to GIF",
+    shortName: "Sheet to GIF",
+    tagline: "Preview sprite animations live and export a looping GIF",
+    icon: CirclePlay,
+    category: "game-dev",
+    keywords: ["sprite sheet", "gif", "animation", "preview", "animator", "frames", "fps", "ping pong", "onion skin", "walk cycle"],
+    status: "live",
+  },
+  {
+    id: "tileset-extruder",
+    name: "Tileset Extruder",
+    shortName: "Tile Extruder",
+    tagline: "Fix lines between tiles by extruding tile edges",
+    icon: Expand,
+    category: "game-dev",
+    keywords: ["tileset", "extrude", "tile bleeding", "seams", "gaps", "lines between tiles", "tiled", "ldtk", "godot", "unity", "phaser", "padding", "spacing", "margin"],
+    status: "live",
+  },
+  {
+    id: "sprite-trimmer",
+    name: "Sprite Trimmer & Outliner",
+    shortName: "Sprite Trimmer",
+    tagline: "Trim empty space, add outlines and pad sprites in batches",
+    icon: Crop,
+    category: "game-dev",
+    keywords: ["trim", "crop transparent", "auto crop", "outline", "border", "stroke", "padding", "power of two", "sprites", "batch"],
+    status: "live",
+  },
+  {
+    id: "sound-effect-generator",
+    name: "Retro Sound Effect Generator",
+    shortName: "SFX Generator",
+    tagline: "Make 8-bit coins, lasers and jumps; download WAV or OGG",
+    icon: AudioWaveform,
+    category: "game-dev",
+    keywords: ["sfx", "sound effects", "8-bit", "retro", "chiptune", "sfxr", "jsfxr", "bfxr", "coin", "laser", "jump", "explosion", "wav", "ogg"],
+    status: "live",
+  },
+  {
+    id: "audio-trimmer",
+    name: "Audio Trimmer & Loop Maker",
+    shortName: "Audio Trimmer",
+    tagline: "Trim, fade and make seamless loops for music and ambience",
+    icon: Scissors,
+    category: "game-dev",
+    keywords: ["trim audio", "cut audio", "audio cutter", "loop", "seamless loop", "crossfade", "fade", "normalize", "silence", "wav", "ogg", "mp3"],
+    status: "live",
+  },
 ] as const satisfies readonly ToolDefinition[];
 
 export type ToolId = (typeof definitions)[number]["id"];
@@ -588,7 +643,7 @@ export const popularTools: readonly Tool[] = popularIds.map(getTool).filter((too
  * Shipped recently: these get a NEW sticker and the "Fresh from the burrow"
  * strip on the home page. Prune entries after a couple of months.
  */
-const freshIds: readonly ToolId[] = ["wav-to-ogg", "gif-to-sprite-sheet", "sprite-sheet-splitter", "pixel-art-scaler", "mp4-to-mp3", "mp3-to-ogg"];
+const freshIds: readonly ToolId[] = ["sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif", "tileset-extruder", "sprite-trimmer", "wav-to-ogg"];
 export const freshTools: readonly Tool[] = freshIds.map(getTool).filter((tool) => tool.status === "live");
 export const isFresh = (id: string) => (freshIds as readonly string[]).includes(id);
 
