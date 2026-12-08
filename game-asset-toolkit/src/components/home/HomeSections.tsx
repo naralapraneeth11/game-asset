@@ -200,7 +200,7 @@ export function HowItWorks() {
 const issues: { number: number; title: string; cover: string; blurb: string; ids: readonly ToolId[]; edition?: string }[] = [
   { number: 1, title: "The Audio Issue", cover: "bg-pop-pink", blurb: "Make it, loop it, ship it as OGG.", ids: ["sound-effect-generator", "audio-trimmer", "wav-to-ogg"] },
   { number: 2, title: "The Sprite Issue", cover: "bg-pop-butter", blurb: "Atlases in, frames out, and back again.", ids: ["sprite-sheet-packer", "gif-to-sprite-sheet", "sprite-sheet-splitter"], edition: "Collector's edition" },
-  { number: 3, title: "The Pixel Issue", cover: "bg-pop-lavender", blurb: "Crisp pixels at every size.", ids: ["pixel-art-scaler", "1x-2x-3x-image-generator", "image-compressor"] },
+  { number: 3, title: "The Pixel Issue", cover: "bg-pop-lavender", blurb: "Crisp sprites, fonts and lighting.", ids: ["pixel-art-scaler", "bitmap-font-generator", "normal-map-generator"] },
 ];
 
 /** A starburst badge, as printed on comic covers. */

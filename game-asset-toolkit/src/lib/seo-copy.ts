@@ -1570,6 +1570,132 @@ export const toolSeo = {
       "loop music for games"
     ]
   },
+  "bitmap-font-generator": {
+    "title": "Bitmap Font Generator – TTF to .fnt & PNG",
+    "description": "Turn a TTF or OTF font into a bitmap font atlas with BMFont .fnt, XML or JSON for Godot, Phaser and PixiJS. Kerning, outlines, pixel mode. No upload.",
+    "h1": "Make a bitmap font for your game",
+    "intro": "Drop a font file and get a packed PNG atlas plus the font data engines read. Kerning comes along automatically, and the preview is drawn from the atlas itself, so what you see is what your game will show.",
+    "steps": [
+      "Upload a TTF, OTF, WOFF or WOFF2 file, or type the name of an installed font.",
+      "Pick the size and character set, and switch on pixel mode for pixel fonts.",
+      "Add an outline, drop shadow or letter spacing, and choose .fnt, XML or JSON.",
+      "Check the preview text, then download the PNG and font file together as a ZIP."
+    ],
+    "faq": [
+      {
+        "q": "Which engines can use the font?",
+        "a": "BMFont text (.fnt) imports into Godot 4, libGDX and PixiJS. Phaser's load.bitmapFont reads the XML version, which PixiJS also supports. JSON suits custom loaders. Unity needs a BMFont importer or TextMesh Pro instead."
+      },
+      {
+        "q": "Is kerning included?",
+        "a": "Yes, for sets of up to 256 characters. Each pair is measured with the font's own kerning, so combinations like AV and To sit as tightly as they do in the original font."
+      },
+      {
+        "q": "How do I make a crisp pixel font?",
+        "a": "Turn on Pixel font, which removes anti-aliasing so every pixel is fully on or off, and use the size the font was designed for or a whole multiple of it."
+      },
+      {
+        "q": "Can I use any font?",
+        "a": "Technically yes, but check that the font's license allows embedding it in a game. Many free fonts, such as those under the SIL Open Font License, do."
+      },
+      {
+        "q": "What happens to characters the font lacks?",
+        "a": "They are left out rather than drawn with a fallback font, and the download list names them, so nothing unexpected lands in your atlas."
+      }
+    ],
+    "searches": [
+      "bitmap font generator",
+      "ttf to bitmap font",
+      "bmfont online",
+      "fnt font generator",
+      "godot bitmap font",
+      "phaser bitmap font"
+    ]
+  },
+  "seamless-texture-maker": {
+    "title": "Seamless Texture Maker – Make Images Tile",
+    "description": "Make any photo or texture tile seamlessly. Blend or mirror the edges, even out lighting, crop to a square power of two and preview it tiled 3 × 3. No upload.",
+    "h1": "Make a texture tile seamlessly",
+    "intro": "Turn a photo of grass, stone or bark into a texture that repeats without visible seams. The tiled preview updates as you adjust, so you see the repeat before you download.",
+    "steps": [
+      "Choose a photo or texture in PNG, JPEG or WebP.",
+      "Pick Blend edges for natural results or Mirror for perfect symmetry, and set the blend width.",
+      "Turn on Even out lighting if one side is darker, and choose the square output size.",
+      "Compare the 3 × 3 preview with the original, then download the PNG."
+    ],
+    "faq": [
+      {
+        "q": "How does Blend edges work?",
+        "a": "The image is blended with a copy shifted by half its size, first across and then down. The edges come from the shifted copy, which already continues across the wrap, while the original covers the middle, so no seam is left anywhere."
+      },
+      {
+        "q": "Why does my tiled texture show a pattern?",
+        "a": "Usually uneven lighting: a darker corner or vignette repeats in every tile. Even out lighting divides out the large-scale brightness so that only the detail repeats."
+      },
+      {
+        "q": "Should I blend or mirror?",
+        "a": "Blending keeps the texture natural but can show soft ghosting in the blend band. Mirroring tiles perfectly and doubles the size, but the reflection is visible, so it suits abstract or noisy surfaces."
+      },
+      {
+        "q": "What do the edge contrast numbers mean?",
+        "a": "They compare the color jump across the tile's edges with the jumps between neighboring pixels inside it. A value near 1.0 means the edges are no more visible than the rest of the texture."
+      },
+      {
+        "q": "Does the image leave my device?",
+        "a": "No. Cropping, blending and lighting run in a background worker in this tab, and the PNG is created on your device."
+      }
+    ],
+    "searches": [
+      "seamless texture maker",
+      "make texture seamless",
+      "tileable texture generator",
+      "seamless texture online",
+      "make image tileable",
+      "repeating texture maker"
+    ]
+  },
+  "normal-map-generator": {
+    "title": "Normal Map Generator for 2D Sprites",
+    "description": "Generate normal maps from sprites and textures with rounded edge bevels, OpenGL or DirectX output and a live lighting preview. Batch export, no upload.",
+    "h1": "Generate normal maps for 2D lighting",
+    "intro": "Give flat sprites depth under dynamic lights. Height comes from brightness, from a bevel that rounds the sprite's edges, or both, and a live light shows the result before you export.",
+    "steps": [
+      "Add one or more sprites or textures; transparent PNGs keep their shape.",
+      "Choose where height comes from and adjust strength, bevel width and smoothing.",
+      "Move the pointer over the preview to light the sprite, and pick OpenGL or DirectX.",
+      "Export the normal maps, optionally with height maps, and download them as a ZIP."
+    ],
+    "faq": [
+      {
+        "q": "OpenGL or DirectX?",
+        "a": "They differ only in the green channel. Godot, Unity and Blender use OpenGL, where green points up; Unreal uses DirectX. With the wrong one, light from above looks as if it comes from below."
+      },
+      {
+        "q": "What does the edge bevel do?",
+        "a": "Brightness alone makes flat-colored sprites look flat. The bevel raises each sprite from its transparent outline toward the middle, so edges round off and catch the light like a pillow."
+      },
+      {
+        "q": "How do I use it in Godot or Unity?",
+        "a": "In Godot 4, give the sprite a CanvasTexture with the original as Diffuse and this map as Normal Map, then add a PointLight2D. In Unity's 2D renderer, add it as a secondary texture named _NormalMap in the Sprite Editor."
+      },
+      {
+        "q": "Can I make tileable normal maps?",
+        "a": "Yes. Turn on Tileable under More options and the slopes wrap around the edges, so a normal map made from a seamless texture tiles as well."
+      },
+      {
+        "q": "Does it work on sprite sheets?",
+        "a": "Yes. Transparent gaps between frames count as edges, so every frame gets its own bevel and a whole sheet can be processed in one go."
+      }
+    ],
+    "searches": [
+      "normal map generator",
+      "2d normal map generator",
+      "sprite normal map",
+      "normal map from image",
+      "godot 2d normal map",
+      "pixel art normal map"
+    ]
+  },
 } as const satisfies Record<ToolId, ToolSeo>;
 
 export const hubSeo = {
