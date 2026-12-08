@@ -1,215 +1,309 @@
 "use client";
 
-import { useState, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-  Upload,
-  Download,
-  X,
-  FileBox,
-} from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { Box, Download, Grid3X3, Pause, Play, RotateCcw, Rotate3d, Shapes } from "lucide-react";
+import { AdvancedPanel } from "@/components/tool/AdvancedPanel";
+import { DropZone } from "@/components/tool/DropZone";
+import { PresetPicker } from "@/components/tool/PresetPicker";
+import { ResultList } from "@/components/tool/ResultList";
+import { buttonClass } from "@/components/tool/buttons";
+import { formatBytes } from "@/lib/format";
+import { useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
+import { downloadBlob } from "@/tools/local-files/download";
+import { ErrorNote, FileBar, JobProgressBar, Panel, SelectField, SwitchField } from "@/tools/game-kit/ui";
+import { useWorkerJob } from "@/tools/game-kit/useWorkerJob";
+import { ACCEPT, MODEL_LIMITS, OPTIMIZE_DEFAULTS, OPTIMIZE_PRESETS, formatCount, formatSize, webOnly, type ModelKind, type ModelStats, type OptimizePreset, type OptimizeRequest, type OptimizeResult, type OptimizeSettings } from "./model";
+import type { ExportFormat, LoadedModel, Viewer } from "./viewer";
 
-const OUTPUT_FORMATS = ["obj", "stl", "ply", "gltf", "glb", "usd", "usda", "usdc", "usdz"] as const;
+type ViewerModule = typeof import("./viewer");
+let viewerModule: Promise<ViewerModule> | null = null;
+/** three.js loads only once a model is dropped. */
+const loadViewerModule = () => (viewerModule ??= import("./viewer").catch((error: unknown) => { viewerModule = null; throw error; }));
 
-type OutputFormat = (typeof OUTPUT_FORMATS)[number];
+function StatsTable({ before, after, kind, bytes }: { before: ModelStats; after?: ModelStats; kind: ModelKind | null; bytes: [number, number?] }) {
+  const rows: [string, (stats: ModelStats) => string][] = [
+    ["Triangles", (s) => formatCount(s.triangles)],
+    ["Vertices", (s) => formatCount(s.vertices)],
+    ["Meshes", (s) => `${s.meshes}`],
+    ["Materials", (s) => `${s.materials}`],
+    ["Textures", (s) => (s.textures ? `${s.textures}${s.maxTexture ? ` · up to ${s.maxTexture} px` : ""}` : "None")],
+    ["Animations", (s) => `${s.animations}`],
+    ["Size", (s) => formatSize(s.size, kind)],
+  ];
+  return (
+    <table className="w-full text-sm">
+      {after && <thead><tr className="text-left text-xs text-muted-foreground"><th className="pb-2 font-medium"><span className="sr-only">Property</span></th><th className="pb-2 font-medium">Original</th><th className="pb-2 font-medium">Optimized</th></tr></thead>}
+      <tbody className="divide-y divide-border">
+        {rows.map(([label, value]) => (
+          <tr key={label}>
+            <th scope="row" className="py-1.5 pr-3 text-left font-normal text-muted-foreground">{label}</th>
+            <td className="py-1.5 pr-3 tabular-nums">{value(before)}</td>
+            {after && <td className={cn("py-1.5 tabular-nums", value(after) !== value(before) && "font-semibold text-accent-text")}>{value(after)}</td>}
+          </tr>
+        ))}
+        <tr>
+          <th scope="row" className="py-1.5 pr-3 text-left font-normal text-muted-foreground">File size</th>
+          <td className="py-1.5 pr-3 tabular-nums">{formatBytes(bytes[0])}</td>
+          {after && bytes[1] !== undefined && <td className="py-1.5 font-semibold tabular-nums text-accent-text">{formatBytes(bytes[1])}</td>}
+        </tr>
+      </tbody>
+    </table>
+  );
+}
+
+function ToggleIcon({ label, pressed, onClick, children }: { label: string; pressed?: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button type="button" aria-label={label} title={label} aria-pressed={pressed} onClick={onClick} className={cn("flex h-8 w-8 items-center justify-center rounded-lg border-2 transition-colors", pressed ? "border-pop-ink bg-accent text-accent-foreground" : "border-transparent text-muted-foreground hover:bg-hover hover:text-foreground")}>
+      {children}
+    </button>
+  );
+}
 
 export default function ModelConverter() {
-  const [isDragging, setIsDragging] = useState(false);
-  const [hasFile, setHasFile] = useState(false);
-  const [outputFormat, setOutputFormat] = useState<OutputFormat>("glb");
-  const [autoRepair, setAutoRepair] = useState(true);
+  const { resolvedTheme } = useTheme();
+  const [files, setFiles] = useState<File[]>([]);
+  const [model, setModel] = useState<LoadedModel | null>(null);
+  const [optimized, setOptimized] = useState<LoadedModel | null>(null);
+  const [stats, setStats] = useState<ModelStats | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [settings, setSettingsState] = useState<OptimizeSettings>(OPTIMIZE_DEFAULTS);
+  const [result, setResult] = useState<OptimizeResult | null>(null);
+  const [showing, setShowing] = useState<"original" | "optimized">("original");
+  const [grid, setGrid] = useState(true);
+  const [wireframe, setWireframe] = useState(false);
+  const [spin, setSpin] = useState(false);
+  const [clip, setClip] = useState(-1);
+  const [exporting, setExporting] = useState<ExportFormat | null>(null);
+  const [preparing, setPreparing] = useState(false);
+  const container = useRef<HTMLDivElement>(null);
+  const viewer = useRef<Viewer | null>(null);
+  const models = useRef<{ model: LoadedModel | null; optimized: LoadedModel | null }>({ model: null, optimized: null });
+  const job = useWorkerJob<OptimizeRequest, OptimizeResult>(() => new Worker(new URL("./optimize.worker.ts", import.meta.url), { type: "module" }), "The optimizer stopped. The model may be too large for this device.");
+  const set = (patch: Partial<OptimizeSettings>) => setSettingsState((current) => ({ ...current, preset: "custom", ...patch }));
+  const choosePreset = (preset: OptimizePreset) => setSettingsState((current) => ({ ...current, preset, ...OPTIMIZE_PRESETS[preset] }));
 
-  const handleDragOver = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(true);
+  // Free GPU memory and textures when the page goes away.
+  useEffect(() => () => {
+    viewer.current?.dispose();
+    const held = models.current;
+    void loadViewerModule().then((lib) => { lib.disposeModel(held.model); lib.disposeModel(held.optimized); }).catch(() => {});
   }, []);
 
-  const handleDragLeave = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(false);
+  useEffect(() => { viewer.current?.setTheme(resolvedTheme === "dark"); }, [resolvedTheme, model]);
+  useEffect(() => { viewer.current?.setGrid(grid); }, [grid]);
+  useEffect(() => { viewer.current?.setWireframe(wireframe); }, [wireframe]);
+  useEffect(() => { viewer.current?.setAutoRotate(spin); }, [spin]);
+  useEffect(() => { viewer.current?.play(clip); }, [clip, showing, model]);
+
+  const replaceOptimized = useCallback(async (next: LoadedModel | null) => {
+    const lib = await loadViewerModule();
+    lib.disposeModel(models.current.optimized);
+    models.current.optimized = next;
+    setOptimized(next);
   }, []);
 
-  const handleDrop = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragging(false);
-    setHasFile(true);
-  }, []);
-
-  const handleFileSelect = () => {
-    setHasFile(true);
+  const open = async (dropped: File[]) => {
+    if (!dropped.length) return;
+    const all = [...files, ...dropped].slice(0, MODEL_LIMITS.files);
+    setFiles(all);
+    setLoading(true); setLoadError(null); setResult(null); job.cancel();
+    try {
+      const lib = await loadViewerModule();
+      const next = await lib.loadFiles(all);
+      if (!viewer.current && container.current) viewer.current = new lib.Viewer(container.current);
+      viewer.current?.setTheme(resolvedTheme === "dark");
+      viewer.current?.show(next);
+      lib.disposeModel(models.current.model);
+      models.current.model = next;
+      await replaceOptimized(null);
+      setModel(next);
+      setStats(lib.modelStats(next));
+      setShowing("original");
+      setClip(next.animations.length ? 0 : -1);
+    } catch (problem) {
+      setLoadError(problem instanceof Error ? problem.message : "This model could not be opened.");
+    } finally { setLoading(false); }
   };
 
-  const clearFile = () => {
-    setHasFile(false);
+  const reset = () => {
+    job.cancel();
+    const held = models.current;
+    models.current = { model: null, optimized: null };
+    void loadViewerModule().then((lib) => { lib.disposeModel(held.model); lib.disposeModel(held.optimized); });
+    viewer.current?.dispose();
+    viewer.current = null;
+    setFiles([]); setModel(null); setOptimized(null); setStats(null); setResult(null); setLoadError(null); setClip(-1);
   };
+
+  const show = (which: "original" | "optimized") => {
+    const target = which === "optimized" ? optimized : model;
+    if (!target || !viewer.current) return;
+    viewer.current.show(target, true);
+    setShowing(which);
+  };
+
+  const runOptimize = async () => {
+    if (!model) return;
+    setResult(null);
+    let source = model.source;
+    if (!source) {
+      // FBX, OBJ, STL, PLY and Draco files are first written as GLB by three.js.
+      setPreparing(true);
+      try { source = { kind: "glb", bytes: await (await loadViewerModule()).toGlb(model) }; }
+      catch { job.setError("This model could not be converted to GLB."); return; }
+      finally { setPreparing(false); }
+    }
+    const next = await job.run({ source, settings, name: model.name }, "Optimizing");
+    if (!next) return;
+    setResult(next);
+    try {
+      const lib = await loadViewerModule();
+      const preview = await lib.loadGlb(await next.glb.arrayBuffer(), model.name);
+      await replaceOptimized(preview);
+      viewer.current?.show(preview, true);
+      setShowing("optimized");
+    } catch { setShowing("original"); }
+  };
+
+  const exportFormat = async (format: ExportFormat) => {
+    const target = showing === "optimized" && optimized ? optimized : model;
+    if (!target) return;
+    setExporting(format);
+    try { downloadBlob(await (await loadViewerModule()).exportAs(target, format), `${target.name}.${format}`); }
+    catch { job.setError(`The model could not be saved as ${format.toUpperCase()}.`); }
+    finally { setExporting(null); }
+  };
+
+  const outName = model ? `${model.name}${model.kind === "glb" ? "-optimized" : ""}.glb` : "model.glb";
+  const compat = webOnly(settings);
+  const busy = job.busy || preparing;
 
   return (
-    <div className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm dark:border-neutral-800 dark:bg-neutral-900">
-      {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-200 px-5 py-3 dark:border-neutral-800">
-        <div className="flex items-center gap-2">
-          <span className="text-[13px] font-medium text-neutral-900 dark:text-neutral-100">
-            3D Asset Converter
-          </span>
-          <span className="rounded bg-neutral-100 px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400">
-            Local
-          </span>
-        </div>
+    <div className="grid gap-4">
+      <DropZone
+        accept={ACCEPT}
+        compact={files.length > 0}
+        disabled={busy || loading}
+        onFiles={(incoming) => void open(incoming)}
+        title="Drop a 3D model to view and convert it"
+        hint={files.length ? "Drop missing textures or another model" : "GLB, glTF, FBX, OBJ, STL or PLY · add textures, .bin and .mtl files with it"}
+        icon={<Box aria-hidden />}
+        buttonLabel="Choose files"
+        footer={<span className="text-muted-foreground">Everything stays on your device, including textures.</span>}
+      />
+      {files.length > 0 && <FileBar name={model ? `${model.name}.${model.kind}` : files[0].name} detail={`${files.length} ${files.length === 1 ? "file" : "files"} · ${formatBytes(files.reduce((sum, item) => sum + item.size, 0))}`} busy={loading} onRemove={reset} />}
+      {loadError && <ErrorNote>{loadError}</ErrorNote>}
 
-        <div className="flex items-center gap-2 text-[12px] text-neutral-500 dark:text-neutral-400">
-          <span>Auto-repair</span>
-          <button
-            onClick={() => setAutoRepair(!autoRepair)}
-            className={cn(
-              "relative h-5 w-9 rounded-full transition-colors",
-              autoRepair ? "bg-accent" : "bg-neutral-200 dark:bg-neutral-700"
-            )}
-          >
-            <span
-              className={cn(
-                "absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform",
-                autoRepair ? "left-4" : "left-0.5"
-              )}
-            />
-          </button>
-        </div>
-      </div>
-
-      {/* Main area */}
-      <div className="p-5">
-        <AnimatePresence mode="wait">
-          {!hasFile ? (
-            <motion.div
-              key="dropzone"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              onDragOver={handleDragOver}
-              onDragLeave={handleDragLeave}
-              onDrop={handleDrop}
-              className={cn(
-                "relative flex min-h-[260px] cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed transition-colors",
-                isDragging
-                  ? "border-neutral-900 bg-neutral-50 dark:border-white dark:bg-neutral-800"
-                  : "border-neutral-200 hover:border-neutral-300 hover:bg-neutral-50/50 dark:border-neutral-700 dark:hover:border-neutral-600 dark:hover:bg-neutral-800/50"
-              )}
-              onClick={handleFileSelect}
-            >
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-neutral-100 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400">
-                <Upload className="h-5 w-5" />
+      <div className={cn("grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,0.85fr)_minmax(360px,1.15fr)]", !files.length && "hidden")}>
+        <div className="grid min-w-0 gap-4">
+          {model && stats && (
+            <Panel title={result ? "Before and after" : "Model"} actions={<span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{model.kind}</span>}>
+              <div className="grid gap-3">
+                <StatsTable before={result?.before ?? stats} after={result?.after} kind={model.kind} bytes={[model.bytes, result?.glb.size]} />
+                {model.missing.length > 0 && <p className="rounded-xl border-2 border-dashed border-border px-3 py-2 text-xs text-muted-foreground"><strong className="font-semibold text-foreground">Missing textures:</strong> {model.missing.slice(0, 8).join(", ")}{model.missing.length > 8 ? ` and ${model.missing.length - 8} more` : ""}. Drop them here to add them.</p>}
+                {model.kind === "fbx" && <p className="text-xs text-muted-foreground">FBX files are often in centimeters, so sizes can read 100 times larger than in meters.</p>}
               </div>
-              <p className="mt-4 text-[14px] font-medium text-neutral-900 dark:text-neutral-100">
-                Drop 3D file or click to upload
-              </p>
-              <p className="mt-1 text-[13px] text-neutral-500 dark:text-neutral-400">
-                OBJ · STL · PLY · glTF · GLB
-              </p>
-              <p className="mt-4 text-[11px] text-neutral-400 dark:text-neutral-500">
-                UI preview — conversion engine coming next
-              </p>
-            </motion.div>
-          ) : (
-            <motion.div
-              key="preview"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="space-y-5"
-            >
-              {/* File row */}
-              <div className="flex items-center justify-between rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-3 dark:border-neutral-700 dark:bg-neutral-800/50">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-md border border-neutral-200 bg-white dark:border-neutral-700 dark:bg-neutral-900">
-                    <FileBox className="h-4 w-4 text-neutral-500 dark:text-neutral-400" />
+            </Panel>
+          )}
+
+          {model && (
+            <Panel title="Export GLB">
+              <div className="grid gap-4">
+                <PresetPicker label="Optimization" value={settings.preset === "custom" ? null : settings.preset} onChange={(preset) => preset && choosePreset(preset)} options={[
+                  { value: "lossless", label: "Lossless", hint: "Clean-up only; opens anywhere" },
+                  { value: "balanced", label: "Game-ready", hint: "Fewer triangles, 2K textures" },
+                  { value: "smallest", label: "Smallest", hint: "For the web: WebP, compressed" },
+                ]} />
+                <AdvancedPanel title="Fine-tune" summary={`${Math.round(settings.simplify * 100)}% triangles · ${settings.textureSize ? `${settings.textureSize} px` : "full-size"} textures${settings.meshopt ? " · compressed" : settings.quantize ? " · quantized" : ""}`}>
+                  <div className="grid gap-4">
+                    <div className="grid gap-1">
+                      <div className="flex justify-between text-xs"><label htmlFor="simplify" className="font-medium text-foreground/85">Keep triangles</label><span className="tabular-nums text-muted-foreground">{Math.round(settings.simplify * 100)}%</span></div>
+                      <input id="simplify" type="range" min={0.05} max={1} step={0.05} value={settings.simplify} onChange={(event) => set({ simplify: Number(event.target.value) })} />
+                      <p className="text-xs text-muted-foreground">Stops early rather than changing the shape by more than 1 % of its size.</p>
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <SelectField label="Largest texture" value={settings.textureSize} onChange={(textureSize) => set({ textureSize: Number(textureSize) as OptimizeSettings["textureSize"] })} options={[{ value: 0, label: "Keep size" }, ...([4096, 2048, 1024, 512, 256] as const).map((size) => ({ value: size, label: `${size} px` }))]} />
+                      <SelectField label="Texture format" value={settings.textureFormat} onChange={(textureFormat) => set({ textureFormat: textureFormat as OptimizeSettings["textureFormat"] })} options={[{ value: "keep", label: "Keep PNG / JPEG" }, { value: "webp", label: "WebP" }]} />
+                    </div>
+                    <SwitchField label="Quantize geometry" hint="Stores positions and normals in smaller numbers. Most engines read it." checked={settings.quantize || settings.meshopt} disabled={settings.meshopt} onChange={(quantize) => set({ quantize })} />
+                    <SwitchField label="Meshopt compression" hint="Much smaller files for three.js, Babylon.js and PlayCanvas." checked={settings.meshopt} onChange={(meshopt) => set({ meshopt })} />
+                    <SwitchField label="Pivot at bottom center" hint="Moves the origin under the model, so it stands on the ground when placed." checked={settings.pivot} onChange={(pivot) => set({ pivot })} />
                   </div>
-                  <div>
-                    <p className="text-[13px] font-medium text-neutral-900 dark:text-neutral-100">
-                      character_model.glb
-                    </p>
-                    <p className="text-[12px] text-neutral-500 dark:text-neutral-400">
-                      2.4 MB · glTF Binary
-                    </p>
-                  </div>
-                </div>
-                <button
-                  onClick={clearFile}
-                  className="rounded-md p-1.5 text-neutral-400 transition hover:bg-neutral-200 hover:text-neutral-700 dark:hover:bg-neutral-700 dark:hover:text-neutral-200"
-                >
-                  <X className="h-4 w-4" />
+                </AdvancedPanel>
+                {compat.length > 0 && <p className="rounded-xl bg-tone-butter px-3 py-2 text-xs text-foreground/85">Uses {compat.join(" and ")}: right for web engines such as three.js, Babylon.js and PlayCanvas. For Godot, Unity or Unreal, pick Lossless or Game-ready.</p>}
+                <button type="button" className={buttonClass("primary", "lg", "w-full")} disabled={busy || loading} onClick={() => void runOptimize()}>
+                  <Download className="h-4 w-4" aria-hidden />{settings.preset === "lossless" ? "Export GLB" : "Optimize and export GLB"}
                 </button>
               </div>
+            </Panel>
+          )}
+        </div>
 
-              {/* Output format */}
-              <div>
-                <p className="mb-2 text-[11px] font-medium uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
-                  Output format
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {OUTPUT_FORMATS.map((fmt) => (
-                    <button
-                      key={fmt}
-                      onClick={() => setOutputFormat(fmt)}
-                      className={cn(
-                        "rounded-lg border px-3 py-1.5 text-[13px] font-medium uppercase transition",
-                        outputFormat === fmt
-                          ? "border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-neutral-900"
-                          : "border-neutral-200 bg-white text-neutral-600 hover:border-neutral-300 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:border-neutral-600"
+        <div className="order-first grid min-w-0 gap-4 lg:sticky lg:top-24 lg:order-none">
+          <Panel title="Preview" bodyClassName="p-0" actions={model && (
+            <div className="flex items-center gap-1">
+              <ToggleIcon label="Floor grid" pressed={grid} onClick={() => setGrid((value) => !value)}><Grid3X3 className="h-4 w-4" aria-hidden /></ToggleIcon>
+              <ToggleIcon label="Wireframe" pressed={wireframe} onClick={() => setWireframe((value) => !value)}><Shapes className="h-4 w-4" aria-hidden /></ToggleIcon>
+              <ToggleIcon label="Spin" pressed={spin} onClick={() => setSpin((value) => !value)}><Rotate3d className="h-4 w-4" aria-hidden /></ToggleIcon>
+              <ToggleIcon label="Reset view" onClick={() => viewer.current?.resetView()}><RotateCcw className="h-4 w-4" aria-hidden /></ToggleIcon>
+            </div>
+          )}>
+            <div className="relative h-[min(62vh,520px)] bg-[radial-gradient(circle_at_50%_35%,var(--surface-elevated),var(--muted))]">
+              <div ref={container} className="absolute inset-0" role="img" aria-label={model ? `3D preview of ${model.name}. Drag to orbit, scroll to zoom.` : "3D preview"} />
+              {(loading || !model) && <p className="absolute inset-0 flex items-center justify-center text-sm text-muted-foreground">{loading ? "Opening the model…" : loadError ? "Nothing to show yet" : "Drop a model to preview it"}</p>}
+            </div>
+            {model && (
+              <div className="grid gap-3 border-t-2 border-dashed border-border px-4 py-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  {optimized && (
+                    <div className="flex gap-1" role="radiogroup" aria-label="Model to show">
+                      {(["original", "optimized"] as const).map((which) => (
+                        <button key={which} type="button" role="radio" aria-checked={showing === which} onClick={() => show(which)} className={cn("h-8 rounded-full border-2 px-3 text-xs font-semibold capitalize", showing === which ? "border-pop-ink bg-accent text-accent-foreground" : "border-border bg-surface-elevated")}>{which}</button>
+                      ))}
+                    </div>
+                  )}
+                  {model.animations.length > 0 && (
+                    <div className="flex min-w-0 items-center gap-1.5">
+                      <ToggleIcon label={clip >= 0 ? "Pause animation" : "Play animation"} onClick={() => setClip((value) => (value >= 0 ? -1 : 0))}>{clip >= 0 ? <Pause className="h-4 w-4" aria-hidden /> : <Play className="h-4 w-4" aria-hidden />}</ToggleIcon>
+                      {model.animations.length > 1 && (
+                        <select aria-label="Animation" value={Math.max(0, clip)} onChange={(event) => setClip(Number(event.target.value))} className="h-8 max-w-[180px] truncate rounded-full border-2 border-border bg-surface-elevated px-2 text-xs">
+                          {model.animations.map((animation, index) => <option key={`${animation.name}-${index}`} value={index}>{animation.name || `Animation ${index + 1}`}</option>)}
+                        </select>
                       )}
-                    >
-                      {fmt}
+                    </div>
+                  )}
+                  <span className="ml-auto text-xs text-muted-foreground">Drag to orbit · scroll to zoom</span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs text-muted-foreground">Also save as</span>
+                  {(["stl", "obj", "usdz"] as const).map((format) => (
+                    <button key={format} type="button" className={buttonClass("secondary", "sm")} disabled={!!exporting} onClick={() => void exportFormat(format)}>
+                      <Download className="h-3.5 w-3.5" aria-hidden />{exporting === format ? "Saving…" : format.toUpperCase()}
                     </button>
                   ))}
+                  <span className="text-[11px] text-muted-foreground">STL for printing · OBJ geometry · USDZ for iPhone AR</span>
                 </div>
               </div>
-
-              {/* Mock inspection */}
-              <div className="rounded-lg border border-neutral-200 bg-neutral-50 p-4 dark:border-neutral-700 dark:bg-neutral-800/40">
-                <p className="mb-2 text-[11px] font-medium uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
-                  Inspection
-                </p>
-                <div className="grid grid-cols-2 gap-3 text-[13px] sm:grid-cols-4">
-                  <div>
-                    <p className="text-neutral-500 dark:text-neutral-400">Meshes</p>
-                    <p className="font-medium text-neutral-900 dark:text-neutral-100">3</p>
-                  </div>
-                  <div>
-                    <p className="text-neutral-500 dark:text-neutral-400">Triangles</p>
-                    <p className="font-medium text-neutral-900 dark:text-neutral-100">12,480</p>
-                  </div>
-                  <div>
-                    <p className="text-neutral-500 dark:text-neutral-400">Materials</p>
-                    <p className="font-medium text-neutral-900 dark:text-neutral-100">2</p>
-                  </div>
-                  <div>
-                    <p className="text-neutral-500 dark:text-neutral-400">Textures</p>
-                    <p className="font-medium text-neutral-900 dark:text-neutral-100">4</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Actions */}
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <button className="inline-flex items-center gap-2 rounded-lg bg-neutral-900 px-4 py-2 text-[13px] font-medium text-white transition hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200">
-                  <Download className="h-3.5 w-3.5" />
-                  Convert & Download
-                </button>
-                <button
-                  onClick={clearFile}
-                  className="rounded-lg border border-neutral-200 px-4 py-2 text-[13px] text-neutral-600 transition hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800"
-                >
-                  Clear
-                </button>
-                <p className="ml-auto text-[12px] text-neutral-400 dark:text-neutral-500">
-                  {autoRepair ? "Auto-repair enabled" : "Raw export"}
-                </p>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+            )}
+          </Panel>
+        </div>
       </div>
+
+      {busy && <JobProgressBar progress={preparing ? { value: 0.05, label: "Converting to GLB" } : job.progress} onCancel={job.cancel} />}
+      {job.error && <ErrorNote>{job.error}</ErrorNote>}
+      {result && model && (
+        <ResultList
+          title={settings.preset === "lossless" ? "GLB ready" : "Optimized GLB ready"}
+          items={[{
+            id: "glb", name: outName, before: model.bytes, after: result.glb.size,
+            detail: `${formatCount(result.after.triangles)} triangles · ${result.after.textures} ${result.after.textures === 1 ? "texture" : "textures"}`,
+            warnings: result.warnings,
+            onDownload: () => downloadBlob(result.glb, outName),
+          }]}
+        />
+      )}
     </div>
   );
 }

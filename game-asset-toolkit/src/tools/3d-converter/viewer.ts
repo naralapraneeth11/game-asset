@@ -1,0 +1,361 @@
+/**
+ * The three.js side of the 3D model converter: loading every supported
+ * format from dropped files, an orbit viewer, stats, and exporting.
+ * Imported on demand, so three.js is only downloaded once a model is dropped.
+ */
+
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
+import { FBXLoader } from "three/addons/loaders/FBXLoader.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MTLLoader } from "three/addons/loaders/MTLLoader.js";
+import { OBJLoader } from "three/addons/loaders/OBJLoader.js";
+import { PLYLoader } from "three/addons/loaders/PLYLoader.js";
+import { STLLoader } from "three/addons/loaders/STLLoader.js";
+import { TGALoader } from "three/addons/loaders/TGALoader.js";
+import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
+import { OBJExporter } from "three/addons/exporters/OBJExporter.js";
+import { STLExporter } from "three/addons/exporters/STLExporter.js";
+import { USDZExporter } from "three/addons/exporters/USDZExporter.js";
+import { MeshoptDecoder } from "meshoptimizer";
+import { MODEL_LIMITS, extension, findResource, pickModel, resourceKey, usedExtensions, type ModelKind, type ModelStats, type OptimizeSource } from "./model";
+
+const DRACO_PATH = "/tools/3d-converter/draco/";
+/** A 1 × 1 light gray PNG, shown in place of textures that were not dropped. */
+const PLACEHOLDER = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGO4c+cOAAViAqVK8uI4AAAAAElFTkSuQmCC";
+const IMAGE = /\.(png|jpe?g|webp|gif|bmp|tga|ktx2|dds|tiff?)$/i;
+
+export interface LoadedModel {
+  kind: ModelKind;
+  name: string;
+  root: THREE.Object3D;
+  animations: THREE.AnimationClip[];
+  /** Textures and other files the model names that were not dropped. */
+  missing: string[];
+  /** The original glTF, when the optimizer can read it as is. */
+  source: OptimizeSource | null;
+  /** Total bytes of the dropped files the model uses. */
+  bytes: number;
+  urls: string[];
+}
+
+/** Loads the model among `files`, resolving linked files (textures, .bin, .mtl) by name. */
+export async function loadFiles(files: readonly File[]): Promise<LoadedModel> {
+  const picked = pickModel(files);
+  if (!picked) throw new Error("Drop a GLB, glTF, FBX, OBJ, STL or PLY file.");
+  const { file, kind } = picked;
+  if (file.size > MODEL_LIMITS.bytes) throw new Error("This model is larger than 512 MB.");
+  const urls: string[] = [], missing = new Set<string>(), used = new Set<File>([file]);
+  const blobFor = new Map<File, string>();
+  // Linked textures load after parsing returns; track them so stats and the first frame see them.
+  let started = false, settled = false, onSettled: (() => void) | null = null;
+  const manager = new THREE.LoadingManager(() => { settled = true; onSettled?.(); }, undefined, () => {});
+  manager.onStart = () => { started = true; settled = false; };
+  manager.setURLModifier((url) => {
+    if (url.startsWith("data:") || url.startsWith("blob:")) return url;
+    const match = findResource(files, url);
+    if (match) {
+      used.add(match);
+      if (!blobFor.has(match)) { const blob = URL.createObjectURL(match); blobFor.set(match, blob); urls.push(blob); }
+      return blobFor.get(match)!;
+    }
+    missing.add(resourceKey(url));
+    return IMAGE.test(url) ? PLACEHOLDER : url;
+  });
+  manager.addHandler(/\.tga$/i, new TGALoader(manager));
+
+  let root: THREE.Object3D, animations: THREE.AnimationClip[] = [], source: OptimizeSource | null = null;
+  const name = file.name.replace(/\.[^.]+$/, "");
+  try {
+    if (kind === "glb" || kind === "gltf") {
+      const loader = new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder);
+      const draco = new DRACOLoader(manager).setDecoderPath(DRACO_PATH);
+      loader.setDRACOLoader(draco);
+      let data: ArrayBuffer | string;
+      if (kind === "glb") {
+        data = await file.arrayBuffer();
+        source = { kind: "glb", bytes: new Uint8Array(data) };
+      } else {
+        data = await file.text();
+        const json = JSON.parse(data) as { buffers?: { uri?: string }[]; images?: { uri?: string }[] };
+        const linked = [...(json.buffers ?? []), ...(json.images ?? [])].map((item) => item.uri).filter((uri): uri is string => typeof uri === "string" && !uri.startsWith("data:"));
+        const absent = (json.buffers ?? []).map((item) => item.uri).filter((uri): uri is string => typeof uri === "string" && !uri.startsWith("data:") && !findResource(files, uri));
+        if (absent.length) throw new Error(`Missing files: ${absent.map(resourceKey).join(", ")}. Drop the .gltf together with them.`);
+        const resources: Record<string, Uint8Array> = {};
+        for (const uri of linked) { const match = findResource(files, uri); if (match) resources[uri] = new Uint8Array(await match.arrayBuffer()); }
+        source = { kind: "gltf", json: data, resources };
+      }
+      if (usedExtensions(source).includes("KHR_texture_basisu")) throw new Error("This model uses KTX2 (Basis) textures, which the preview cannot show yet.");
+      try {
+        const gltf = await loader.parseAsync(data, "");
+        root = gltf.scene;
+        animations = gltf.animations;
+      } finally { draco.dispose(); }
+      // The optimizer cannot decode Draco; those models go through the exporter instead.
+      if (usedExtensions(source).includes("KHR_draco_mesh_compression")) source = null;
+    } else if (kind === "fbx") {
+      root = new FBXLoader(manager).parse(await file.arrayBuffer(), "");
+      animations = root.animations;
+    } else if (kind === "obj") {
+      const loader = new OBJLoader(manager);
+      const mtl = files.find((item) => extension(item.name) === "mtl");
+      if (mtl) {
+        used.add(mtl);
+        const materials = new MTLLoader(manager).parse(await mtl.text(), "");
+        materials.preload();
+        loader.setMaterials(materials);
+      }
+      root = loader.parse(await file.text());
+    } else {
+      const buffer = await file.arrayBuffer();
+      const geometry = kind === "stl" ? new STLLoader(manager).parse(buffer) : new PLYLoader(manager).parse(buffer);
+      if (!geometry.getAttribute("normal")) geometry.computeVertexNormals();
+      const colors = !!geometry.getAttribute("color");
+      root = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: colors ? 0xffffff : 0xb9b4c4, vertexColors: colors, roughness: 0.6, metalness: 0.05 }));
+      root.name = name;
+    }
+  } catch (error) {
+    urls.forEach((url) => URL.revokeObjectURL(url));
+    if (error instanceof Error && /^(Missing files|This model|This glTF)/.test(error.message)) throw error;
+    throw new Error(`This ${kind.toUpperCase()} file could not be read. It may be damaged, or saved in a version the loader does not support.`);
+  }
+  if (started && !settled) await new Promise<void>((resolve) => { onSettled = resolve; setTimeout(resolve, 8000); });
+  return { kind, name, root, animations, missing: [...missing], source, bytes: [...used].reduce((sum, item) => sum + item.size, 0), urls };
+}
+
+/** Loads a GLB produced by the optimizer, for previewing it. */
+export async function loadGlb(bytes: ArrayBuffer, name: string): Promise<LoadedModel> {
+  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes, "");
+  return { kind: "glb", name, root: gltf.scene, animations: gltf.animations, missing: [], source: { kind: "glb", bytes: new Uint8Array(bytes) }, bytes: bytes.byteLength, urls: [] };
+}
+
+export function disposeModel(model: LoadedModel | null): void {
+  if (!model) return;
+  model.root.traverse((object) => {
+    const mesh = object as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    mesh.geometry?.dispose();
+    for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+      if (!material) continue;
+      for (const value of Object.values(material)) if (value instanceof THREE.Texture) value.dispose();
+      material.dispose();
+    }
+  });
+  model.urls.forEach((url) => URL.revokeObjectURL(url));
+}
+
+function materialsOf(mesh: THREE.Mesh): THREE.Material[] { return (Array.isArray(mesh.material) ? mesh.material : [mesh.material]).filter(Boolean); }
+
+export function modelStats(model: LoadedModel): ModelStats {
+  let triangles = 0, vertices = 0, meshes = 0, maxTexture = 0;
+  const materials = new Set<THREE.Material>(), textures = new Set<THREE.Texture>();
+  model.root.updateMatrixWorld(true);
+  model.root.traverse((object) => {
+    const mesh = object as THREE.Mesh;
+    if (!mesh.isMesh || !mesh.geometry) return;
+    meshes++;
+    const geometry = mesh.geometry, position = geometry.getAttribute("position");
+    const copies = (mesh as THREE.InstancedMesh).isInstancedMesh ? (mesh as THREE.InstancedMesh).count : 1;
+    triangles += Math.floor((geometry.index?.count ?? position?.count ?? 0) / 3) * copies;
+    vertices += position?.count ?? 0;
+    for (const material of materialsOf(mesh)) {
+      materials.add(material);
+      for (const value of Object.values(material)) if (value instanceof THREE.Texture) textures.add(value);
+    }
+  });
+  for (const texture of textures) {
+    const image = texture.image as { width?: number; height?: number } | undefined;
+    if (image?.width && image.height && texture.image !== undefined) maxTexture = Math.max(maxTexture, image.width, image.height);
+  }
+  const box = new THREE.Box3().setFromObject(model.root);
+  const size = box.isEmpty() ? null : box.getSize(new THREE.Vector3()).toArray() as [number, number, number];
+  return { triangles, vertices, meshes, materials: materials.size, textures: textures.size, textureBytes: 0, maxTexture, animations: model.animations.length, size };
+}
+
+/**
+ * A copy of the scene with every material as MeshStandardMaterial, which
+ * glTF and USDZ describe natively. FBX and OBJ arrive with Phong or
+ * Lambert materials, so their color, maps and shininess are carried over.
+ */
+function standardized(root: THREE.Object3D): THREE.Object3D {
+  const copy = root.clone(true);
+  const cache = new Map<THREE.Material, THREE.Material>();
+  const convert = (material: THREE.Material): THREE.Material => {
+    if ((material as THREE.MeshStandardMaterial).isMeshStandardMaterial) return material;
+    if (cache.has(material)) return cache.get(material)!;
+    const source = material as THREE.MeshPhongMaterial;
+    const shininess = (source as THREE.MeshPhongMaterial).shininess ?? 30;
+    const next = new THREE.MeshStandardMaterial({
+      name: source.name, color: source.color?.clone() ?? new THREE.Color(0xffffff), map: source.map ?? null, normalMap: source.normalMap ?? null,
+      emissive: source.emissive?.clone() ?? new THREE.Color(0), emissiveMap: source.emissiveMap ?? null, alphaMap: source.alphaMap ?? null, aoMap: source.aoMap ?? null,
+      transparent: source.transparent, opacity: source.opacity, side: source.side, vertexColors: source.vertexColors, alphaTest: source.alphaTest,
+      roughness: Math.min(1, Math.max(0.05, 1 - Math.sqrt(Math.min(shininess, 100) / 100))), metalness: 0,
+    });
+    cache.set(material, next);
+    return next;
+  };
+  copy.traverse((object) => {
+    const mesh = object as THREE.Mesh;
+    if (mesh.isMesh) mesh.material = Array.isArray(mesh.material) ? mesh.material.map(convert) : convert(mesh.material);
+  });
+  return copy;
+}
+
+/** The model as GLB bytes via three's exporter, for formats the optimizer cannot read directly. */
+export async function toGlb(model: LoadedModel): Promise<Uint8Array> {
+  const result = await new GLTFExporter().parseAsync(standardized(model.root), { binary: true, animations: model.animations, onlyVisible: false });
+  return new Uint8Array(result as ArrayBuffer);
+}
+
+export type ExportFormat = "stl" | "obj" | "usdz";
+
+export async function exportAs(model: LoadedModel, format: ExportFormat): Promise<Blob> {
+  if (format === "stl") return new Blob([new STLExporter().parse(model.root, { binary: true }) as unknown as BlobPart], { type: "model/stl" });
+  if (format === "obj") return new Blob([new OBJExporter().parse(model.root)], { type: "model/obj" });
+  const bytes = await new USDZExporter().parseAsync(standardized(model.root));
+  return new Blob([bytes as BlobPart], { type: "model/vnd.usdz+zip" });
+}
+
+/** An orbit viewer with studio lighting, a floor grid, wireframe and animation playback. */
+export class Viewer {
+  private readonly renderer: THREE.WebGLRenderer;
+  private readonly scene = new THREE.Scene();
+  private readonly camera = new THREE.PerspectiveCamera(40, 1, 0.01, 1000);
+  private readonly controls: OrbitControls;
+  private readonly timer = new THREE.Timer();
+  private readonly observer: ResizeObserver;
+  private grid: THREE.GridHelper | null = null;
+  private gridPlace: { extent: number; floor: number; center: THREE.Vector3 } | null = null;
+  private mixer: THREE.AnimationMixer | null = null;
+  private action: THREE.AnimationAction | null = null;
+  private model: LoadedModel | null = null;
+  private home: { position: THREE.Vector3; target: THREE.Vector3 } | null = null;
+  private dark = false;
+  private wireframe = false;
+  private showGrid = true;
+
+  constructor(private readonly container: HTMLElement) {
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.toneMapping = THREE.NeutralToneMapping;
+    this.renderer.setClearColor(0x000000, 0);
+    container.appendChild(this.renderer.domElement);
+    this.renderer.domElement.style.display = "block";
+    this.renderer.domElement.style.touchAction = "none";
+    const environment = new THREE.PMREMGenerator(this.renderer);
+    this.scene.environment = environment.fromScene(new RoomEnvironment(), 0.04).texture;
+    environment.dispose();
+    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x6b6577, 1.2));
+    const key = new THREE.DirectionalLight(0xffffff, 1.6);
+    key.position.set(3, 5, 4);
+    this.scene.add(key);
+    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
+    this.controls.enableDamping = true;
+    this.controls.autoRotateSpeed = 1.5;
+    this.observer = new ResizeObserver(() => this.resize());
+    this.observer.observe(container);
+    this.resize();
+    this.renderer.setAnimationLoop((time) => {
+      this.timer.update(time);
+      this.mixer?.update(this.timer.getDelta());
+      this.controls.update();
+      this.renderer.render(this.scene, this.camera);
+    });
+  }
+
+  private resize() {
+    const width = Math.max(1, this.container.clientWidth), height = Math.max(1, this.container.clientHeight);
+    this.renderer.setSize(width, height, false);
+    this.renderer.domElement.style.width = "100%";
+    this.renderer.domElement.style.height = "100%";
+    this.camera.aspect = width / height;
+    this.camera.updateProjectionMatrix();
+  }
+
+  /** Shows a model, framed to fit. Keeps the camera when `keepView` is set (switching original and optimized). */
+  show(model: LoadedModel, keepView = false) {
+    if (this.model) this.scene.remove(this.model.root);
+    this.mixer?.stopAllAction();
+    this.mixer = model.animations.length ? new THREE.AnimationMixer(model.root) : null;
+    this.action = null;
+    this.model = model;
+    this.scene.add(model.root);
+    this.applyWireframe();
+    const box = new THREE.Box3().setFromObject(model.root);
+    const size = box.isEmpty() ? new THREE.Vector3(1, 1, 1) : box.getSize(new THREE.Vector3());
+    const center = box.isEmpty() ? new THREE.Vector3() : box.getCenter(new THREE.Vector3());
+    const extent = Math.max(size.x, size.y, size.z, 1e-6);
+    this.placeGrid(extent, box.isEmpty() ? 0 : box.min.y, center);
+    if (keepView && this.home) return;
+    const distance = (extent / 2 / Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2))) * 1.6;
+    this.camera.near = Math.max(extent / 1000, 1e-4);
+    this.camera.far = extent * 100;
+    this.camera.updateProjectionMatrix();
+    const position = center.clone().add(new THREE.Vector3(0.9, 0.55, 1).normalize().multiplyScalar(distance));
+    this.home = { position, target: center };
+    this.resetView();
+  }
+
+  private placeGrid(extent: number, floor: number, center: THREE.Vector3) {
+    this.gridPlace = { extent, floor, center };
+    if (this.grid) { this.scene.remove(this.grid); this.grid.geometry.dispose(); (this.grid.material as THREE.Material).dispose(); }
+    // A grid step of 1, 10 or 100 units (or a fraction) that suits the model.
+    const step = Math.pow(10, Math.floor(Math.log10(extent / 2)));
+    const span = Math.ceil((extent * 3) / step) * step;
+    this.grid = new THREE.GridHelper(span, Math.round(span / step), this.dark ? 0x6b6080 : 0xb5aa98, this.dark ? 0x3a3448 : 0xddd3c2);
+    this.grid.position.set(center.x, floor, center.z);
+    this.grid.visible = this.showGrid;
+    this.scene.add(this.grid);
+  }
+
+  resetView() {
+    if (!this.home) return;
+    this.camera.position.copy(this.home.position);
+    this.controls.target.copy(this.home.target);
+    this.controls.update();
+  }
+
+  setTheme(dark: boolean) {
+    if (dark === this.dark) return;
+    this.dark = dark;
+    if (this.gridPlace) this.placeGrid(this.gridPlace.extent, this.gridPlace.floor, this.gridPlace.center);
+  }
+
+  setGrid(visible: boolean) { this.showGrid = visible; if (this.grid) this.grid.visible = visible; }
+  setAutoRotate(on: boolean) { this.controls.autoRotate = on; }
+  setWireframe(on: boolean) { this.wireframe = on; this.applyWireframe(); }
+
+  private applyWireframe() {
+    this.model?.root.traverse((object) => {
+      const mesh = object as THREE.Mesh;
+      if (mesh.isMesh) for (const material of materialsOf(mesh)) (material as THREE.MeshStandardMaterial).wireframe = this.wireframe;
+    });
+  }
+
+  /** Plays one animation clip, or stops with -1. */
+  play(index: number) {
+    if (!this.mixer || !this.model) return;
+    this.action?.stop();
+    this.action = null;
+    const clip = this.model.animations[index];
+    if (!clip) return;
+    this.action = this.mixer.clipAction(clip);
+    this.action.reset().play();
+  }
+
+  /** The current frame as a PNG data URL, for tests and thumbnails. */
+  snapshot(): string { this.renderer.render(this.scene, this.camera); return this.renderer.domElement.toDataURL("image/png"); }
+
+  dispose() {
+    this.renderer.setAnimationLoop(null);
+    this.timer.dispose();
+    this.observer.disconnect();
+    this.controls.dispose();
+    if (this.model) this.scene.remove(this.model.root);
+    this.scene.environment?.dispose();
+    this.renderer.dispose();
+    this.renderer.domElement.remove();
+  }
+}

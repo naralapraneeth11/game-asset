@@ -24,7 +24,7 @@ export const LEGACY_REDIRECTS: readonly { source: string; destination: string }[
   { source: "/tools/video-editor", destination: "/video-editor" },
   // Mockups that are hidden until their engines ship: send visitors to the hub.
   { source: "/tools/1x-2x-3x-converter", destination: "/1x-2x-3x-image-generator" },
-  { source: "/tools/3d-converter", destination: "/game-dev-tools" },
+  { source: "/tools/3d-converter", destination: "/3d-model-converter" },
   { source: "/tools/batch-export", destination: "/game-dev-tools" },
   { source: "/tools/dev", destination: "/developer-tools" },
   { source: "/tools/dev/json-formatter", destination: "/json-formatter" },

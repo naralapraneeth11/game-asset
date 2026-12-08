@@ -463,7 +463,8 @@ class TextureCompositor {
     } else {
       throw new Error("SpritePacker: no canvas available");
     }
-    const ctx = this.canvas.getContext("2d", { willReadFrequently: true });
+    // Cast: on a canvas union, WebGPU's extra getContext overload widens the return type.
+    const ctx = this.canvas.getContext("2d", { willReadFrequently: true }) as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null;
     if (!ctx) throw new Error("SpritePacker: 2d context unavailable");
     this.ctx = ctx;
     this.ctx.imageSmoothingEnabled = false;
@@ -486,7 +487,7 @@ class TextureCompositor {
     } else {
       tempCanvas = new OffscreenCanvas(spriteData.width, spriteData.height);
     }
-    const tempCtx = tempCanvas.getContext("2d");
+    const tempCtx = tempCanvas.getContext("2d") as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D | null;
     if (!tempCtx) return;
     tempCtx.putImageData(spriteData, 0, 0);
 

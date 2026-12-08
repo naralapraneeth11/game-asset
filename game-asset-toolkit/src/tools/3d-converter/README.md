@@ -1,11 +1,10 @@
-# 3D Model Converter (hidden)
+# 3D Model Converter
 
-Status: **hidden** in `src/lib/tools.ts`. The page `/3d-model-converter` renders in `npm run dev` with a banner and returns 404
-in production. `ModelConverter.tsx` is a UI mockup: the inspection numbers (3 meshes, 12,480 triangles) are hard-coded and
-nothing converts.
+Views, converts and optimizes 3D models in the browser. Route: `/3d-model-converter`.
 
-Before setting `status: "live"`:
+- `viewer.ts` (three.js, loaded on demand): reads GLB, glTF (with linked .bin and textures), FBX, OBJ (+ MTL), STL and PLY from dropped files, matching linked files by name. Orbit preview with studio lighting, grid, wireframe and animation playback. Saves STL, OBJ and USDZ copies.
+- `optimize.ts` (glTF-Transform + meshoptimizer, runs in `optimize.worker.ts`): lossless clean-up (dedup, prune that keeps empty nodes and extra UV sets, weld, resample, reorder), optional simplification capped at 1 % shape error, texture resize and WebP, quantization, meshopt compression and a bottom-center pivot.
+- Formats the optimizer cannot read directly (FBX, OBJ, STL, PLY, Draco-compressed glTF) are first written as GLB by three.js's exporter.
+- The Draco decoder is copied from `three` into `public/tools/3d-converter/draco/` by `scripts/prepare.mjs` on install, dev and build.
 
-- three.js loaders and exporters cover OBJ, STL, PLY and glTF/GLB in; glTF/GLB, OBJ, STL, PLY and USDZ out.
-- Reading USD/USDZ is the hard part: launch without USD input.
-- Once it works, give each common pair its own task page (OBJ to GLB, GLB to USDZ, STL to OBJ) with its own copy.
+Not supported yet: reading USD/USDZ or .blend, and previewing KTX2 (Basis) textures. Separate task pages for common pairs (FBX to GLB, OBJ to GLB, GLB to USDZ) would each need their own copy.

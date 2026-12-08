@@ -25,6 +25,7 @@ import {
   Minimize2,
   Mountain,
   Palette,
+  SwatchBook,
   Regex,
   Scissors,
   Repeat,
@@ -208,15 +209,14 @@ const definitions = [
     status: "live",
   },
   {
-    // Hidden: UI mockup with hard-coded stats. Needs three.js loaders/exporters before launch.
     id: "3d-model-converter",
     name: "3D Model Converter",
     shortName: "3D Converter",
-    tagline: "Convert OBJ, STL, PLY and glTF models",
+    tagline: "View GLB, glTF, FBX and OBJ models, then convert and optimize them",
     icon: Box,
     category: "game-dev",
-    keywords: ["3d", "obj", "stl", "ply", "gltf", "glb", "usdz", "model", "convert"],
-    status: "hidden",
+    keywords: ["3d", "glb", "gltf", "viewer", "fbx", "obj", "stl", "ply", "usdz", "convert", "optimize", "compress", "simplify", "meshopt"],
+    status: "live",
   },
 
   // Developer
@@ -647,6 +647,16 @@ const definitions = [
     keywords: ["normal map", "2d lighting", "sprite", "height map", "bump map", "bevel", "opengl", "directx", "godot", "unity", "pixel art"],
     status: "live",
   },
+  {
+    id: "reduce-image-colors",
+    name: "Palette Reducer",
+    shortName: "Palette Reducer",
+    tagline: "Reduce colors or map images to PICO-8, Game Boy and Lospec palettes",
+    icon: SwatchBook,
+    category: "game-dev",
+    keywords: ["palette", "reduce colors", "indexed png", "png-8", "pico-8", "game boy", "lospec", "dithering", "pixel art", "quantize", "pixelate"],
+    status: "live",
+  },
 ] as const satisfies readonly ToolDefinition[];
 
 export type ToolId = (typeof definitions)[number]["id"];
@@ -676,7 +686,7 @@ export const popularTools: readonly Tool[] = popularIds.map(getTool).filter((too
  * Shipped recently: these get a NEW sticker and the "Fresh from the burrow"
  * strip on the home page. Prune entries after a couple of months.
  */
-const freshIds: readonly ToolId[] = ["bitmap-font-generator", "seamless-texture-maker", "normal-map-generator", "sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif"];
+const freshIds: readonly ToolId[] = ["3d-model-converter", "reduce-image-colors", "bitmap-font-generator", "seamless-texture-maker", "normal-map-generator", "sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif"];
 export const freshTools: readonly Tool[] = freshIds.map(getTool).filter((tool) => tool.status === "live");
 export const isFresh = (id: string) => (freshIds as readonly string[]).includes(id);
 
