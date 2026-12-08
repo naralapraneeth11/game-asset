@@ -911,37 +911,48 @@ export const toolSeo = {
   },
 
   "3d-model-converter": {
-    title: "3D Model Converter: OBJ, STL, GLB, USDZ",
-    description:
-      "Convert 3D models between OBJ, STL, PLY, glTF and GLB, and export USDZ for iPhone AR Quick Look. Inspect meshes first. Runs in your browser, no upload.",
-    h1: "Convert 3D models online",
-    intro:
-      "Convert a model between the formats games, 3D printers and AR viewers expect, and check its meshes and triangle count before you export.",
-    steps: [
-      "Drop an OBJ, STL, PLY, glTF or GLB file.",
-      "Check the mesh, material and triangle counts.",
-      "Pick the output format.",
-      "Download the converted model.",
+    "title": "GLB Viewer, 3D Model Converter & Optimizer",
+    "description": "View GLB, glTF, FBX, OBJ, STL and PLY models, convert them to GLB, and shrink them with mesh simplification, smaller textures and meshopt. No upload.",
+    "h1": "View, convert and optimize 3D models",
+    "intro": "Open a model in a 3D preview, check its triangles, textures and animations, then export a clean GLB for your engine. Simplify meshes and shrink textures without uploading anything.",
+    "steps": [
+      "Drop a GLB, glTF, FBX, OBJ, STL or PLY file, along with its textures, .bin or .mtl files.",
+      "Orbit the preview, play animations and check triangle, texture and material counts.",
+      "Pick Lossless, Game-ready or Smallest, or fine-tune simplification and textures.",
+      "Export the GLB and compare before and after, or save STL, OBJ or USDZ copies."
     ],
-    faq: [
+    "faq": [
       {
-        q: "Which formats are supported?",
-        a: "OBJ, STL, PLY, glTF and GLB in; glTF, GLB, OBJ, STL, PLY and USDZ out.",
+        "q": "Which engines can open the GLB?",
+        "a": "Lossless and Game-ready files use only core glTF, which Godot, Unity (with glTFast), Unreal, Blender and web engines import. Smallest adds WebP textures and meshopt compression, which suit three.js, Babylon.js and PlayCanvas."
       },
       {
-        q: "Can I open USD or USDZ files?",
-        a: "Not yet. USDZ export is supported; reading USD is planned.",
+        "q": "How do I convert FBX to GLB?",
+        "a": "Drop the FBX together with its textures and export with Lossless. Materials become standard PBR materials, and skeletons and animations come along. FBX files are often in centimeters, so you may need a 0.01 scale in your engine."
       },
       {
-        q: "Are textures kept?",
-        a: "Embedded and referenced textures are carried over when the target format supports them.",
+        "q": "How does simplification work?",
+        "a": "meshoptimizer collapses the edges where the shape changes least, and stops before the surface moves by more than 1 % of the model's size. The triangle count you end up with is shown beside the original."
       },
       {
-        q: "Is my model uploaded?",
-        a: "No. Parsing and exporting happen in your browser.",
+        "q": "Why are my textures missing?",
+        "a": "glTF, OBJ and FBX files often keep textures as separate images. Drop the images together with the model, or add them afterwards, and they are matched by file name."
       },
+      {
+        "q": "Can it open USDZ or Blender files?",
+        "a": "Not yet. Export GLB or FBX from Blender first. The converter can save USDZ for iPhone AR Quick Look, but it cannot read USDZ."
+      }
     ],
-    searches: ["3d model converter", "obj to glb", "stl to obj", "glb to usdz"],
+    "searches": [
+      "glb viewer",
+      "gltf viewer",
+      "fbx to glb",
+      "obj to glb",
+      "glb optimizer",
+      "compress glb",
+      "3d model converter",
+      "stl to glb"
+    ]
   },
 
   "json-formatter": {
@@ -1694,6 +1705,49 @@ export const toolSeo = {
       "normal map from image",
       "godot 2d normal map",
       "pixel art normal map"
+    ]
+  },
+  "reduce-image-colors": {
+    "title": "Reduce Image Colors to a Pixel Art Palette",
+    "description": "Reduce an image to 2–256 colors or map it to PICO-8, Game Boy and Lospec palettes, with pattern or smooth dithering. Saves indexed PNGs. No upload.",
+    "h1": "Reduce image colors to a game palette",
+    "intro": "Cut an image down to a handful of colors, or snap it to a classic palette like PICO-8 or Game Boy. A Rust engine compares colors the way eyes see them and saves true indexed PNGs.",
+    "steps": [
+      "Add images: a sprite, a tileset, or a photo you want to turn into pixel art.",
+      "Let it pick the best colors, choose a classic palette, or load one from Lospec.",
+      "Choose no dithering, a pixel-art pattern or smooth diffusion, and pixelate if you like.",
+      "Compare before and after, then download indexed PNGs and the palette file."
+    ],
+    "faq": [
+      {
+        "q": "What is an indexed PNG?",
+        "a": "A PNG that stores a palette of up to 256 colors and one palette index per pixel. Files are much smaller, and Aseprite, Godot and other tools read the palette directly, so colors stay exact."
+      },
+      {
+        "q": "Which dithering should I use?",
+        "a": "None keeps flat areas clean, which suits pixel art. Pattern uses an ordered grid that stays still between animation frames. Smooth (Floyd–Steinberg) gives the best gradients in photos, but its noise shimmers when animated."
+      },
+      {
+        "q": "How do I use a Lospec palette?",
+        "a": "Open the palette on lospec.com and download it as HEX, GPL, PAL or PNG. Then choose Your palette and load the file, or paste hex codes copied from anywhere."
+      },
+      {
+        "q": "Will it change art that already fits?",
+        "a": "No. If an image already uses no more colors than you ask for, those exact colors are kept, so clean pixel art passes through untouched."
+      },
+      {
+        "q": "Can several sprites share one palette?",
+        "a": "Yes. Add them together and keep One palette for all images switched on. Every sprite is mapped to the same colors, which keeps tilesets consistent and makes palette swaps easy."
+      }
+    ],
+    "searches": [
+      "reduce image colors",
+      "color palette reducer",
+      "image to pico-8 palette",
+      "game boy palette converter",
+      "lospec palette converter",
+      "indexed png converter",
+      "pixel art palette converter"
     ]
   },
 } as const satisfies Record<ToolId, ToolSeo>;
