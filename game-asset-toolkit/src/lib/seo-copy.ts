@@ -1486,6 +1486,90 @@ export const toolSeo = {
       "auto crop png"
     ]
   },
+  "sound-effect-generator": {
+    "title": "Retro Sound Effect Generator – 8-bit SFX",
+    "description": "Make retro 8-bit sound effects for games: coins, lasers, jumps and explosions. Tweak every knob and download WAV or OGG for free. Runs in your browser.",
+    "h1": "Make retro sound effects for your game",
+    "intro": "Click a preset to hear a new coin, laser, jump or explosion, then shape it with the classic sfxr knobs. Download single sounds or a whole pack as WAV or OGG, free and without an account.",
+    "steps": [
+      "Click a preset such as Coin, Laser or Jump; every click makes a fresh variation.",
+      "Shape it with the envelope, pitch, vibrato and filter knobs, or press Mutate for a close cousin.",
+      "Name the sound and choose normalized loudness, sample rate and bit depth.",
+      "Download it as WAV or OGG, or save every sound from the session as a ZIP pack."
+    ],
+    "faq": [
+      {
+        "q": "Can I use these sounds in a commercial game?",
+        "a": "Yes. The sounds are generated on your device from your own settings, and Rabbit claims no rights over them, so no credit or license is needed."
+      },
+      {
+        "q": "Is OGG export really free?",
+        "a": "Yes. WAV and OGG Vorbis downloads, for single sounds and whole packs, cost nothing. OGG encoding uses the same local engine as the WAV to OGG converter, which loads once on first use."
+      },
+      {
+        "q": "How does this relate to sfxr and jsfxr?",
+        "a": "The synthesizer follows DrPetter's classic sfxr model, the sound of countless game jams, with the same presets and knobs. It adds loudness normalization, sound packs, shareable links and OGG export."
+      },
+      {
+        "q": "What does Normalize loudness do?",
+        "a": "Classic sfxr output peaks far below full scale. Normalizing raises each sound so its loudest point sits at -1 dB, which keeps a pack consistent and leaves a little headroom for mixing."
+      },
+      {
+        "q": "Can I share a sound with my team?",
+        "a": "Copy link puts the sound's settings in the page address. Anyone who opens that link gets the same sound and can tweak it or download it."
+      }
+    ],
+    "searches": [
+      "sound effect generator",
+      "8 bit sound effect generator",
+      "sfxr online",
+      "retro sfx generator",
+      "jsfxr alternative",
+      "game sound effects maker"
+    ]
+  },
+  "audio-trimmer": {
+    "title": "Audio Trimmer & Seamless Loop Maker",
+    "description": "Trim audio, fade in and out, normalize and make seamless loops for game music and ambience. Export WAV with loop points or OGG. Runs in your browser.",
+    "h1": "Trim audio and make seamless loops",
+    "intro": "Cut clips to the sample, remove silence, add fades and set levels. For music and ambience, crossfade the end into the start so the loop never clicks, and export loop points your engine can read.",
+    "steps": [
+      "Choose a WAV, MP3, OGG, FLAC or M4A file; it decodes at its own sample rate.",
+      "Drag the selection on the waveform or type exact times, then trim silence or snap to zero crossings.",
+      "Add fades and set the level, or turn on Make a seamless loop and choose a crossfade.",
+      "Play the result, then export WAV or OGG Vorbis and download it."
+    ],
+    "faq": [
+      {
+        "q": "How does the seamless loop work?",
+        "a": "The last part of the selection, the crossfade, is blended into the beginning with an equal-power curve, and the clip gets that much shorter. Its final sample is followed by exactly the audio it restarts with, so there is no click or dip."
+      },
+      {
+        "q": "Will Godot or Unity loop the file automatically?",
+        "a": "WAV exports carry loop points in a standard smpl chunk, which Godot uses when the import loop mode is Detect From WAV. In Unity, and for OGG files, turn on looping in the import settings or on the audio source."
+      },
+      {
+        "q": "Why snap to zero crossings?",
+        "a": "Cutting where the waveform is far from zero makes an audible click. Snapping moves each cut point up to 5 ms to the nearest place where the wave crosses zero."
+      },
+      {
+        "q": "Does trimming lower the quality?",
+        "a": "WAV export keeps your audio's sample rate and writes 16-bit PCM, so cutting loses nothing beyond 16-bit precision. OGG Vorbis is lossy; pick a higher quality setting for music."
+      },
+      {
+        "q": "Where is the audio processed?",
+        "a": "In this tab. Your browser decodes the file, a background worker applies the edits and, for OGG, a local engine encodes it. Nothing is sent to a server."
+      }
+    ],
+    "searches": [
+      "trim audio online",
+      "audio cutter",
+      "cut mp3 online",
+      "seamless loop maker",
+      "make audio loop seamlessly",
+      "loop music for games"
+    ]
+  },
 } as const satisfies Record<ToolId, ToolSeo>;
 
 export const hubSeo = {

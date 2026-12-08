@@ -3,6 +3,7 @@ import {
   Binary,
   Box,
   Braces,
+  AudioWaveform,
   CirclePlay,
   Clapperboard,
   Crop,
@@ -23,6 +24,7 @@ import {
   Minimize2,
   Palette,
   Regex,
+  Scissors,
   Repeat,
   Scaling,
   ShieldCheck,
@@ -592,6 +594,26 @@ const definitions = [
     keywords: ["trim", "crop transparent", "auto crop", "outline", "border", "stroke", "padding", "power of two", "sprites", "batch"],
     status: "live",
   },
+  {
+    id: "sound-effect-generator",
+    name: "Retro Sound Effect Generator",
+    shortName: "SFX Generator",
+    tagline: "Make 8-bit coins, lasers and jumps; download WAV or OGG",
+    icon: AudioWaveform,
+    category: "game-dev",
+    keywords: ["sfx", "sound effects", "8-bit", "retro", "chiptune", "sfxr", "jsfxr", "bfxr", "coin", "laser", "jump", "explosion", "wav", "ogg"],
+    status: "live",
+  },
+  {
+    id: "audio-trimmer",
+    name: "Audio Trimmer & Loop Maker",
+    shortName: "Audio Trimmer",
+    tagline: "Trim, fade and make seamless loops for music and ambience",
+    icon: Scissors,
+    category: "game-dev",
+    keywords: ["trim audio", "cut audio", "audio cutter", "loop", "seamless loop", "crossfade", "fade", "normalize", "silence", "wav", "ogg", "mp3"],
+    status: "live",
+  },
 ] as const satisfies readonly ToolDefinition[];
 
 export type ToolId = (typeof definitions)[number]["id"];
@@ -621,7 +643,7 @@ export const popularTools: readonly Tool[] = popularIds.map(getTool).filter((too
  * Shipped recently: these get a NEW sticker and the "Fresh from the burrow"
  * strip on the home page. Prune entries after a couple of months.
  */
-const freshIds: readonly ToolId[] = ["sprite-sheet-to-gif", "tileset-extruder", "sprite-trimmer", "wav-to-ogg", "gif-to-sprite-sheet", "pixel-art-scaler"];
+const freshIds: readonly ToolId[] = ["sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif", "tileset-extruder", "sprite-trimmer", "wav-to-ogg"];
 export const freshTools: readonly Tool[] = freshIds.map(getTool).filter((tool) => tool.status === "live");
 export const isFresh = (id: string) => (freshIds as readonly string[]).includes(id);
 

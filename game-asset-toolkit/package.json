@@ -9,7 +9,7 @@
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
     "test": "npm run test:image-compressor && npm run test:game-tools && npm run check:seo",
-    "test:game-tools": "node --experimental-strip-types --no-warnings --test src/tools/sprite-animator/tests/*.test.mjs src/tools/tileset-extruder/tests/*.test.mjs src/tools/sprite-trimmer/tests/*.test.mjs",
+    "test:game-tools": "node --experimental-strip-types --no-warnings --import ./scripts/test-hooks.mjs --test src/tools/sprite-animator/tests/*.test.mjs src/tools/tileset-extruder/tests/*.test.mjs src/tools/sprite-trimmer/tests/*.test.mjs src/tools/audio-kit/tests/*.test.mjs src/tools/sfx-generator/tests/*.test.mjs src/tools/audio-trimmer/tests/*.test.mjs",
     "test:image-compressor": "node src/tools/image-compressor/scripts/prepare.mjs && node --test src/tools/image-compressor/tests/*.test.mjs",
     "check:seo": "node scripts/check-seo.mjs",
     "prepare:image-compressor": "node src/tools/image-compressor/scripts/prepare.mjs",

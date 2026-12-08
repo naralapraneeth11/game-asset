@@ -25,6 +25,7 @@ const components = [
   { name: "fflate 0.8.2", license: "MIT", source: "https://github.com/101arrowz/fflate", used: "ZIP downloads" },
   { name: "gifenc 1.0.3", license: "MIT", source: "https://github.com/mattdesl/gifenc", used: "Sprite Sheet to GIF" },
   { name: "gifuct-js 2.1.2", license: "MIT", source: "https://github.com/matt-way/gifuct-js", used: "GIF to Sprite Sheet" },
+  { name: "sfxr sound model by Tomas Pettersson", license: "MIT", source: "https://www.drpetter.se/project_sfxr.html", used: "Retro Sound Effect Generator (a new TypeScript implementation of its synthesis)" },
   { name: "Next.js, React", license: "MIT", source: "https://github.com/vercel/next.js", used: "The site" },
   { name: "Lucide icons", license: "ISC", source: "https://github.com/lucide-icons/lucide", used: "The site" },
   { name: "Geist and Geist Mono fonts", license: "OFL-1.1", source: "https://github.com/vercel/geist-font", used: "The site" },
