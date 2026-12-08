@@ -23,6 +23,8 @@ const components = [
   { name: "wasm-feature-detect 1.9.0", license: "Apache-2.0", source: "https://github.com/GoogleChromeLabs/wasm-feature-detect", used: "Image Compressor" },
   { name: "Comlink 4.4.2", license: "Apache-2.0", source: "https://github.com/GoogleChromeLabs/comlink", used: "Video tools" },
   { name: "fflate 0.8.2", license: "MIT", source: "https://github.com/101arrowz/fflate", used: "ZIP downloads" },
+  { name: "gifenc 1.0.3", license: "MIT", source: "https://github.com/mattdesl/gifenc", used: "Sprite Sheet to GIF" },
+  { name: "gifuct-js 2.1.2", license: "MIT", source: "https://github.com/matt-way/gifuct-js", used: "GIF to Sprite Sheet" },
   { name: "Next.js, React", license: "MIT", source: "https://github.com/vercel/next.js", used: "The site" },
   { name: "Lucide icons", license: "ISC", source: "https://github.com/lucide-icons/lucide", used: "The site" },
   { name: "Geist and Geist Mono fonts", license: "OFL-1.1", source: "https://github.com/vercel/geist-font", used: "The site" },
@@ -35,6 +37,8 @@ const texts = [
   { title: "Mozilla Public License 2.0 (Mediabunny)", file: "mediabunny-MPL-2.0.txt" },
   { title: "Apache License 2.0 (Comlink)", file: "comlink-Apache-2.0.txt" },
   { title: "MIT License (fflate)", file: "fflate-MIT.txt" },
+  { title: "MIT License (gifenc)", file: "gifenc-MIT.txt" },
+  { title: "MIT License (gifuct-js)", file: "gifuct-js-MIT.txt" },
 ];
 
 export default function LicensesPage() {
