@@ -1,6 +1,7 @@
 import {
   AppWindow,
   Binary,
+  Blocks,
   Box,
   Braces,
   AudioWaveform,
@@ -657,6 +658,16 @@ const definitions = [
     keywords: ["palette", "reduce colors", "indexed png", "png-8", "pico-8", "game boy", "lospec", "dithering", "pixel art", "quantize", "pixelate"],
     status: "live",
   },
+  {
+    id: "autotile-generator",
+    name: "Autotile Generator",
+    shortName: "Autotiles",
+    tagline: "Turn a small template into 47 autotiles for Godot, Tiled and RPG Maker",
+    icon: Blocks,
+    category: "game-dev",
+    keywords: ["autotile", "47 tile", "blob", "terrain", "tileset", "godot", "tiled", "wang", "rpg maker", "a2", "bitmask", "tilemap", "pixel art"],
+    status: "live",
+  },
 ] as const satisfies readonly ToolDefinition[];
 
 export type ToolId = (typeof definitions)[number]["id"];
@@ -686,7 +697,7 @@ export const popularTools: readonly Tool[] = popularIds.map(getTool).filter((too
  * Shipped recently: these get a NEW sticker and the "Fresh from the burrow"
  * strip on the home page. Prune entries after a couple of months.
  */
-const freshIds: readonly ToolId[] = ["3d-model-converter", "reduce-image-colors", "bitmap-font-generator", "seamless-texture-maker", "normal-map-generator", "sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif"];
+const freshIds: readonly ToolId[] = ["autotile-generator", "3d-model-converter", "reduce-image-colors", "bitmap-font-generator", "seamless-texture-maker", "normal-map-generator", "sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif"];
 export const freshTools: readonly Tool[] = freshIds.map(getTool).filter((tool) => tool.status === "live");
 export const isFresh = (id: string) => (freshIds as readonly string[]).includes(id);
 
