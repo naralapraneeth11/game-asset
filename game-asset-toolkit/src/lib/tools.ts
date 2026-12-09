@@ -22,6 +22,7 @@ import {
   ImageDown,
   ImageIcon,
   ImagePlay,
+  Joystick,
   KeyRound,
   Link2,
   LockKeyhole,
@@ -663,6 +664,16 @@ const definitions = [
     status: "live",
   },
   {
+    id: "image-to-pixel-art",
+    name: "Image to Pixel Art Converter",
+    shortName: "Image to Pixel Art",
+    tagline: "Turn photos and drawings into pixel art with retro palettes",
+    icon: Joystick,
+    category: "game-dev",
+    keywords: ["pixel art", "pixelate", "photo to pixel art", "8-bit", "retro", "pico-8", "game boy", "palette", "dithering", "sprite"],
+    status: "live",
+  },
+  {
     id: "fbx-to-glb",
     name: "FBX to GLB Converter",
     shortName: "FBX to GLB",
@@ -741,7 +752,7 @@ export const popularTools: readonly Tool[] = popularIds.map(getTool).filter((too
  * Shipped recently: these get a NEW sticker and the "Fresh from the burrow"
  * strip on the home page. Prune entries after a couple of months.
  */
-const freshIds: readonly ToolId[] = ["fbx-to-glb", "glb-to-usdz", "obj-to-glb", "gltf-to-glb", "autotile-generator", "3d-model-converter", "reduce-image-colors", "bitmap-font-generator", "seamless-texture-maker", "normal-map-generator", "sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif"];
+const freshIds: readonly ToolId[] = ["image-to-pixel-art", "fbx-to-glb", "glb-to-usdz", "obj-to-glb", "gltf-to-glb", "autotile-generator", "3d-model-converter", "reduce-image-colors", "bitmap-font-generator", "seamless-texture-maker", "normal-map-generator", "sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif"];
 export const freshTools: readonly Tool[] = freshIds.map(getTool).filter((tool) => tool.status === "live");
 export const isFresh = (id: string) => (freshIds as readonly string[]).includes(id);
 

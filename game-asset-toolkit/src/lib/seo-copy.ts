@@ -1750,6 +1750,49 @@ export const toolSeo = {
       "pixel art palette converter"
     ]
   },
+  "image-to-pixel-art": {
+    "title": "Image to Pixel Art Converter – No Upload",
+    "description": "Turn photos and drawings into pixel art. Pick a width, a palette such as PICO-8 or Game Boy, and dithering, then download crisp PNGs. Runs in your browser.",
+    "h1": "Turn any image into pixel art",
+    "intro": "Shrink a photo, drawing or render to a few dozen pixels across, snap it to a handful of colors and get crisp pixel art, small for your game and enlarged with hard edges for sharing.",
+    "steps": [
+      "Drop a photo, drawing or render, or try the sample landscape.",
+      "Pick a style, or set the width in pixels and the palette yourself.",
+      "Tune dithering, saturation and contrast, and add an outline for sprites.",
+      "Download the small PNG for your game and the enlarged one for sharing."
+    ],
+    "faq": [
+      {
+        "q": "What width should my pixel art be?",
+        "a": "Around 32 to 64 pixels suits icons and characters, and 128 to 160 suits whole scenes. PICO-8 games are 128 pixels across and the Game Boy screen is 160, which is why those styles use them."
+      },
+      {
+        "q": "How are the colors picked?",
+        "a": "The Rust color engine compares colors the way eyes see them and keeps the best few for your image, or snaps every pixel to a classic palette such as PICO-8, Sweetie 16 or Game Boy. You can also load any palette from Lospec."
+      },
+      {
+        "q": "Should I use dithering?",
+        "a": "None gives flat, clean areas, which suits cartoons and logos. Pattern adds a retro checkerboard that stays still in animation. Smooth blends gradients like skies and skin best."
+      },
+      {
+        "q": "Which file do I use in a game?",
+        "a": "The small PNG is the actual pixel art, one pixel per pixel, saved as an indexed PNG that editors like Aseprite read as a palette. Scale it up in the engine with nearest-neighbor filtering. The large PNG is for posting."
+      },
+      {
+        "q": "Why do photos come out muddy?",
+        "a": "Photos have soft, low-contrast color. Raise saturation and contrast a little, try fewer colors, or pick a palette, and the result reads much more like hand-made pixel art."
+      }
+    ],
+    "searches": [
+      "image to pixel art",
+      "photo to pixel art",
+      "pixel art converter",
+      "pixelate image",
+      "picture to pixel art",
+      "8 bit image converter",
+      "pixel art maker from image"
+    ]
+  },
   "fbx-to-glb": {
     "title": "FBX to GLB Converter – No Upload",
     "description": "Convert FBX to GLB in your browser, with textures, skeletons and animations. Centimeter files are scaled to meters for Godot, Unity and three.js.",

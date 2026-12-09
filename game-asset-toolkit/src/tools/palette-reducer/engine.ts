@@ -25,6 +25,14 @@ export interface ImageInput { rgba: Uint8Array | Uint8ClampedArray; width: numbe
 
 const DITHER: Record<DitherMode, number> = { none: 0, ordered: 1, diffusion: 2 };
 
+/** Fetches and starts the engine (in a worker or page). */
+export async function loadEngine(url = ENGINE_URL): Promise<PaletteEngine> {
+  if (typeof WebAssembly === "undefined") throw new Error("This browser does not support WebAssembly. Use a current version of Chrome, Edge, Firefox or Safari.");
+  const response = await fetch(url, { credentials: "same-origin" });
+  if (!response.ok) throw new Error("The palette engine did not load. Check your connection and try again.");
+  return PaletteEngine.fromBytes(await response.arrayBuffer());
+}
+
 export class PaletteEngine {
   private readonly kernel: Exports;
   private constructor(kernel: Exports) { this.kernel = kernel; }
