@@ -1,15 +1,8 @@
 import { serveJob } from "../game-kit/job";
 import { makeCanvas, readSheet } from "../sprite-utilities/canvas";
 import { baseName } from "../sprite-utilities/geometry";
-import { ENGINE_URL, PaletteEngine, type ImageInput } from "./engine";
+import { loadEngine, type ImageInput } from "./engine";
 import { PALETTE_LIMITS, encodeIndexedPng, paletteBytes, pixelate, presetById, scaleIndices, usage, type PaletteOutput, type PaletteRequest, type PaletteResult } from "./palette";
-
-async function loadEngine(): Promise<PaletteEngine> {
-  if (typeof WebAssembly === "undefined") throw new Error("This browser does not support WebAssembly. Use a current version of Chrome, Edge, Firefox or Safari.");
-  const response = await fetch(ENGINE_URL, { credentials: "same-origin" });
-  if (!response.ok) throw new Error("The palette engine did not load. Check your connection and try again.");
-  return PaletteEngine.fromBytes(await response.arrayBuffer());
-}
 
 interface Decoded extends ImageInput { name: string; originalWidth: number; originalHeight: number; transparent: boolean }
 
