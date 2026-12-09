@@ -117,10 +117,42 @@ async function processTextures(doc: Document, settings: OptimizeSettings, resize
   if (webpRefused) warnings.push("This browser cannot write WebP images, so textures kept their original format.");
 }
 
+/**
+ * Scales every scene uniformly by scaling its root nodes. A uniform scale
+ * commutes with rotation, so only translation and scale change, and
+ * skeletons and animations under those nodes scale with them.
+ */
+export function scaleScenes(doc: Document, factor: number): void {
+  if (!(factor > 0) || !Number.isFinite(factor)) throw new Error("The scale must be a positive number.");
+  for (const scene of doc.getRoot().listScenes()) {
+    for (const node of scene.listChildren()) {
+      const [tx, ty, tz] = node.getTranslation(), [sx, sy, sz] = node.getScale();
+      node.setTranslation([tx * factor, ty * factor, tz * factor]).setScale([sx * factor, sy * factor, sz * factor]);
+    }
+  }
+  // Animated translation and scale of root nodes would undo the new scale, so scale those keys too
+  // (once each, since channels can share keyframe data).
+  const done = new Set<unknown>();
+  for (const animation of doc.getRoot().listAnimations()) {
+    for (const channel of animation.listChannels()) {
+      const node = channel.getTargetNode(), path = channel.getTargetPath(), output = channel.getSampler()?.getOutput();
+      if (!node || !output || done.has(output) || (path !== "translation" && path !== "scale")) continue;
+      if (!doc.getRoot().listScenes().some((scene) => scene.listChildren().includes(node))) continue;
+      const values = output.getArray();
+      if (!values) continue;
+      const scaled = values.slice();
+      for (let i = 0; i < scaled.length; i++) scaled[i] *= factor;
+      output.setArray(scaled);
+      done.add(output);
+    }
+  }
+}
+
 export async function optimize(io: WebIO, source: OptimizeSource, settings: OptimizeSettings, resize: TextureResizer | null): Promise<{ glb: Uint8Array; before: ModelStats; after: ModelStats; warnings: string[] }> {
   const doc = await readSource(io, source);
   const before = documentStats(doc);
   const warnings: string[] = [];
+  if (settings.scale !== 1) scaleScenes(doc, settings.scale);
   const steps: Transform[] = [dedup(), prune({ keepLeaves: true, keepAttributes: true, keepSolidTextures: true }), weld(), resample()];
   const simplifying = settings.simplify < 1 && before.triangles > 0;
   if (simplifying) steps.push(simplify({ simplifier: MeshoptSimplifier, ratio: Math.max(0.05, settings.simplify), error: SIMPLIFY_ERROR }));

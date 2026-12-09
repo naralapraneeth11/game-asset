@@ -1750,6 +1750,172 @@ export const toolSeo = {
       "pixel art palette converter"
     ]
   },
+  "fbx-to-glb": {
+    "title": "FBX to GLB Converter – No Upload",
+    "description": "Convert FBX to GLB in your browser, with textures, skeletons and animations. Centimeter files are scaled to meters for Godot, Unity and three.js.",
+    "h1": "Convert FBX to GLB",
+    "intro": "Turn FBX models, including rigged and animated characters, into a single GLB file. Textures are packed in, materials become PBR, and centimeter-based files are scaled to meters.",
+    "steps": [
+      "Drop the FBX together with its texture images, or drop the folder it came in.",
+      "Check the preview and play the animations to make sure everything came across.",
+      "Keep the suggested units, then export with Lossless or Game-ready settings.",
+      "Download the GLB and import it into your engine or put it on the web."
+    ],
+    "faq": [
+      {
+        "q": "Do animations and skeletons survive?",
+        "a": "Yes. Skinned meshes, bones and every animation clip in the FBX are written to the GLB, so a Mixamo character keeps its walk, run and idle cycles."
+      },
+      {
+        "q": "Why is my model 100 times too big?",
+        "a": "FBX usually stores centimeters, while glTF uses meters. The converter reads the unit from the file and scales the model to match, and the Units setting changes it if the source used another scale."
+      },
+      {
+        "q": "Where did my textures go?",
+        "a": "Most FBX files point to image files instead of storing them. Drop the images with the FBX, or the whole folder, and they are matched by file name, even when the FBX remembers a path on another computer."
+      },
+      {
+        "q": "Which FBX files work?",
+        "a": "Binary and ASCII FBX from version 7 onward, which covers recent exports from Maya, 3ds Max, Blender and Mixamo. Older FBX 6 files need to be exported again from a newer program."
+      },
+      {
+        "q": "How are materials converted?",
+        "a": "FBX Phong and Lambert materials become glTF PBR materials: color and textures carry over, and shininess becomes roughness. Metal and glass parts may need touching up afterwards."
+      }
+    ],
+    "searches": [
+      "fbx to glb",
+      "convert fbx to glb",
+      "fbx to gltf",
+      "mixamo to glb",
+      "fbx to glb online",
+      "fbx converter"
+    ]
+  },
+  "obj-to-glb": {
+    "title": "OBJ to GLB Converter with Materials",
+    "description": "Convert OBJ to GLB with its MTL materials and textures packed into one file. Preview it in 3D, set the units and slim it down if you like. No upload.",
+    "h1": "Convert OBJ to GLB",
+    "intro": "An OBJ keeps geometry, materials and textures in separate files. Drop them together to get one GLB, with MTL colors and textures turned into PBR materials.",
+    "steps": [
+      "Drop the .obj with its .mtl file and texture images, or the folder that holds them.",
+      "Look over the preview and the list of any textures that are still missing.",
+      "Pick the units the model was made in and how much to optimize it.",
+      "Export and download the GLB, ready for game engines and web viewers."
+    ],
+    "faq": [
+      {
+        "q": "Do I need the MTL file?",
+        "a": "Without it the model still converts but comes out gray, because the MTL is where an OBJ keeps its colors and texture names. Drop it with the OBJ to keep the materials."
+      },
+      {
+        "q": "What units does an OBJ use?",
+        "a": "OBJ files do not record their units, so the size is left alone. If the model was made in centimeters or millimeters, pick that under Units so it arrives at the right scale."
+      },
+      {
+        "q": "Can it handle large scanned models?",
+        "a": "Yes, within your device's memory. Game-ready simplification can then cut the triangle count of photogrammetry scans while keeping their shape."
+      },
+      {
+        "q": "Are normals and vertex colors kept?",
+        "a": "Normals and texture coordinates are kept, and so are vertex colors written after the positions, as some scanning apps do."
+      },
+      {
+        "q": "Why choose GLB over OBJ?",
+        "a": "A GLB is one file with geometry, materials and textures inside. It loads faster, and Godot, Unity, Blender and three.js import it directly."
+      }
+    ],
+    "searches": [
+      "obj to glb",
+      "convert obj to glb",
+      "obj to gltf",
+      "obj mtl to glb",
+      "obj converter online"
+    ]
+  },
+  "gltf-to-glb": {
+    "title": "glTF to GLB Converter – Pack One File",
+    "description": "Pack a .gltf, its .bin buffers and texture images into one self-contained GLB. Drop the whole folder, check it in 3D and download. Runs in your browser.",
+    "h1": "Convert glTF to GLB",
+    "intro": "A .gltf file points to separate buffers and images. The GLB holds all of them in one binary file that loads faster and cannot break when files are moved around.",
+    "steps": [
+      "Drop the .gltf with its .bin and texture files, or drop the folder from your exporter.",
+      "Check the preview; any file the glTF names that did not arrive is listed.",
+      "Export with Lossless to pack it as it is, or slim it down on the way.",
+      "Download the GLB and share or import that single file."
+    ],
+    "faq": [
+      {
+        "q": "Is anything lost in the conversion?",
+        "a": "No. GLB is the binary form of glTF, so meshes, materials, animations and extensions stay as they are. With Lossless, the only changes are clean-ups such as merging duplicate data."
+      },
+      {
+        "q": "Why is the GLB smaller than my folder?",
+        "a": "Text glTF can store data as base64, which is a third larger than binary, and the clean-up removes duplicated and unused data. Textures are only recompressed if you choose to."
+      },
+      {
+        "q": "It says a file is missing. What now?",
+        "a": "The .gltf names every buffer and image it needs. Drop those files too, or the whole folder; files are matched by name, so their subfolders do not matter."
+      },
+      {
+        "q": "Which programs make glTF files?",
+        "a": "Blender, Maya, 3ds Max, SketchUp, Substance and most scanning apps can export glTF. Pick glTF Separate or Embedded there, or export GLB directly if it is offered."
+      },
+      {
+        "q": "Will my textures be compressed?",
+        "a": "Only if you choose. Lossless keeps every image exactly as it was, Game-ready caps them at 2048 pixels, and Smallest also switches them to WebP."
+      }
+    ],
+    "searches": [
+      "gltf to glb",
+      "convert gltf to glb",
+      "gltf to glb online",
+      "pack gltf",
+      "embed gltf textures"
+    ]
+  },
+  "glb-to-usdz": {
+    "title": "GLB to USDZ Converter for AR Quick Look",
+    "description": "Convert GLB or glTF to USDZ for AR Quick Look on iPhone and iPad. Choose floor or wall placement, cap textures and keep an animation. No upload.",
+    "h1": "Convert GLB to USDZ for iPhone AR",
+    "intro": "Apple's AR Quick Look opens USDZ files. Turn a GLB into one, choose whether it sits on the floor or hangs on a wall, and share it so people can place it around them.",
+    "steps": [
+      "Drop a GLB or glTF; FBX and OBJ models work too.",
+      "Choose floor or wall placement and the largest texture size.",
+      "Check that the size reads in meters, since AR shows models at real scale.",
+      "Convert, download the USDZ and open it on an iPhone or iPad."
+    ],
+    "faq": [
+      {
+        "q": "How do people open a USDZ?",
+        "a": "On an iPhone or iPad, tap the file in Safari, Files, Mail or Messages and it opens in AR. On a website, link to the .usdz with rel=\"ar\" so Safari shows the AR badge."
+      },
+      {
+        "q": "Do animations work in USDZ?",
+        "a": "Animations that move, turn or scale whole parts are kept, and Quick Look plays the first one in a loop. Skinned character animation is not converted yet."
+      },
+      {
+        "q": "Why does my model look huge or tiny?",
+        "a": "AR uses real-world size in meters. If the source was modeled in centimeters, pick Centimeters to meters under Units; FBX files are detected automatically."
+      },
+      {
+        "q": "What happens to materials?",
+        "a": "Colors, textures, normal maps, roughness and metalness carry over as USD preview materials. Textures are resized to the cap you pick, since large images slow Quick Look down."
+      },
+      {
+        "q": "Can I use the USDZ in Xcode or Reality Composer?",
+        "a": "Yes. It is a standard USDZ package, so Reality Composer, Xcode and Preview on a Mac can open it as well."
+      }
+    ],
+    "searches": [
+      "glb to usdz",
+      "gltf to usdz",
+      "convert glb to usdz",
+      "usdz converter",
+      "ar quick look converter",
+      "3d model to usdz"
+    ]
+  },
   "autotile-generator": {
     "title": "47-Tile Autotile Generator for Godot & Tiled",
     "description": "Turn an RPG Maker A2 or 3 × 3 template into all 47 autotiles, with a Godot 4 TileSet, a Tiled terrain set and a JSON lookup. Paint to test. No upload.",

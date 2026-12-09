@@ -3,6 +3,8 @@ import {
   Binary,
   Blocks,
   Box,
+  Boxes,
+  Cuboid,
   Braces,
   AudioWaveform,
   CirclePlay,
@@ -25,6 +27,7 @@ import {
   LockKeyhole,
   Minimize2,
   Mountain,
+  Package,
   Palette,
   SwatchBook,
   Regex,
@@ -32,6 +35,7 @@ import {
   Repeat,
   Scaling,
   ShieldCheck,
+  Smartphone,
   Shuffle,
   Type,
   FileImage,
@@ -659,6 +663,46 @@ const definitions = [
     status: "live",
   },
   {
+    id: "fbx-to-glb",
+    name: "FBX to GLB Converter",
+    shortName: "FBX to GLB",
+    tagline: "Convert FBX models, rigs and animations to GLB",
+    icon: Boxes,
+    category: "game-dev",
+    keywords: ["fbx", "glb", "gltf", "mixamo", "animation", "rig", "skeleton", "convert", "godot", "unity", "three.js"],
+    status: "live",
+  },
+  {
+    id: "obj-to-glb",
+    name: "OBJ to GLB Converter",
+    shortName: "OBJ to GLB",
+    tagline: "Convert OBJ models with their MTL materials to GLB",
+    icon: Cuboid,
+    category: "game-dev",
+    keywords: ["obj", "mtl", "glb", "gltf", "convert", "materials", "textures", "scan"],
+    status: "live",
+  },
+  {
+    id: "gltf-to-glb",
+    name: "glTF to GLB Converter",
+    shortName: "glTF to GLB",
+    tagline: "Pack a glTF, its .bin and textures into one GLB",
+    icon: Package,
+    category: "game-dev",
+    keywords: ["gltf", "glb", "bin", "pack", "embed", "textures", "convert", "single file"],
+    status: "live",
+  },
+  {
+    id: "glb-to-usdz",
+    name: "GLB to USDZ Converter",
+    shortName: "GLB to USDZ",
+    tagline: "Turn GLB models into USDZ for AR Quick Look",
+    icon: Smartphone,
+    category: "game-dev",
+    keywords: ["glb", "gltf", "usdz", "ar quick look", "iphone", "ipad", "augmented reality", "apple", "convert"],
+    status: "live",
+  },
+  {
     id: "autotile-generator",
     name: "Autotile Generator",
     shortName: "Autotiles",
@@ -697,7 +741,7 @@ export const popularTools: readonly Tool[] = popularIds.map(getTool).filter((too
  * Shipped recently: these get a NEW sticker and the "Fresh from the burrow"
  * strip on the home page. Prune entries after a couple of months.
  */
-const freshIds: readonly ToolId[] = ["autotile-generator", "3d-model-converter", "reduce-image-colors", "bitmap-font-generator", "seamless-texture-maker", "normal-map-generator", "sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif"];
+const freshIds: readonly ToolId[] = ["fbx-to-glb", "glb-to-usdz", "obj-to-glb", "gltf-to-glb", "autotile-generator", "3d-model-converter", "reduce-image-colors", "bitmap-font-generator", "seamless-texture-maker", "normal-map-generator", "sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif"];
 export const freshTools: readonly Tool[] = freshIds.map(getTool).filter((tool) => tool.status === "live");
 export const isFresh = (id: string) => (freshIds as readonly string[]).includes(id);
 
