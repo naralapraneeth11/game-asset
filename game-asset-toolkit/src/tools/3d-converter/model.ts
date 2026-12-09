@@ -82,30 +82,57 @@ export const OPTIMIZE_PRESETS: Record<OptimizePreset, Omit<OptimizeSettings, "pr
 
 export const OPTIMIZE_DEFAULTS: OptimizeSettings = { preset: "lossless", ...OPTIMIZE_PRESETS.lossless, pivot: false, scale: 1 };
 
-/** Unit conversions to meters, which glTF and USDZ use. */
-export const UNIT_SCALES: readonly { value: number; label: string }[] = [
+/** Unit conversions: to meters for glTF, USDZ and OBJ, to millimeters for STL and 3D printing. */
+export const UNIT_SCALES: readonly { value: number; label: string; mm?: boolean }[] = [
   { value: 1, label: "Keep the size" },
   { value: 0.01, label: "Centimeters to meters (× 0.01)" },
   { value: 0.001, label: "Millimeters to meters (× 0.001)" },
   { value: 0.0254, label: "Inches to meters (× 0.0254)" },
+  { value: 1000, label: "Meters to millimeters (× 1000)", mm: true },
+  { value: 10, label: "Centimeters to millimeters (× 10)", mm: true },
+  { value: 25.4, label: "Inches to millimeters (× 25.4)", mm: true },
   { value: 100, label: "Meters to centimeters (× 100)" },
 ];
 
-/** The scale that turns a file's units into meters, when it says what they are. */
-export function scaleToMeters(metersPerUnit: number | null): number {
-  if (!metersPerUnit || !Number.isFinite(metersPerUnit)) return 1;
-  const match = UNIT_SCALES.find((unit) => Math.abs(unit.value - metersPerUnit) < 1e-9);
-  return match ? match.value : 1;
+/** The unit choices that suit an output: millimeters for STL, meters otherwise. */
+export function unitOptions(target: ModelTarget) {
+  return UNIT_SCALES.filter((unit) => unit.value === 1 || (target === "stl") === !!unit.mm);
 }
 
-export type ModelTaskId = "fbx-to-glb" | "obj-to-glb" | "gltf-to-glb" | "glb-to-usdz";
+/** The color STL and PLY models are shown in until another is picked. */
+export const MESH_COLOR = "#b9b4c4";
+
+/** The file an export downloads as: OBJ comes as a ZIP with its materials and textures. */
+export function exportFileName(name: string, format: "stl" | "obj" | "usdz"): string {
+  return `${name}.${format === "obj" ? "zip" : format}`;
+}
+
+export type ModelTaskId = "fbx-to-glb" | "obj-to-glb" | "gltf-to-glb" | "glb-to-usdz" | "stl-to-glb" | "glb-to-stl" | "glb-to-obj";
+export type ModelTarget = "glb" | "usdz" | "stl" | "obj";
+
+/**
+ * The scale a model starts with: from its file's unit (when known) to the
+ * output's, meters for most formats and millimeters for STL, which slicers
+ * read as millimeters. On the STL to GLB page, STL files are taken to be
+ * millimeters, as nearly all are.
+ */
+export function defaultScale(metersPerUnit: number | null, kind: ModelKind, task?: ModelTaskId): number {
+  const source = metersPerUnit ?? (kind === "stl" && task === "stl-to-glb" ? 0.001 : null);
+  if (!source || !Number.isFinite(source)) return 1;
+  const target = task && MODEL_TASKS[task].to === "stl" ? 0.001 : 1;
+  const ratio = source / target;
+  return UNIT_SCALES.find((unit) => Math.abs(unit.value - ratio) <= 1e-9 * Math.max(1, ratio))?.value ?? 1;
+}
 
 /** The single-purpose pages built on the converter: what they ask for and what they make. */
-export const MODEL_TASKS: Record<ModelTaskId, { from: string; to: "glb" | "usdz"; title: string; hint: string; footer: string }> = {
+export const MODEL_TASKS: Record<ModelTaskId, { from: string; to: ModelTarget; title: string; hint: string; footer: string }> = {
   "fbx-to-glb": { from: "FBX", to: "glb", title: "Drop an FBX file to convert it to GLB", hint: "Add its textures too (PNG, JPG or TGA), or drop the whole folder", footer: "Skeletons and animations come along, so Mixamo characters work." },
   "obj-to-glb": { from: "OBJ", to: "glb", title: "Drop an OBJ file to convert it to GLB", hint: "Add the .mtl file and its textures, or drop the whole folder", footer: "Colors and textures from the MTL become PBR materials." },
   "gltf-to-glb": { from: "glTF", to: "glb", title: "Drop a glTF with its .bin and textures", hint: "Or drop the whole export folder; everything is packed into one GLB", footer: "One self-contained file that is easy to share and import." },
   "glb-to-usdz": { from: "GLB", to: "usdz", title: "Drop a GLB to convert it to USDZ", hint: "glTF, FBX and OBJ work too · for AR Quick Look on iPhone and iPad", footer: "The USDZ opens in AR straight from Safari, Files or Messages." },
+  "stl-to-glb": { from: "STL", to: "glb", title: "Drop an STL file to convert it to GLB", hint: "Binary or ASCII STL · pick a color and smooth shading on the way", footer: "Ready for web viewers, AR and game engines." },
+  "glb-to-stl": { from: "GLB", to: "stl", title: "Drop a GLB to convert it to STL", hint: "glTF, FBX and OBJ work too · scaled to millimeters for slicers", footer: "Binary STL that Cura, PrusaSlicer and Bambu Studio open." },
+  "glb-to-obj": { from: "GLB", to: "obj", title: "Drop a GLB to convert it to OBJ", hint: "glTF and FBX work too · materials and textures come along", footer: "One ZIP with the .obj, its .mtl and the textures." },
 };
 
 export interface UsdzSettings { alignment: "horizontal" | "vertical"; textureSize: 1024 | 2048 | 4096; animation: boolean }

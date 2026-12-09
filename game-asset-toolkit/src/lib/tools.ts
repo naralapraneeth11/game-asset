@@ -40,6 +40,9 @@ import {
   Shuffle,
   Type,
   FileImage,
+  Cylinder,
+  Printer,
+  FileBox,
   type LucideIcon,
 } from "lucide-react";
 
@@ -714,6 +717,36 @@ const definitions = [
     status: "live",
   },
   {
+    id: "stl-to-glb",
+    name: "STL to GLB Converter",
+    shortName: "STL to GLB",
+    tagline: "Turn STL files into GLB with a color, smooth shading and meters",
+    icon: Cylinder,
+    category: "game-dev",
+    keywords: ["stl", "glb", "gltf", "3d printing", "cad", "color", "smooth shading", "millimeters", "web", "convert"],
+    status: "live",
+  },
+  {
+    id: "glb-to-stl",
+    name: "GLB to STL Converter",
+    shortName: "GLB to STL",
+    tagline: "Turn GLB models into STL for 3D printing, sized in millimeters",
+    icon: Printer,
+    category: "game-dev",
+    keywords: ["glb", "gltf", "stl", "3d printing", "slicer", "cura", "prusaslicer", "bambu studio", "millimeters", "convert"],
+    status: "live",
+  },
+  {
+    id: "glb-to-obj",
+    name: "GLB to OBJ Converter",
+    shortName: "GLB to OBJ",
+    tagline: "Turn GLB models into OBJ with MTL materials and textures",
+    icon: FileBox,
+    category: "game-dev",
+    keywords: ["glb", "gltf", "obj", "mtl", "textures", "materials", "blender", "maya", "convert"],
+    status: "live",
+  },
+  {
     id: "autotile-generator",
     name: "Autotile Generator",
     shortName: "Autotiles",
@@ -752,7 +785,7 @@ export const popularTools: readonly Tool[] = popularIds.map(getTool).filter((too
  * Shipped recently: these get a NEW sticker and the "Fresh from the burrow"
  * strip on the home page. Prune entries after a couple of months.
  */
-const freshIds: readonly ToolId[] = ["image-to-pixel-art", "fbx-to-glb", "glb-to-usdz", "obj-to-glb", "gltf-to-glb", "autotile-generator", "3d-model-converter", "reduce-image-colors", "bitmap-font-generator", "seamless-texture-maker", "normal-map-generator", "sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif"];
+const freshIds: readonly ToolId[] = ["stl-to-glb", "glb-to-stl", "glb-to-obj", "image-to-pixel-art", "fbx-to-glb", "glb-to-usdz", "obj-to-glb", "gltf-to-glb", "autotile-generator", "3d-model-converter", "reduce-image-colors", "bitmap-font-generator", "seamless-texture-maker", "normal-map-generator", "sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif"];
 export const freshTools: readonly Tool[] = freshIds.map(getTool).filter((tool) => tool.status === "live");
 export const isFresh = (id: string) => (freshIds as readonly string[]).includes(id);
 

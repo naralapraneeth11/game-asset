@@ -16,12 +16,14 @@ import { PLYLoader } from "three/addons/loaders/PLYLoader.js";
 import { STLLoader } from "three/addons/loaders/STLLoader.js";
 import { TGALoader } from "three/addons/loaders/TGALoader.js";
 import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
-import { OBJExporter } from "three/addons/exporters/OBJExporter.js";
 import { STLExporter } from "three/addons/exporters/STLExporter.js";
 import { USDZExporter } from "three/addons/exporters/USDZExporter.js";
+import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
 import { clone as cloneWithSkeletons } from "three/addons/utils/SkeletonUtils.js";
+import { zipSync, strToU8, type Zippable } from "fflate";
 import { MeshoptDecoder } from "meshoptimizer";
-import { MODEL_LIMITS, USDZ_DEFAULTS, extension, findResource, pickModel, resourceKey, usedExtensions, type ModelKind, type ModelStats, type OptimizeSource, type UsdzSettings } from "./model";
+import { MESH_COLOR, MODEL_LIMITS, USDZ_DEFAULTS, extension, findResource, pickModel, resourceKey, usedExtensions, type ModelKind, type ModelStats, type OptimizeSource, type UsdzSettings } from "./model";
+import { writeObj } from "./obj";
 
 const DRACO_PATH = "/tools/3d-converter/draco/";
 /** A 1 × 1 light gray PNG, shown in place of textures that were not dropped. */
@@ -65,6 +67,17 @@ function applyRestPose(copy: THREE.Object3D, pose: RestPose) {
     object.scale.copy(entry[2]);
   });
   copy.updateMatrixWorld(true);
+}
+
+/** Whether a geometry has normals and none of them is zero length. */
+function usableNormals(geometry: THREE.BufferGeometry): boolean {
+  const normals = geometry.getAttribute("normal");
+  if (!normals) return false;
+  for (let i = 0; i < normals.count; i++) {
+    const x = normals.getX(i), y = normals.getY(i), z = normals.getZ(i);
+    if (!(x * x + y * y + z * z > 0.25)) return false;
+  }
+  return true;
 }
 
 /** Loads the model among `files`, resolving linked files (textures, .bin, .mtl) by name. */
@@ -141,9 +154,10 @@ export async function loadFiles(files: readonly File[]): Promise<LoadedModel> {
     } else {
       const buffer = await file.arrayBuffer();
       const geometry = kind === "stl" ? new STLLoader(manager).parse(buffer) : new PLYLoader(manager).parse(buffer);
-      if (!geometry.getAttribute("normal")) geometry.computeVertexNormals();
+      // Many STL exporters leave face normals at zero; work them out from the triangle winding instead.
+      if (!usableNormals(geometry)) geometry.computeVertexNormals();
       const colors = !!geometry.getAttribute("color");
-      root = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: colors ? 0xffffff : 0xb9b4c4, vertexColors: colors, roughness: 0.6, metalness: 0.05 }));
+      root = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: colors ? 0xffffff : MESH_COLOR, vertexColors: colors, roughness: 0.6, metalness: 0.05 }));
       root.name = name;
     }
   } catch (error) {
@@ -161,12 +175,57 @@ export async function loadGlb(bytes: ArrayBuffer, name: string): Promise<LoadedM
   return { kind: "glb", name, root: gltf.scene, animations: gltf.animations, missing: [], source: { kind: "glb", bytes: new Uint8Array(bytes) }, bytes: bytes.byteLength, metersPerUnit: 1, rest: restPose(gltf.scene), urls: [] };
 }
 
+/** STL geometry with its file's flat normals, and with smoothed ones once asked for. */
+const shading = new WeakMap<THREE.Mesh, { flat: THREE.BufferGeometry; smooth: THREE.BufferGeometry | null }>();
+/** Faces meeting at a sharper angle than this keep a hard edge when smoothing. */
+const CREASE_ANGLE = THREE.MathUtils.degToRad(40);
+
+/** Whether an STL model brings its own face colors, which a picked color would tint. */
+export function hasVertexColors(model: LoadedModel): boolean {
+  const mesh = model.root as THREE.Mesh;
+  return !!mesh.isMesh && !!mesh.geometry.getAttribute("color");
+}
+
+/**
+ * Colors an STL model and switches its shading. Smooth shading
+ * averages normals across faces that meet at less than 40°, so curved
+ * surfaces look round while edges stay sharp.
+ */
+export function styleMesh(model: LoadedModel, color: string, smooth: boolean): void {
+  const mesh = model.root as THREE.Mesh;
+  if (!mesh.isMesh || model.kind !== "stl") return;
+  (mesh.material as THREE.MeshStandardMaterial).color.set(hasVertexColors(model) ? "#ffffff" : color);
+  let entry = shading.get(mesh);
+  if (!entry) { entry = { flat: mesh.geometry, smooth: null }; shading.set(mesh, entry); }
+  if (smooth && !entry.smooth) entry.smooth = creased(entry.flat);
+  mesh.geometry = smooth && entry.smooth ? entry.smooth : entry.flat;
+}
+
+/**
+ * three's crease helper matches positions to 0.01 units, too coarse for
+ * small models in meters, so it works on a copy scaled to a fixed size.
+ * Normals do not change with uniform scale.
+ */
+function creased(flat: THREE.BufferGeometry): THREE.BufferGeometry {
+  const work = flat.index ? flat.toNonIndexed() : flat.clone();
+  work.computeBoundingSphere();
+  const radius = work.boundingSphere?.radius || 1;
+  work.scale(1000 / radius, 1000 / radius, 1000 / radius);
+  toCreasedNormals(work, CREASE_ANGLE);
+  const smooth = flat.index ? flat.toNonIndexed() : flat.clone();
+  smooth.setAttribute("normal", work.getAttribute("normal"));
+  return smooth;
+}
+
 export function disposeModel(model: LoadedModel | null): void {
   if (!model) return;
   model.root.traverse((object) => {
     const mesh = object as THREE.Mesh;
     if (!mesh.isMesh) return;
     mesh.geometry?.dispose();
+    const entry = shading.get(mesh);
+    entry?.flat.dispose();
+    entry?.smooth?.dispose();
     for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
       if (!material) continue;
       for (const value of Object.values(material)) if (value instanceof THREE.Texture) value.dispose();
@@ -255,15 +314,57 @@ function prepared(root: THREE.Object3D, rest: RestPose, scale: number): THREE.Ob
   return wrapper;
 }
 
+/** A texture's image as PNG, or null when it has no pixels the canvas can read. */
+async function texturePng(texture: THREE.Texture): Promise<Uint8Array | null> {
+  const image = texture.image as (CanvasImageSource & { width?: number; height?: number; data?: unknown }) | null | undefined;
+  const width = Number(image?.width), height = Number(image?.height);
+  if (!image || !(width > 0) || !(height > 0)) return null;
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = width; canvas.height = height;
+    const context = canvas.getContext("2d") as CanvasRenderingContext2D | null;
+    if (!context) return null;
+    // Data textures (TGA) hold RGBA bytes rather than a drawable image.
+    if (image.data instanceof Uint8Array || image.data instanceof Uint8ClampedArray) {
+      if (image.data.length !== width * height * 4) return null;
+      context.putImageData(new ImageData(new Uint8ClampedArray(image.data), width, height), 0, 0);
+    } else if (image.data !== undefined) return null;
+    else context.drawImage(image, 0, 0);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+    return blob ? new Uint8Array(await blob.arrayBuffer()) : null;
+  } catch { return null; }
+}
+
 /**
- * STL, OBJ or USDZ from the shown model. USDZ is written for AR Quick Look:
- * placed on a floor or wall, textures capped, and the first animation kept
- * (Quick Look plays one).
+ * OBJ with an MTL and the texture images, zipped together. glTF stores
+ * texture coordinates with V running down the image and OBJ up, so glTF
+ * models have V flipped.
+ */
+async function objZip(object: THREE.Object3D, model: LoadedModel): Promise<Blob> {
+  const output = writeObj(object, model.name, model.kind === "glb" || model.kind === "gltf");
+  let mtl = output.mtl;
+  const files: Zippable = {};
+  for (const { name, texture } of output.textures) {
+    const png = await texturePng(texture);
+    if (png) files[`textures/${name}`] = [png, { level: 0 }];
+    // A texture that could not be read is left out of the MTL, rather than named and missing.
+    else mtl = mtl.split("\n").filter((line) => !line.endsWith(` textures/${name}`)).join("\n");
+  }
+  const base = output.obj.match(/^mtllib (.+)\.mtl$/m)?.[1] ?? "model";
+  files[`${base}.obj`] = [strToU8(output.obj), { level: 6 }];
+  files[`${base}.mtl`] = [strToU8(mtl), { level: 6 }];
+  return new Blob([zipSync(files) as BlobPart], { type: "application/zip" });
+}
+
+/**
+ * STL, OBJ or USDZ from the shown model. OBJ comes zipped with its MTL and
+ * textures. USDZ is written for AR Quick Look: placed on a floor or wall,
+ * textures capped, and the first animation kept (Quick Look plays one).
  */
 export async function exportAs(model: LoadedModel, format: ExportFormat, scale = 1, usdz: UsdzSettings = USDZ_DEFAULTS): Promise<Blob> {
   const object = prepared(model.root, model.rest, scale);
   if (format === "stl") return new Blob([new STLExporter().parse(object, { binary: true }) as unknown as BlobPart], { type: "model/stl" });
-  if (format === "obj") return new Blob([new OBJExporter().parse(object)], { type: "model/obj" });
+  if (format === "obj") return objZip(object, model);
   const bytes = await new USDZExporter().parseAsync(object, {
     ar: { anchoring: { type: "plane" }, planeAnchoring: { alignment: usdz.alignment } },
     includeAnchoringProperties: true,
@@ -295,8 +396,10 @@ export class Viewer {
   private dark = false;
   private wireframe = false;
   private showGrid = true;
+  private readonly container: HTMLElement;
 
-  constructor(private readonly container: HTMLElement) {
+  constructor(container: HTMLElement) {
+    this.container = container;
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.toneMapping = THREE.NeutralToneMapping;

@@ -1959,6 +1959,132 @@ export const toolSeo = {
       "3d model to usdz"
     ]
   },
+  "stl-to-glb": {
+    "title": "STL to GLB Converter with Color and Units",
+    "description": "Convert STL to GLB in your browser. Pick a color, smooth curved surfaces, scale millimeters to meters and shrink the file for the web. Nothing is uploaded.",
+    "h1": "Convert STL to GLB",
+    "intro": "STL files hold bare triangles in millimeters, with no color. Turn one into a GLB that web viewers, AR and game engines open at the right size, in a color and shading you choose.",
+    "steps": [
+      "Drop a binary or ASCII STL file.",
+      "Pick a color and turn smooth shading on or off.",
+      "Check the units: the STL is read as millimeters and scaled to meters.",
+      "Export the GLB, or optimize it for games or the web first."
+    ],
+    "faq": [
+      {
+        "q": "Why does the converter assume millimeters?",
+        "a": "STL does not record a unit, and nearly every STL from CAD tools and printing sites is in millimeters. glTF uses meters, so the model is scaled by 0.001. If yours was made in inches or meters, pick that under Units."
+      },
+      {
+        "q": "What does smooth shading do?",
+        "a": "STL stores one flat normal per triangle, so curves look faceted. Smooth shading averages normals where faces meet at less than 40°, so cylinders look round and sharp edges stay crisp. The shape itself does not change."
+      },
+      {
+        "q": "Are colors in my STL kept?",
+        "a": "Binary STL files that carry face colors in the Materialise Magics style keep them. Plain STL files have none, so the color you pick becomes the model's material."
+      },
+      {
+        "q": "Which apps open the GLB?",
+        "a": "Blender and Godot open it directly, Unity and Unreal through their glTF importers, and web viewers such as three.js and model-viewer load it as is. For web pages, the Smallest setting cuts the file down further."
+      },
+      {
+        "q": "How large can the STL be?",
+        "a": "Up to 512 MB. Everything runs in your browser, so very large scans are limited by your device's memory rather than an upload limit."
+      }
+    ],
+    "searches": [
+      "stl to glb",
+      "convert stl to glb",
+      "stl to gltf",
+      "stl to glb online",
+      "stl to glb with color",
+      "stl viewer and converter"
+    ]
+  },
+  "glb-to-stl": {
+    "title": "GLB to STL Converter for 3D Printing",
+    "description": "Convert GLB or glTF models to binary STL for 3D printing. Scaled from meters to millimeters for slicers, with the printed size shown. Runs in your browser.",
+    "h1": "Convert GLB to STL for 3D printing",
+    "intro": "Slicers read STL in millimeters, while glTF models are in meters, so a straight conversion prints at a thousandth of the size. This converter scales the model for you and shows the printed size before you download.",
+    "steps": [
+      "Drop the model to print: GLB or glTF, or FBX and OBJ.",
+      "Check the printed size and change the units if it is wrong.",
+      "Convert to STL and download the file.",
+      "Open it in Cura, PrusaSlicer, Bambu Studio or another slicer."
+    ],
+    "faq": [
+      {
+        "q": "Why is my model scaled by 1000?",
+        "a": "glTF stores sizes in meters and slicers read STL numbers as millimeters. A 20 cm figure is 0.2 in the GLB, which a slicer would print 0.2 mm tall, so it is multiplied by 1000. Pick Keep the size if it was built in millimeters."
+      },
+      {
+        "q": "Is the STL ready to print?",
+        "a": "It holds the same triangles as the model. Game and web models are not always watertight or thick enough to print, so check the slicer's warnings and repair the mesh there if it reports holes or thin walls."
+      },
+      {
+        "q": "What happens to colors and textures?",
+        "a": "STL stores only triangles, so colors, textures and materials are left out. For color printing, try the OBJ export instead, which some slicers can import together with its colors."
+      },
+      {
+        "q": "What about animated or rigged models?",
+        "a": "The STL is saved in the pose the model was built in, not the frame the preview happens to be playing, so characters come out in their rest pose."
+      },
+      {
+        "q": "Is the STL binary or ASCII?",
+        "a": "Binary. It is about five times smaller than ASCII STL and every slicer and CAD tool opens it."
+      }
+    ],
+    "searches": [
+      "glb to stl",
+      "gltf to stl",
+      "convert glb to stl",
+      "glb to stl for 3d printing",
+      "glb to stl online",
+      "3d model to stl"
+    ]
+  },
+  "glb-to-obj": {
+    "title": "GLB to OBJ Converter with MTL and Textures",
+    "description": "Convert GLB or glTF to OBJ with its MTL materials and textures in one ZIP. Colors, roughness, normal maps and texture coordinates carry over. No upload.",
+    "h1": "Convert GLB to OBJ with materials",
+    "intro": "Many converters write OBJ geometry alone. This one also writes the MTL file and every texture as a PNG, so the model opens in Blender, Maya, 3ds Max or a game engine looking the way it did in the GLB.",
+    "steps": [
+      "Drop a GLB or glTF; FBX models work too.",
+      "Check the units; glTF is already in meters.",
+      "Convert to OBJ and download the ZIP.",
+      "Unzip it and import the .obj; the .mtl and textures load with it."
+    ],
+    "faq": [
+      {
+        "q": "What is in the ZIP?",
+        "a": "The .obj with the geometry, normals and texture coordinates, the .mtl with each material, and a textures folder holding the color, normal and emission maps as PNG files."
+      },
+      {
+        "q": "Why are textures upside down after other converters?",
+        "a": "glTF measures texture coordinates from the top of an image and OBJ from the bottom. This converter flips them on the way out, so textures line up in Blender and other OBJ importers."
+      },
+      {
+        "q": "Which material values carry over?",
+        "a": "Base color, opacity, emission, roughness and metalness, written as Kd, d, Ke, Pr and Pm. Older tools ignore Pr and Pm and read the Ns shininess value instead, which is set to match the roughness."
+      },
+      {
+        "q": "What about animation and rigs?",
+        "a": "OBJ stores still meshes only, so animation, skins and morph targets are left out, and the model is saved in the pose it was built in."
+      },
+      {
+        "q": "Are textures kept at full size?",
+        "a": "Yes. Each texture is written at its original resolution as a lossless PNG, so JPEG textures can come out larger than they were inside the GLB."
+      }
+    ],
+    "searches": [
+      "glb to obj",
+      "gltf to obj",
+      "convert glb to obj",
+      "glb to obj with textures",
+      "glb to obj and mtl",
+      "glb to obj online"
+    ]
+  },
   "autotile-generator": {
     "title": "47-Tile Autotile Generator for Godot & Tiled",
     "description": "Turn an RPG Maker A2 or 3 × 3 template into all 47 autotiles, with a Godot 4 TileSet, a Tiled terrain set and a JSON lookup. Paint to test. No upload.",
