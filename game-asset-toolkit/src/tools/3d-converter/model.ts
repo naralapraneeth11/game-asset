@@ -70,15 +70,46 @@ export interface OptimizeSettings {
   meshopt: boolean;
   /** Move the origin to the bottom center of the model. */
   pivot: boolean;
+  /** Uniform scale applied to the whole model, such as 0.01 for centimeters to meters. */
+  scale: number;
 }
 
-export const OPTIMIZE_PRESETS: Record<OptimizePreset, Omit<OptimizeSettings, "preset" | "pivot">> = {
+export const OPTIMIZE_PRESETS: Record<OptimizePreset, Omit<OptimizeSettings, "preset" | "pivot" | "scale">> = {
   lossless: { simplify: 1, textureSize: 0, textureFormat: "keep", quality: 0.85, quantize: false, meshopt: false },
   balanced: { simplify: 0.75, textureSize: 2048, textureFormat: "keep", quality: 0.85, quantize: false, meshopt: false },
   smallest: { simplify: 0.5, textureSize: 1024, textureFormat: "webp", quality: 0.8, quantize: true, meshopt: true },
 };
 
-export const OPTIMIZE_DEFAULTS: OptimizeSettings = { preset: "lossless", ...OPTIMIZE_PRESETS.lossless, pivot: false };
+export const OPTIMIZE_DEFAULTS: OptimizeSettings = { preset: "lossless", ...OPTIMIZE_PRESETS.lossless, pivot: false, scale: 1 };
+
+/** Unit conversions to meters, which glTF and USDZ use. */
+export const UNIT_SCALES: readonly { value: number; label: string }[] = [
+  { value: 1, label: "Keep the size" },
+  { value: 0.01, label: "Centimeters to meters (× 0.01)" },
+  { value: 0.001, label: "Millimeters to meters (× 0.001)" },
+  { value: 0.0254, label: "Inches to meters (× 0.0254)" },
+  { value: 100, label: "Meters to centimeters (× 100)" },
+];
+
+/** The scale that turns a file's units into meters, when it says what they are. */
+export function scaleToMeters(metersPerUnit: number | null): number {
+  if (!metersPerUnit || !Number.isFinite(metersPerUnit)) return 1;
+  const match = UNIT_SCALES.find((unit) => Math.abs(unit.value - metersPerUnit) < 1e-9);
+  return match ? match.value : 1;
+}
+
+export type ModelTaskId = "fbx-to-glb" | "obj-to-glb" | "gltf-to-glb" | "glb-to-usdz";
+
+/** The single-purpose pages built on the converter: what they ask for and what they make. */
+export const MODEL_TASKS: Record<ModelTaskId, { from: string; to: "glb" | "usdz"; title: string; hint: string; footer: string }> = {
+  "fbx-to-glb": { from: "FBX", to: "glb", title: "Drop an FBX file to convert it to GLB", hint: "Add its textures too (PNG, JPG or TGA), or drop the whole folder", footer: "Skeletons and animations come along, so Mixamo characters work." },
+  "obj-to-glb": { from: "OBJ", to: "glb", title: "Drop an OBJ file to convert it to GLB", hint: "Add the .mtl file and its textures, or drop the whole folder", footer: "Colors and textures from the MTL become PBR materials." },
+  "gltf-to-glb": { from: "glTF", to: "glb", title: "Drop a glTF with its .bin and textures", hint: "Or drop the whole export folder; everything is packed into one GLB", footer: "One self-contained file that is easy to share and import." },
+  "glb-to-usdz": { from: "GLB", to: "usdz", title: "Drop a GLB to convert it to USDZ", hint: "glTF, FBX and OBJ work too · for AR Quick Look on iPhone and iPad", footer: "The USDZ opens in AR straight from Safari, Files or Messages." },
+};
+
+export interface UsdzSettings { alignment: "horizontal" | "vertical"; textureSize: 1024 | 2048 | 4096; animation: boolean }
+export const USDZ_DEFAULTS: UsdzSettings = { alignment: "horizontal", textureSize: 2048, animation: true };
 
 /** Settings that only web engines read; engine importers may reject them. */
 export function webOnly(settings: OptimizeSettings): string[] {

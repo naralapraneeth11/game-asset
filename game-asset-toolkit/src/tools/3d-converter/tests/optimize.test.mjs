@@ -113,3 +113,29 @@ test("the model is picked from mixed drops and resources match by name", () => {
   assert.equal(pickModel([file("readme.txt")]), null);
   assert.equal(findResource([file("Wood Floor.png")], "./textures/Wood%20Floor.png").name, "Wood Floor.png");
 });
+
+test("unit scale converts centimeters to meters, animation included", async () => {
+  const doc = await io.readBinary(glb);
+  // Give the root node an animated translation, which must scale with it.
+  const ball = doc.getRoot().listNodes().find((node) => node.getName() === "Ball");
+  const buffer = doc.getRoot().listBuffers()[0];
+  const times = doc.createAccessor().setType("SCALAR").setArray(new Float32Array([0, 1])).setBuffer(buffer);
+  const moves = doc.createAccessor().setType("VEC3").setArray(new Float32Array([3, 0, -2, 3, 100, -2])).setBuffer(buffer);
+  const sampler = doc.createAnimationSampler().setInput(times).setOutput(moves);
+  doc.createAnimation("Jump").addSampler(sampler).addChannel(doc.createAnimationChannel().setTargetNode(ball).setTargetPath("translation").setSampler(sampler));
+  const source = await io.writeBinary(doc);
+  const { before, after, glb: out } = await optimize(io, { kind: "glb", bytes: source }, { ...OPTIMIZE_DEFAULTS, scale: 0.01 }, null);
+  for (let axis = 0; axis < 3; axis++) assert.ok(Math.abs(after.size[axis] - before.size[axis] * 0.01) < 1e-5, `axis ${axis}: ${before.size[axis]} → ${after.size[axis]}`);
+  const result = await io.readBinary(out);
+  const node = result.getRoot().listNodes().find((item) => item.getName() === "Ball");
+  assert.deepEqual(node.getTranslation().map((v) => Math.round(v * 1000) / 1000), [0.03, 0, -0.02]);
+  const jump = result.getRoot().listAnimations().find((item) => item.getName() === "Jump");
+  const values = Array.from(jump.listChannels()[0].getSampler().getOutput().getArray());
+  assert.ok(Math.abs(values[4] - 1) < 1e-5, `animated height ${values[4]}`);
+});
+
+test("scale and pivot together put a meter-sized model on the ground", async () => {
+  const { glb: out } = await run({ scale: 0.01, pivot: true });
+  const { min } = getBounds((await io.readBinary(out)).getRoot().listScenes()[0]);
+  assert.ok(Math.abs(min[1]) < 1e-6);
+});

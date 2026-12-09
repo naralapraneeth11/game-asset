@@ -19,8 +19,9 @@ import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
 import { OBJExporter } from "three/addons/exporters/OBJExporter.js";
 import { STLExporter } from "three/addons/exporters/STLExporter.js";
 import { USDZExporter } from "three/addons/exporters/USDZExporter.js";
+import { clone as cloneWithSkeletons } from "three/addons/utils/SkeletonUtils.js";
 import { MeshoptDecoder } from "meshoptimizer";
-import { MODEL_LIMITS, extension, findResource, pickModel, resourceKey, usedExtensions, type ModelKind, type ModelStats, type OptimizeSource } from "./model";
+import { MODEL_LIMITS, USDZ_DEFAULTS, extension, findResource, pickModel, resourceKey, usedExtensions, type ModelKind, type ModelStats, type OptimizeSource, type UsdzSettings } from "./model";
 
 const DRACO_PATH = "/tools/3d-converter/draco/";
 /** A 1 × 1 light gray PNG, shown in place of textures that were not dropped. */
@@ -38,7 +39,32 @@ export interface LoadedModel {
   source: OptimizeSource | null;
   /** Total bytes of the dropped files the model uses. */
   bytes: number;
+  /** Meters per model unit, when the file says (glTF is always meters; FBX records its unit). */
+  metersPerUnit: number | null;
+  /** Every object's transform before any animation played, in traversal order. */
+  rest: RestPose;
   urls: string[];
+}
+
+type RestPose = [THREE.Vector3, THREE.Quaternion, THREE.Vector3][];
+
+function restPose(root: THREE.Object3D): RestPose {
+  const pose: RestPose = [];
+  root.traverse((object) => pose.push([object.position.clone(), object.quaternion.clone(), object.scale.clone()]));
+  return pose;
+}
+
+/** Puts a copy back in its rest pose, so exports never save the frame an animation happened to be on. */
+function applyRestPose(copy: THREE.Object3D, pose: RestPose) {
+  let index = 0;
+  copy.traverse((object) => {
+    const entry = pose[index++];
+    if (!entry) return;
+    object.position.copy(entry[0]);
+    object.quaternion.copy(entry[1]);
+    object.scale.copy(entry[2]);
+  });
+  copy.updateMatrixWorld(true);
 }
 
 /** Loads the model among `files`, resolving linked files (textures, .bin, .mtl) by name. */
@@ -66,7 +92,7 @@ export async function loadFiles(files: readonly File[]): Promise<LoadedModel> {
   });
   manager.addHandler(/\.tga$/i, new TGALoader(manager));
 
-  let root: THREE.Object3D, animations: THREE.AnimationClip[] = [], source: OptimizeSource | null = null;
+  let root: THREE.Object3D, animations: THREE.AnimationClip[] = [], source: OptimizeSource | null = null, metersPerUnit: number | null = null;
   const name = file.name.replace(/\.[^.]+$/, "");
   try {
     if (kind === "glb" || kind === "gltf") {
@@ -95,9 +121,13 @@ export async function loadFiles(files: readonly File[]): Promise<LoadedModel> {
       } finally { draco.dispose(); }
       // The optimizer cannot decode Draco; those models go through the exporter instead.
       if (usedExtensions(source).includes("KHR_draco_mesh_compression")) source = null;
+      metersPerUnit = 1;
     } else if (kind === "fbx") {
       root = new FBXLoader(manager).parse(await file.arrayBuffer(), "");
       animations = root.animations;
+      // FBX stores centimeters per unit (1 for centimeters, 100 for meters); three leaves it unapplied.
+      const centimeters = Number(root.userData.unitScaleFactor);
+      if (centimeters > 0) metersPerUnit = centimeters / 100;
     } else if (kind === "obj") {
       const loader = new OBJLoader(manager);
       const mtl = files.find((item) => extension(item.name) === "mtl");
@@ -122,13 +152,13 @@ export async function loadFiles(files: readonly File[]): Promise<LoadedModel> {
     throw new Error(`This ${kind.toUpperCase()} file could not be read. It may be damaged, or saved in a version the loader does not support.`);
   }
   if (started && !settled) await new Promise<void>((resolve) => { onSettled = resolve; setTimeout(resolve, 8000); });
-  return { kind, name, root, animations, missing: [...missing], source, bytes: [...used].reduce((sum, item) => sum + item.size, 0), urls };
+  return { kind, name, root, animations, missing: [...missing], source, bytes: [...used].reduce((sum, item) => sum + item.size, 0), metersPerUnit, rest: restPose(root), urls };
 }
 
 /** Loads a GLB produced by the optimizer, for previewing it. */
 export async function loadGlb(bytes: ArrayBuffer, name: string): Promise<LoadedModel> {
   const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes, "");
-  return { kind: "glb", name, root: gltf.scene, animations: gltf.animations, missing: [], source: { kind: "glb", bytes: new Uint8Array(bytes) }, bytes: bytes.byteLength, urls: [] };
+  return { kind: "glb", name, root: gltf.scene, animations: gltf.animations, missing: [], source: { kind: "glb", bytes: new Uint8Array(bytes) }, bytes: bytes.byteLength, metersPerUnit: 1, rest: restPose(gltf.scene), urls: [] };
 }
 
 export function disposeModel(model: LoadedModel | null): void {
@@ -179,8 +209,10 @@ export function modelStats(model: LoadedModel): ModelStats {
  * glTF and USDZ describe natively. FBX and OBJ arrive with Phong or
  * Lambert materials, so their color, maps and shininess are carried over.
  */
-function standardized(root: THREE.Object3D): THREE.Object3D {
-  const copy = root.clone(true);
+function standardized(root: THREE.Object3D, rest: RestPose): THREE.Object3D {
+  // A plain clone leaves skinned meshes bound to the original bones.
+  const copy = cloneWithSkeletons(root);
+  applyRestPose(copy, rest);
   const cache = new Map<THREE.Material, THREE.Material>();
   const convert = (material: THREE.Material): THREE.Material => {
     if ((material as THREE.MeshStandardMaterial).isMeshStandardMaterial) return material;
@@ -205,16 +237,40 @@ function standardized(root: THREE.Object3D): THREE.Object3D {
 
 /** The model as GLB bytes via three's exporter, for formats the optimizer cannot read directly. */
 export async function toGlb(model: LoadedModel): Promise<Uint8Array> {
-  const result = await new GLTFExporter().parseAsync(standardized(model.root), { binary: true, animations: model.animations, onlyVisible: false });
+  const result = await new GLTFExporter().parseAsync(standardized(model.root, model.rest), { binary: true, animations: model.animations, onlyVisible: false });
   return new Uint8Array(result as ArrayBuffer);
 }
 
 export type ExportFormat = "stl" | "obj" | "usdz";
 
-export async function exportAs(model: LoadedModel, format: ExportFormat): Promise<Blob> {
-  if (format === "stl") return new Blob([new STLExporter().parse(model.root, { binary: true }) as unknown as BlobPart], { type: "model/stl" });
-  if (format === "obj") return new Blob([new OBJExporter().parse(model.root)], { type: "model/obj" });
-  const bytes = await new USDZExporter().parseAsync(standardized(model.root));
+/** A standardized copy, scaled as a whole when `scale` is not 1. */
+function prepared(root: THREE.Object3D, rest: RestPose, scale: number): THREE.Object3D {
+  const copy = standardized(root, rest);
+  if (scale === 1) return copy;
+  const wrapper = new THREE.Group();
+  wrapper.name = root.name || "Model";
+  wrapper.scale.setScalar(scale);
+  wrapper.add(copy);
+  wrapper.updateMatrixWorld(true);
+  return wrapper;
+}
+
+/**
+ * STL, OBJ or USDZ from the shown model. USDZ is written for AR Quick Look:
+ * placed on a floor or wall, textures capped, and the first animation kept
+ * (Quick Look plays one).
+ */
+export async function exportAs(model: LoadedModel, format: ExportFormat, scale = 1, usdz: UsdzSettings = USDZ_DEFAULTS): Promise<Blob> {
+  const object = prepared(model.root, model.rest, scale);
+  if (format === "stl") return new Blob([new STLExporter().parse(object, { binary: true }) as unknown as BlobPart], { type: "model/stl" });
+  if (format === "obj") return new Blob([new OBJExporter().parse(object)], { type: "model/obj" });
+  const bytes = await new USDZExporter().parseAsync(object, {
+    ar: { anchoring: { type: "plane" }, planeAnchoring: { alignment: usdz.alignment } },
+    includeAnchoringProperties: true,
+    quickLookCompatible: true,
+    maxTextureSize: usdz.textureSize,
+    animations: usdz.animation ? model.animations.slice(0, 1) : [],
+  });
   return new Blob([bytes as BlobPart], { type: "model/vnd.usdz+zip" });
 }
 
@@ -232,6 +288,10 @@ export class Viewer {
   private action: THREE.AnimationAction | null = null;
   private model: LoadedModel | null = null;
   private home: { position: THREE.Vector3; target: THREE.Vector3 } | null = null;
+  /** The model's bounding sphere, which framing fits into view. */
+  private bounds: THREE.Sphere | null = null;
+  /** Reframe on resize until the person moves the camera. */
+  private autoFrame = true;
   private dark = false;
   private wireframe = false;
   private showGrid = true;
@@ -253,6 +313,7 @@ export class Viewer {
     this.scene.add(key);
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
+    this.controls.addEventListener("start", () => { this.autoFrame = false; });
     this.controls.autoRotateSpeed = 1.5;
     this.observer = new ResizeObserver(() => this.resize());
     this.observer.observe(container);
@@ -272,6 +333,28 @@ export class Viewer {
     this.renderer.domElement.style.height = "100%";
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
+    if (this.autoFrame && this.bounds) this.frame();
+  }
+
+  /**
+   * Fits the bounding sphere into the narrower of the vertical and
+   * horizontal fields of view, so cubes and tall models fit as well as long
+   * ones, on wide and narrow screens alike.
+   */
+  private frame() {
+    if (!this.bounds) return;
+    const { center, radius } = this.bounds;
+    const vertical = THREE.MathUtils.degToRad(this.camera.fov / 2);
+    const horizontal = Math.atan(Math.tan(vertical) * this.camera.aspect);
+    const distance = (radius / Math.sin(Math.min(vertical, horizontal))) * 1.08;
+    this.camera.near = Math.max(radius / 500, 1e-4);
+    this.camera.far = radius * 200;
+    this.camera.updateProjectionMatrix();
+    const position = center.clone().add(new THREE.Vector3(0.9, 0.55, 1).normalize().multiplyScalar(distance));
+    this.home = { position, target: center.clone() };
+    this.camera.position.copy(position);
+    this.controls.target.copy(center);
+    this.controls.update();
   }
 
   /** Shows a model, framed to fit. Keeps the camera when `keepView` is set (switching original and optimized). */
@@ -288,14 +371,11 @@ export class Viewer {
     const center = box.isEmpty() ? new THREE.Vector3() : box.getCenter(new THREE.Vector3());
     const extent = Math.max(size.x, size.y, size.z, 1e-6);
     this.placeGrid(extent, box.isEmpty() ? 0 : box.min.y, center);
+    this.bounds = box.isEmpty() ? new THREE.Sphere(center, 0.5) : box.getBoundingSphere(new THREE.Sphere());
     if (keepView && this.home) return;
-    const distance = (extent / 2 / Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2))) * 1.6;
-    this.camera.near = Math.max(extent / 1000, 1e-4);
-    this.camera.far = extent * 100;
-    this.camera.updateProjectionMatrix();
-    const position = center.clone().add(new THREE.Vector3(0.9, 0.55, 1).normalize().multiplyScalar(distance));
-    this.home = { position, target: center };
-    this.resetView();
+    this.autoFrame = true;
+    this.resize();
+    this.frame();
   }
 
   private placeGrid(extent: number, floor: number, center: THREE.Vector3) {
@@ -311,10 +391,8 @@ export class Viewer {
   }
 
   resetView() {
-    if (!this.home) return;
-    this.camera.position.copy(this.home.position);
-    this.controls.target.copy(this.home.target);
-    this.controls.update();
+    this.autoFrame = true;
+    this.frame();
   }
 
   setTheme(dark: boolean) {
