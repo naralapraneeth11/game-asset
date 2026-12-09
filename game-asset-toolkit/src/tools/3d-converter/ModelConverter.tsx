@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { Box, Download, FolderOpen, Grid3X3, Pause, Play, RotateCcw, Rotate3d, Shapes, Smartphone } from "lucide-react";
+import { Box, Download, FileArchive, FolderOpen, Grid3X3, Pause, Play, Printer, RotateCcw, Rotate3d, Shapes, Smartphone } from "lucide-react";
 import { AdvancedPanel } from "@/components/tool/AdvancedPanel";
 import { DropZone } from "@/components/tool/DropZone";
 import { PresetPicker } from "@/components/tool/PresetPicker";
@@ -12,10 +12,10 @@ import { formatBytes } from "@/lib/format";
 import { useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import { downloadBlob } from "@/tools/local-files/download";
-import { ErrorNote, FileBar, JobProgressBar, Panel, SelectField, SwitchField } from "@/tools/game-kit/ui";
+import { ColorField, ErrorNote, FileBar, JobProgressBar, Panel, SelectField, SwitchField } from "@/tools/game-kit/ui";
 import { useWorkerJob } from "@/tools/game-kit/useWorkerJob";
 import { droppedFiles } from "@/tools/image-compressor/input";
-import { ACCEPT, MODEL_LIMITS, MODEL_TASKS, OPTIMIZE_DEFAULTS, OPTIMIZE_PRESETS, UNIT_SCALES, USDZ_DEFAULTS, formatCount, formatSize, scaleToMeters, webOnly, type ModelKind, type ModelStats, type ModelTaskId, type OptimizePreset, type OptimizeRequest, type OptimizeResult, type OptimizeSettings, type UsdzSettings } from "./model";
+import { ACCEPT, MESH_COLOR, MODEL_LIMITS, MODEL_TASKS, OPTIMIZE_DEFAULTS, OPTIMIZE_PRESETS, UNIT_SCALES, USDZ_DEFAULTS, defaultScale, exportFileName, formatCount, formatSize, unitOptions, webOnly, type ModelKind, type ModelStats, type ModelTarget, type ModelTaskId, type OptimizePreset, type OptimizeRequest, type OptimizeResult, type OptimizeSettings, type UsdzSettings } from "./model";
 import type { ExportFormat, LoadedModel, Viewer } from "./viewer";
 
 type ViewerModule = typeof import("./viewer");
@@ -29,10 +29,39 @@ const CONVERTER_LINKS: readonly { href: string; label: string }[] = [
   { href: "/obj-to-glb", label: "OBJ to GLB" },
   { href: "/gltf-to-glb", label: "glTF to GLB" },
   { href: "/glb-to-usdz", label: "GLB to USDZ" },
+  { href: "/stl-to-glb", label: "STL to GLB" },
+  { href: "/glb-to-stl", label: "GLB to STL" },
+  { href: "/glb-to-obj", label: "GLB to OBJ" },
   { href: "/3d-model-converter", label: "3D Model Converter" },
 ];
 
 const UNIT_NAMES: Record<string, string> = { "0.01": "centimeters", "0.001": "millimeters", "0.0254": "inches", "1": "meters" };
+const FORMAT_NOTES: Record<ExportFormat, string> = { stl: "STL for printing", obj: "OBJ with materials", usdz: "USDZ for iPhone AR" };
+
+/** Why the model starts at the size it does, shown under the units menu; worded as a suggestion once another unit is picked. */
+function unitNote(model: LoadedModel, target: ModelTarget, current: number, task?: ModelTaskId): string | null {
+  const known = model.metersPerUnit, scale = defaultScale(known, model.kind, task), kept = current === scale;
+  const unit = known ? UNIT_NAMES[String(known)] : undefined;
+  const label = model.kind === "fbx" ? "FBX" : "glTF model";
+  const unknown = `${model.kind.toUpperCase()} files do not record their units.`;
+  if (target === "stl") {
+    if (!known) return `${unknown} Slicers read millimeters; pick the model's unit if it prints at the wrong size.`;
+    if (known === 0.001) return "Already in millimeters, the unit slicers read.";
+    if (scale !== 1 && unit) return `This ${label} is in ${unit}, and slicers read STL in millimeters, so ${kept ? `it is scaled × ${scale}` : `× ${scale} is suggested`}.`;
+    return `This ${label} uses its own unit. Slicers read millimeters; pick another size if it prints wrong.`;
+  }
+  if (model.kind === "stl" && task === "stl-to-glb") return `${unknown} Most are in millimeters, so ${kept ? "this one is scaled to meters for glTF. Pick another unit if it comes out the wrong size." : "Millimeters to meters is suggested."}`;
+  if (known && scale !== 1 && unit) return `This ${label} is in ${unit}, so ${kept ? `it is scaled to meters${target === "glb" ? ", the unit glTF uses" : target === "usdz" ? ", the unit USDZ uses" : ""}` : `${UNIT_SCALES.find((option) => option.value === scale)?.label ?? "scaling to meters"} is suggested`}.`;
+  if (!known) return `${unknown} 3D-printing models are usually in millimeters.`;
+  return null;
+}
+
+/** A model's size after scaling, in the given unit. */
+function scaledSize(size: [number, number, number] | null, scale: number, unit: string): string {
+  return size ? `${formatSize([size[0] * scale, size[1] * scale, size[2] * scale], null)} ${unit}` : "—";
+}
+
+interface Converted { format: ExportFormat; blob: Blob; detail: string }
 
 function StatsTable({ before, after, kind, bytes }: { before: ModelStats; after?: ModelStats; kind: ModelKind | null; bytes: [number, number?] }) {
   const rows: [string, (stats: ModelStats, unitsKind: ModelKind | null) => string][] = [
@@ -76,9 +105,11 @@ function ToggleIcon({ label, pressed, onClick, children }: { label: string; pres
 export default function ModelConverter({ task }: { task?: ModelTaskId }) {
   const { resolvedTheme } = useTheme();
   const taskInfo = task ? MODEL_TASKS[task] : null;
-  const usdzMode = taskInfo?.to === "usdz";
+  const target: ModelTarget = taskInfo?.to ?? "glb";
   const [usdz, setUsdz] = useState<UsdzSettings>(USDZ_DEFAULTS);
-  const [usdzResult, setUsdzResult] = useState<Blob | null>(null);
+  const [converted, setConverted] = useState<Converted | null>(null);
+  const [look, setLook] = useState({ color: MESH_COLOR, smooth: true });
+  const [vertexColors, setVertexColors] = useState(false);
   const [sameFrame, setSameFrame] = useState(true);
   const folderInput = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<File[]>([]);
@@ -101,7 +132,7 @@ export default function ModelConverter({ task }: { task?: ModelTaskId }) {
   const models = useRef<{ model: LoadedModel | null; optimized: LoadedModel | null }>({ model: null, optimized: null });
   const job = useWorkerJob<OptimizeRequest, OptimizeResult>(() => new Worker(new URL("./optimize.worker.ts", import.meta.url), { type: "module" }), "The optimizer stopped. The model may be too large for this device.");
   const set = (patch: Partial<OptimizeSettings>) => setSettingsState((current) => ({ ...current, preset: "custom", ...patch }));
-  const setScale = (scale: number) => { setSettingsState((current) => ({ ...current, scale })); setUsdzResult(null); };
+  const setScale = (scale: number) => { setSettingsState((current) => ({ ...current, scale })); setConverted(null); };
 
   // React has no prop for folder pickers.
   useEffect(() => { folderInput.current?.setAttribute("webkitdirectory", ""); }, []);
@@ -131,10 +162,12 @@ export default function ModelConverter({ task }: { task?: ModelTaskId }) {
     if (!dropped.length) return;
     const all = [...files, ...dropped].slice(0, MODEL_LIMITS.files);
     setFiles(all);
-    setLoading(true); setLoadError(null); setResult(null); setUsdzResult(null); job.cancel();
+    setLoading(true); setLoadError(null); setResult(null); setConverted(null); job.cancel();
     try {
       const lib = await loadViewerModule();
       const next = await lib.loadFiles(all);
+      lib.styleMesh(next, look.color, look.smooth);
+      setVertexColors(lib.hasVertexColors(next));
       if (!viewer.current && container.current) viewer.current = new lib.Viewer(container.current);
       viewer.current?.setTheme(resolvedTheme === "dark");
       viewer.current?.show(next);
@@ -143,8 +176,8 @@ export default function ModelConverter({ task }: { task?: ModelTaskId }) {
       await replaceOptimized(null);
       setModel(next);
       setStats(lib.modelStats(next));
-      // Files that say their unit (FBX) start out converted to meters.
-      setSettingsState((current) => ({ ...current, scale: scaleToMeters(next.metersPerUnit) }));
+      // Start in the output's unit when the file's is known (or, for STL to GLB, assumed).
+      setSettingsState((current) => ({ ...current, scale: defaultScale(next.metersPerUnit, next.kind, task) }));
       setShowing("original");
       setClip(next.animations.length ? 0 : -1);
     } catch (problem) {
@@ -159,7 +192,7 @@ export default function ModelConverter({ task }: { task?: ModelTaskId }) {
     void loadViewerModule().then((lib) => { lib.disposeModel(held.model); lib.disposeModel(held.optimized); });
     viewer.current?.dispose();
     viewer.current = null;
-    setFiles([]); setModel(null); setOptimized(null); setStats(null); setResult(null); setUsdzResult(null); setLoadError(null); setClip(-1);
+    setFiles([]); setModel(null); setOptimized(null); setStats(null); setResult(null); setConverted(null); setLoadError(null); setClip(-1);
   };
 
   const show = (which: "original" | "optimized") => {
@@ -196,29 +229,45 @@ export default function ModelConverter({ task }: { task?: ModelTaskId }) {
   };
 
   const exportFormat = async (format: ExportFormat) => {
-    const target = showing === "optimized" && optimized ? optimized : model;
-    if (!target) return;
+    const shown = showing === "optimized" && optimized ? optimized : model;
+    if (!shown) return;
     setExporting(format);
     // The optimized GLB already carries the unit scale.
-    try { downloadBlob(await (await loadViewerModule()).exportAs(target, format, target === optimized ? 1 : settings.scale, usdz), `${target.name}.${format}`); }
+    try { downloadBlob(await (await loadViewerModule()).exportAs(shown, format, shown === optimized ? 1 : settings.scale, usdz), exportFileName(shown.name, format)); }
     catch { job.setError(`The model could not be saved as ${format.toUpperCase()}.`); }
     finally { setExporting(null); }
   };
 
-  const convertUsdz = async () => {
-    if (!model) return;
-    setUsdzResult(null);
-    setExporting("usdz");
-    try { setUsdzResult(await (await loadViewerModule()).exportAs(model, "usdz", settings.scale, usdz)); }
-    catch { job.setError("The model could not be converted to USDZ."); }
+  /** The page's own conversion, when it is not to GLB: shown as a result to download. */
+  const convert = async (format: ExportFormat) => {
+    if (!model || !stats) return;
+    setConverted(null); job.setError("");
+    setExporting(format);
+    try {
+      const blob = await (await loadViewerModule()).exportAs(model, format, settings.scale, usdz);
+      const detail = format === "usdz" ? `${usdz.alignment === "vertical" ? "Wall" : "Floor"} placement · opens in AR Quick Look on iPhone and iPad`
+        : format === "stl" ? `${formatCount(stats.triangles)} triangles · ${scaledSize(stats.size, settings.scale, "mm")}`
+        : `${formatCount(stats.triangles)} triangles · ${stats.materials} ${stats.materials === 1 ? "material" : "materials"} · ${stats.textures} ${stats.textures === 1 ? "texture" : "textures"}`;
+      setConverted({ format, blob, detail });
+    } catch { job.setError(`The model could not be converted to ${format.toUpperCase()}.`); }
     finally { setExporting(null); }
   };
 
-  const unitNote = model && (model.kind === "fbx" && model.metersPerUnit && model.metersPerUnit !== 1
-    ? `This FBX is in ${UNIT_NAMES[String(model.metersPerUnit)] ?? "its own units"}, so it is scaled to meters, the unit glTF and USDZ use.`
-    : model.kind === "obj" || model.kind === "stl" || model.kind === "ply" ? `${model.kind.toUpperCase()} files do not record their units. 3D-printing models are usually in millimeters.` : null);
-  const unitsField = <SelectField label="Units" value={settings.scale} onChange={(value) => setScale(Number(value))} options={UNIT_SCALES} hint={unitNote ?? undefined} />;
+  /** A new color or shading changes what every output holds, so earlier results go. */
+  const restyle = (patch: Partial<typeof look>) => {
+    const next = { ...look, ...patch };
+    setLook(next);
+    if (!model) return;
+    void loadViewerModule().then((lib) => lib.styleMesh(model, next.color, next.smooth));
+    setResult(null); setConverted(null); job.cancel();
+    if (optimized) { void replaceOptimized(null); if (showing === "optimized") viewer.current?.show(model, true); setShowing("original"); }
+  };
+
+  const note = model ? unitNote(model, target, settings.scale, task) : null;
+  const unitsField = <SelectField label="Units" value={settings.scale} onChange={(value) => setScale(Number(value))} options={unitOptions(target)} hint={note ?? undefined} />;
+  const meshOptions = model?.kind === "stl" && target !== "stl";
   const outName = model ? `${model.name}${model.kind === "glb" ? "-optimized" : ""}.glb` : "model.glb";
+  const alsoFormats = (["stl", "obj", "usdz"] as const).filter((format) => format !== target);
   const compat = webOnly(settings);
   const busy = job.busy || preparing;
 
@@ -232,7 +281,7 @@ export default function ModelConverter({ task }: { task?: ModelTaskId }) {
         onDropTransfer={async (transfer) => { const items = await droppedFiles(transfer); await open(items.map((item) => item.file)); }}
         title={taskInfo?.title ?? "Drop a 3D model to view and convert it"}
         hint={files.length ? "Drop missing textures or another model" : taskInfo?.hint ?? "GLB, glTF, FBX, OBJ, STL or PLY · add textures, .bin and .mtl files with it"}
-        icon={usdzMode ? <Smartphone aria-hidden /> : <Box aria-hidden />}
+        icon={target === "usdz" ? <Smartphone aria-hidden /> : target === "stl" ? <Printer aria-hidden /> : <Box aria-hidden />}
         buttonLabel="Choose files"
         actions={<>
           <button type="button" className={buttonClass("secondary", "md")} disabled={busy || loading} onClick={() => folderInput.current?.click()}><FolderOpen className="h-4 w-4" aria-hidden />Choose folder</button>
@@ -254,27 +303,63 @@ export default function ModelConverter({ task }: { task?: ModelTaskId }) {
             </Panel>
           )}
 
-          {model && usdzMode && (
+          {meshOptions && (
+            <Panel title="Color and shading">
+              <div className="grid gap-4">
+                {vertexColors
+                  ? <p className="text-xs text-muted-foreground">This STL has its own colors, which are kept.</p>
+                  : <ColorField label="Color" value={look.color} disabled={!!exporting || busy} onChange={(color) => restyle({ color })} />}
+                <SwitchField label="Smooth shading" hint="Rounds curved surfaces and keeps edges sharper than 40° crisp. STL files store flat faces only." checked={look.smooth} disabled={!!exporting || busy} onChange={(smooth) => restyle({ smooth })} />
+              </div>
+            </Panel>
+          )}
+
+          {model && target === "stl" && stats && (
+            <Panel title="STL for 3D printing">
+              <div className="grid gap-4">
+                {unitsField}
+                <p className="text-sm"><span className="text-muted-foreground">Printed size</span> <strong className="font-semibold tabular-nums">{scaledSize(stats.size, settings.scale, "mm")}</strong></p>
+                <p className="text-xs text-muted-foreground">STL keeps only the shape: colors, textures{model.animations.length ? ", animation" : ""} and materials are left out.{model.animations.length ? " The model is saved in its rest pose." : ""}</p>
+                <button type="button" className={buttonClass("primary", "lg", "w-full")} disabled={!!exporting || loading} onClick={() => void convert("stl")}>
+                  <Printer className="h-4 w-4" aria-hidden />{exporting === "stl" ? "Converting…" : "Convert to STL"}
+                </button>
+              </div>
+            </Panel>
+          )}
+
+          {model && target === "obj" && (
+            <Panel title="OBJ with materials">
+              <div className="grid gap-4">
+                {unitsField}
+                <p className="text-xs text-muted-foreground">One ZIP with the .obj, its .mtl{stats?.textures ? " and a textures folder of PNGs" : ""}. Material colors, roughness and metalness carry over, along with color, normal and emission textures.{model.animations.length ? " OBJ stores still meshes, so the animation is left out and the model is saved in its rest pose." : ""}</p>
+                <button type="button" className={buttonClass("primary", "lg", "w-full")} disabled={!!exporting || loading} onClick={() => void convert("obj")}>
+                  <FileArchive className="h-4 w-4" aria-hidden />{exporting === "obj" ? "Converting…" : "Convert to OBJ"}
+                </button>
+              </div>
+            </Panel>
+          )}
+
+          {model && target === "usdz" && (
             <Panel title="USDZ for AR Quick Look">
               <div className="grid gap-4">
-                <PresetPicker label="Place on" value={usdz.alignment} onChange={(alignment) => { if (alignment) { setUsdz((current) => ({ ...current, alignment })); setUsdzResult(null); } }} className="sm:!grid-cols-2" options={[
+                <PresetPicker label="Place on" value={usdz.alignment} onChange={(alignment) => { if (alignment) { setUsdz((current) => ({ ...current, alignment })); setConverted(null); } }} className="sm:!grid-cols-2" options={[
                   { value: "horizontal", label: "Floor or table", hint: "Furniture, props, characters" },
                   { value: "vertical", label: "Wall", hint: "Paintings, signs, shelves" },
                 ]} />
                 <div className="grid grid-cols-2 gap-3">
-                  <SelectField label="Largest texture" value={usdz.textureSize} onChange={(value) => { setUsdz((current) => ({ ...current, textureSize: Number(value) as UsdzSettings["textureSize"] })); setUsdzResult(null); }} options={([1024, 2048, 4096] as const).map((size) => ({ value: size, label: `${size} px` }))} />
+                  <SelectField label="Largest texture" value={usdz.textureSize} onChange={(value) => { setUsdz((current) => ({ ...current, textureSize: Number(value) as UsdzSettings["textureSize"] })); setConverted(null); }} options={([1024, 2048, 4096] as const).map((size) => ({ value: size, label: `${size} px` }))} />
                   {unitsField}
                 </div>
-                {model.animations.length > 0 && <SwitchField label="Play the animation" hint="Quick Look loops the first animation. Animations that move whole parts work; skinned character animation is not converted yet." checked={usdz.animation} onChange={(animation) => { setUsdz((current) => ({ ...current, animation })); setUsdzResult(null); }} />}
+                {model.animations.length > 0 && <SwitchField label="Play the animation" hint="Quick Look loops the first animation. Animations that move whole parts work; skinned character animation is not converted yet." checked={usdz.animation} onChange={(animation) => { setUsdz((current) => ({ ...current, animation })); setConverted(null); }} />}
                 <p className="text-xs text-muted-foreground">AR shows models at their real size, so check the units: a 2-meter statue should read about 2 m above.</p>
-                <button type="button" className={buttonClass("primary", "lg", "w-full")} disabled={!!exporting || loading} onClick={() => void convertUsdz()}>
+                <button type="button" className={buttonClass("primary", "lg", "w-full")} disabled={!!exporting || loading} onClick={() => void convert("usdz")}>
                   <Smartphone className="h-4 w-4" aria-hidden />{exporting === "usdz" ? "Converting…" : "Convert to USDZ"}
                 </button>
               </div>
             </Panel>
           )}
 
-          {model && !usdzMode && (
+          {model && target === "glb" && (
             <Panel title="Export GLB">
               <div className="grid gap-4">
                 <PresetPicker label="Optimization" value={settings.preset === "custom" ? null : settings.preset} onChange={(preset) => preset && choosePreset(preset)} options={[
@@ -345,12 +430,12 @@ export default function ModelConverter({ task }: { task?: ModelTaskId }) {
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs text-muted-foreground">Also save as</span>
-                  {(usdzMode ? (["stl", "obj"] as const) : (["stl", "obj", "usdz"] as const)).map((format) => (
+                  {alsoFormats.map((format) => (
                     <button key={format} type="button" className={buttonClass("secondary", "sm")} disabled={!!exporting} onClick={() => void exportFormat(format)}>
                       <Download className="h-3.5 w-3.5" aria-hidden />{exporting === format ? "Saving…" : format.toUpperCase()}
                     </button>
                   ))}
-                  <span className="text-[11px] text-muted-foreground">{usdzMode ? "STL for printing · OBJ geometry" : "STL for printing · OBJ geometry · USDZ for iPhone AR"}</span>
+                  <span className="text-[11px] text-muted-foreground">{alsoFormats.map((format) => FORMAT_NOTES[format]).join(" · ")}</span>
                 </div>
               </div>
             )}
@@ -371,14 +456,14 @@ export default function ModelConverter({ task }: { task?: ModelTaskId }) {
           }]}
         />
       )}
-      {usdzResult && model && (
+      {converted && model && (
         <ResultList
-          title="USDZ ready"
+          title={`${converted.format.toUpperCase()} ready`}
           compare={false}
           items={[{
-            id: "usdz", name: `${model.name}.usdz`, before: model.bytes, after: usdzResult.size,
-            detail: `${usdz.alignment === "vertical" ? "Wall" : "Floor"} placement · opens in AR Quick Look on iPhone and iPad`,
-            onDownload: () => downloadBlob(usdzResult, `${model.name}.usdz`),
+            id: converted.format, name: exportFileName(model.name, converted.format), before: model.bytes, after: converted.blob.size,
+            detail: converted.detail,
+            onDownload: () => downloadBlob(converted.blob, exportFileName(model.name, converted.format)),
           }]}
         />
       )}
