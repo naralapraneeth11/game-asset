@@ -78,7 +78,8 @@ export function DropZone({ accept, multiple = true, disabled, onFiles, onDropTra
       {compact ? (
         <>
           <Upload className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
-          <p className="min-w-0 flex-1 text-sm text-muted-foreground">{dragging ? "Drop to add" : hint ?? "Drop more files here"}</p>
+          {/* A minimum width makes the buttons wrap below on phones rather than squeezing the hint to a word per line. */}
+          <p className="min-w-[11rem] flex-1 text-sm text-muted-foreground">{dragging ? "Drop to add" : hint ?? "Drop more files here"}</p>
           <div className="flex flex-wrap gap-2">
             <button type="button" className={buttonClass("secondary", "sm")} disabled={disabled} onClick={() => input.current?.click()}>{multiple ? "Add files" : "Replace file"}</button>
             {actions}
