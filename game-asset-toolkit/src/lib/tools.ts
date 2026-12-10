@@ -43,6 +43,7 @@ import {
   Cylinder,
   Printer,
   FileBox,
+  PersonStanding,
   type LucideIcon,
 } from "lucide-react";
 
@@ -747,6 +748,16 @@ const definitions = [
     status: "live",
   },
   {
+    id: "animation-combiner",
+    name: "Animation Combiner",
+    shortName: "Animation Combiner",
+    tagline: "Merge Mixamo animations and your character into one GLB",
+    icon: PersonStanding,
+    category: "game-dev",
+    keywords: ["mixamo", "animation", "combine", "merge", "fbx", "glb", "character", "rig", "in place", "root motion", "godot", "unity", "three.js"],
+    status: "live",
+  },
+  {
     id: "autotile-generator",
     name: "Autotile Generator",
     shortName: "Autotiles",
@@ -785,7 +796,7 @@ export const popularTools: readonly Tool[] = popularIds.map(getTool).filter((too
  * Shipped recently: these get a NEW sticker and the "Fresh from the burrow"
  * strip on the home page. Prune entries after a couple of months.
  */
-const freshIds: readonly ToolId[] = ["stl-to-glb", "glb-to-stl", "glb-to-obj", "image-to-pixel-art", "fbx-to-glb", "glb-to-usdz", "obj-to-glb", "gltf-to-glb", "autotile-generator", "3d-model-converter", "reduce-image-colors", "bitmap-font-generator", "seamless-texture-maker", "normal-map-generator", "sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif"];
+const freshIds: readonly ToolId[] = ["animation-combiner", "stl-to-glb", "glb-to-stl", "glb-to-obj", "image-to-pixel-art", "fbx-to-glb", "glb-to-usdz", "obj-to-glb", "gltf-to-glb", "autotile-generator", "3d-model-converter", "reduce-image-colors", "bitmap-font-generator", "seamless-texture-maker", "normal-map-generator", "sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif"];
 export const freshTools: readonly Tool[] = freshIds.map(getTool).filter((tool) => tool.status === "live");
 export const isFresh = (id: string) => (freshIds as readonly string[]).includes(id);
 

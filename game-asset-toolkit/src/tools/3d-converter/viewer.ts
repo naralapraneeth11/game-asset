@@ -27,7 +27,7 @@ import { writeObj } from "./obj";
 
 const DRACO_PATH = "/tools/3d-converter/draco/";
 /** A 1 × 1 light gray PNG, shown in place of textures that were not dropped. */
-const PLACEHOLDER = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGO4c+cOAAViAqVK8uI4AAAAAElFTkSuQmCC";
+const PLACEHOLDER = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR42mM4ceIEAAS0Alko01LsAAAAAElFTkSuQmCC";
 const IMAGE = /\.(png|jpe?g|webp|gif|bmp|tga|ktx2|dds|tiff?)$/i;
 
 export interface LoadedModel {
@@ -294,9 +294,18 @@ function standardized(root: THREE.Object3D, rest: RestPose): THREE.Object3D {
   return copy;
 }
 
+export interface GlbOptions {
+  /** Clips to write instead of the model's own. */
+  animations?: THREE.AnimationClip[];
+  /** New names for bones; the clips must already use them. */
+  renameBones?: (name: string) => string;
+}
+
 /** The model as GLB bytes via three's exporter, for formats the optimizer cannot read directly. */
-export async function toGlb(model: LoadedModel): Promise<Uint8Array> {
-  const result = await new GLTFExporter().parseAsync(standardized(model.root, model.rest), { binary: true, animations: model.animations, onlyVisible: false });
+export async function toGlb(model: LoadedModel, options: GlbOptions = {}): Promise<Uint8Array> {
+  const copy = standardized(model.root, model.rest);
+  if (options.renameBones) copy.traverse((object) => { if ((object as THREE.Bone).isBone) object.name = options.renameBones!(object.name); });
+  const result = await new GLTFExporter().parseAsync(copy, { binary: true, animations: options.animations ?? model.animations, onlyVisible: false });
   return new Uint8Array(result as ArrayBuffer);
 }
 
@@ -387,6 +396,11 @@ export class Viewer {
   private gridPlace: { extent: number; floor: number; center: THREE.Vector3 } | null = null;
   private mixer: THREE.AnimationMixer | null = null;
   private action: THREE.AnimationAction | null = null;
+  /** A clip played with playClip, which is not one of the model's own and is uncached when replaced. */
+  private loose: THREE.AnimationClip | null = null;
+  /** The shown model's box at rest, and its root bone with where that bone rests, for framing clips that travel. */
+  private restBox: THREE.Box3 | null = null;
+  private rootBone: { bone: THREE.Object3D; rest: THREE.Vector3 } | null = null;
   private model: LoadedModel | null = null;
   private home: { position: THREE.Vector3; target: THREE.Vector3 } | null = null;
   /** The model's bounding sphere, which framing fits into view. */
@@ -466,6 +480,7 @@ export class Viewer {
     this.mixer?.stopAllAction();
     this.mixer = model.animations.length ? new THREE.AnimationMixer(model.root) : null;
     this.action = null;
+    this.loose = null;
     this.model = model;
     this.scene.add(model.root);
     this.applyWireframe();
@@ -475,6 +490,10 @@ export class Viewer {
     const extent = Math.max(size.x, size.y, size.z, 1e-6);
     this.placeGrid(extent, box.isEmpty() ? 0 : box.min.y, center);
     this.bounds = box.isEmpty() ? new THREE.Sphere(center, 0.5) : box.getBoundingSphere(new THREE.Sphere());
+    this.restBox = box.clone();
+    let root: THREE.Object3D | null = null;
+    model.root.traverse((object) => { if (!root && (object as THREE.Bone).isBone && !(object.parent as THREE.Bone | null)?.isBone) root = object; });
+    this.rootBone = root ? { bone: root, rest: (root as THREE.Object3D).getWorldPosition(new THREE.Vector3()) } : null;
     if (keepView && this.home) return;
     this.autoFrame = true;
     this.resize();
@@ -514,6 +533,62 @@ export class Viewer {
       if (mesh.isMesh) for (const material of materialsOf(mesh)) (material as THREE.MeshStandardMaterial).wireframe = this.wireframe;
     });
   }
+
+  /**
+   * Plays a clip that is not one of the model's own, such as an edited
+   * copy, from `time` seconds. Null stops and returns the model to its rest pose.
+   */
+  playClip(clip: THREE.AnimationClip | null, loop = true, time = 0) {
+    if (!this.model) return;
+    this.action?.stop();
+    this.action = null;
+    if (this.loose && this.mixer) this.mixer.uncacheClip(this.loose);
+    this.loose = clip;
+    if (!clip) { applyRestPose(this.model.root, this.model.rest); this.fitPath(null); return; }
+    this.mixer ??= new THREE.AnimationMixer(this.model.root);
+    this.action = this.mixer.clipAction(clip);
+    this.action.setLoop(loop ? THREE.LoopRepeat : THREE.LoopOnce, Infinity);
+    this.action.clampWhenFinished = true;
+    this.action.reset().play();
+    this.fitPath(clip);
+    this.action.time = Math.min(time, clip.duration);
+    this.mixer.update(0);
+  }
+
+  /**
+   * Widens the framing to take in everywhere the clip moves the root bone,
+   * so walks and runs with root motion stay in view. Leaves the camera
+   * alone once the person has moved it.
+   */
+  private fitPath(clip: THREE.AnimationClip | null) {
+    if (!this.restBox || this.restBox.isEmpty()) return;
+    const box = this.restBox.clone();
+    if (clip && this.rootBone && this.action && this.mixer) {
+      const point = new THREE.Vector3(), low = new THREE.Vector3(Infinity, Infinity, Infinity), high = new THREE.Vector3(-Infinity, -Infinity, -Infinity);
+      for (let i = 0; i <= 24; i++) {
+        this.action.time = (clip.duration * i) / 24;
+        this.mixer.update(0);
+        this.rootBone.bone.getWorldPosition(point).sub(this.rootBone.rest);
+        low.min(point); high.max(point);
+      }
+      box.min.add(low); box.max.add(high);
+    }
+    this.bounds = box.getBoundingSphere(new THREE.Sphere());
+    if (this.autoFrame) this.frame();
+  }
+
+  /** Pauses or resumes the playing clip. */
+  setPaused(paused: boolean) { if (this.action) this.action.paused = paused; }
+
+  /** Moves the playing clip to `time` seconds and shows that frame. */
+  seek(time: number) {
+    if (!this.action || !this.mixer) return;
+    this.action.time = Math.max(0, Math.min(time, this.action.getClip().duration));
+    this.mixer.update(0);
+  }
+
+  /** Where the playing clip is, in seconds. */
+  clipTime(): number { return this.action?.time ?? 0; }
 
   /** Plays one animation clip, or stops with -1. */
   play(index: number) {

@@ -2043,6 +2043,52 @@ export const toolSeo = {
       "3d model to stl"
     ]
   },
+  "animation-combiner": {
+    "title": "Combine Mixamo Animations into One GLB",
+    "description": "Merge Mixamo FBX animations and your character into one GLB. Rename, trim, loop and make clips in place, then export for Godot, Unity or three.js. No upload.",
+    "h1": "Combine animations into one GLB",
+    "intro": "Mixamo and most animation packs give you one file per animation. Drop your character and all of them here to get a single GLB with every animation inside, trimmed, named and ready for your engine.",
+    "steps": [
+      "Drop your rigged character, FBX or GLB, with its textures.",
+      "Add the animation files; Mixamo's Without Skin downloads are smallest.",
+      "Rename, trim, loop or make clips in place while each one plays.",
+      "Export one GLB and import it into Godot, Unity, Unreal or three.js."
+    ],
+    "faq": [
+      {
+        "q": "Which files work?",
+        "a": "Characters and animations in FBX, GLB or glTF that use the same bone names, such as anything rigged by Mixamo. Bones named mixamorig:Hips, mixamorig1:Hips or plain Hips all match. Skeletons named another way, such as 3ds Max Biped, need retargeting first."
+      },
+      {
+        "q": "What does fitting an animation to the character do?",
+        "a": "An animation made on another character carries that character's bone lengths and height. Fitting uses only its rotations and scales the hips' movement to your character's height, so your character keeps its own proportions."
+      },
+      {
+        "q": "How do loops work in my engine?",
+        "a": "glTF has no loop setting. Godot loops animations whose names end in loop, so looping ones get -loop added. In Unity, tick Loop Time in the animation import settings; in three.js and Babylon.js, set the loop when you play the clip."
+      },
+      {
+        "q": "What does in place mean?",
+        "a": "Walks and runs from Mixamo move forward. In place takes out that travel while keeping the side-to-side sway, for games where code moves the character. Leave it off to keep the root motion."
+      },
+      {
+        "q": "Can I split a long recording into several animations?",
+        "a": "Yes. Make copies of the animation, trim each to a different part, such as an idle, a walk and a turn, and name them before exporting."
+      },
+      {
+        "q": "Are my files uploaded?",
+        "a": "No. The character and every animation are read, previewed and written in your browser, and nothing is sent anywhere."
+      }
+    ],
+    "searches": [
+      "combine mixamo animations",
+      "merge mixamo animations",
+      "mixamo animations into one glb",
+      "combine fbx animations",
+      "mixamo to godot",
+      "multiple animations in one glb"
+    ]
+  },
   "glb-to-obj": {
     "title": "GLB to OBJ Converter with MTL and Textures",
     "description": "Convert GLB or glTF to OBJ with its MTL materials and textures in one ZIP. Colors, roughness, normal maps and texture coordinates carry over. No upload.",

@@ -176,6 +176,8 @@ html,
 body {
   max-width: 100vw;
   overflow-x: hidden;
+  /* Clip hides sideways overflow without making body a scroll container, which stopped sticky elements (the top bar, tool previews) from sticking. */
+  overflow-x: clip;
   color: var(--foreground);
   font-family: var(--font-body), system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
