@@ -168,77 +168,87 @@ export const toolSeo = {
     ]
   },
   "gif-to-sprite-sheet": {
-    "title": "GIF to Sprite Sheet – PNG Atlas & JSON",
-    "description": "Turn GIF animation into a PNG sprite sheet with frame timing JSON. Choose frames, columns and padding, then download locally. No upload or added watermark.",
+    "title": "GIF to Sprite Sheet for Godot, Phaser, PixiJS",
+    "description": "Turn a GIF, animated WebP or short video into a sprite sheet. Pick frames, crop and scale, then get the PNG with Godot SpriteFrames and Phaser JSON. No upload.",
     "h1": "Convert a GIF to a sprite sheet",
-    "intro": "Bring a GIF into your game pipeline as fully composed PNG frames. Export a sheet with frame rectangles and durations, plus individual frames when you need them.",
+    "intro": "Drop a GIF, an animated WebP or PNG, or a short video clip. Pick the frames you want while the animation plays, then download one sheet with the files Godot, Phaser and PixiJS read, timing included.",
     "steps": [
-      "Choose a GIF and review its dimensions, frame count and duration.",
-      "Select a frame range, sampling interval, columns, scale and padding.",
-      "Choose whether to include individual PNG frames, then build the sheet.",
-      "Download the PNG atlas and JSON together, or save the available files separately."
+      "Drop a GIF, animated WebP or PNG, or an MP4 or WebM clip.",
+      "Click frames to keep or leave out while the animation plays.",
+      "Set the scale, columns and padding, and crop away empty space.",
+      "Download the PNG with its Godot .tres and Phaser and PixiJS JSON."
     ],
     "faq": [
       {
-        "q": "Are GIF frames copied directly or reconstructed?",
-        "a": "They are reconstructed on the GIF canvas using frame offsets and disposal instructions. This matters because many GIFs store only the changed area of a frame, not a complete standalone picture."
+        "q": "Which engines can use the sheet?",
+        "a": "Godot 4 reads the .tres as SpriteFrames for an AnimatedSprite2D. Phaser and PixiJS read the JSON atlas, including each frame's timing. In Unity, slice the PNG with Grid By Cell Size using the cell size shown."
       },
       {
-        "q": "Does the export preserve frame timing?",
-        "a": "JSON records the encoded frame durations in milliseconds. Missing or zero delays use a documented 100 ms fallback. If you sample every second or third frame, each exported frame holds for the combined duration it represents."
+        "q": "Does it keep the GIF's timing?",
+        "a": "Yes. Each frame keeps its delay, and when you leave frames out the ones you keep hold longer, so the animation runs the same length. Frames with no delay set play for 100 ms, as browsers show them."
       },
       {
-        "q": "What files will I download?",
-        "a": "A PNG sprite sheet and JSON containing frame rectangles, source information and timing. You can also include individual PNG frames. Your game engine may need a small importer to apply the timing information."
+        "q": "Can I use a video?",
+        "a": "Yes. MP4, WebM and MOV clips are sampled at the frame rate you choose, from 6 to 30 frames per second, and scaled to the frame size you pick. WebM files with transparency keep it."
       },
       {
-        "q": "Can I export any size GIF?",
-        "a": "GIF input is limited to 32 MiB, and a sheet can contain up to 512 exported frames within the displayed canvas and pixel limits. Choose a shorter range or smaller scale when an animation exceeds those limits."
+        "q": "Why do some GIF frames come out half drawn elsewhere?",
+        "a": "Many GIFs store only the part of each frame that changed. This tool rebuilds every frame the way a browser plays it, so each sprite on the sheet is complete."
+      },
+      {
+        "q": "How big can the sheet be?",
+        "a": "Up to 512 frames and 8192 pixels per side, the most browsers can save. If a sheet would be larger, lower the scale, keep every 2nd frame or crop away the empty space."
       }
     ],
     "searches": [
       "gif to sprite sheet",
-      "gif to sprites",
-      "extract gif frames png",
-      "gif texture atlas",
-      "sprite sheet frame timing"
+      "gif to spritesheet",
+      "video to sprite sheet",
+      "animated webp to sprite sheet",
+      "gif to godot spriteframes",
+      "gif frames to png sheet"
     ]
   },
   "sprite-sheet-splitter": {
-    "title": "Sprite Sheet Splitter – Export PNG Frames",
-    "description": "Split a regular sprite sheet into PNG frames locally. Set rows, columns or cell size, margins and gutters, then download sprites with a manifest. No upload.",
-    "h1": "Split a sprite sheet into PNG frames",
-    "intro": "Turn a regular grid of sprites into separate images without moving pixels by hand. Set the grid, account for margins and gutters, then export just the cells you need.",
+    "title": "Sprite Sheet Splitter: Find and Cut Sprites",
+    "description": "Cut a sprite sheet into separate PNGs. Sprites are found on their own, even on a solid background, or cut on a grid, with an atlas JSON for it. No upload.",
+    "h1": "Split a sprite sheet into PNG sprites",
+    "intro": "Drop a sheet and every sprite is found and outlined, whatever the layout, or switch to a grid for equal cells. Download each sprite as a PNG, plus an atlas JSON for the original sheet.",
     "steps": [
-      "Choose a static sprite sheet image.",
-      "Set rows and columns or cell dimensions, then adjust margins, offsets and gutters.",
-      "Choose the frame range, reading order and whether to skip fully transparent cells.",
-      "Split the sheet and download the PNG frames with their JSON manifest."
+      "Drop a PNG, JPEG or WebP sprite sheet.",
+      "Check the outlined sprites, or switch to a grid of rows and columns.",
+      "Choose padding, one size for every sprite and background removal.",
+      "Cut the sprites and download the PNGs with their JSON."
     ],
     "faq": [
       {
-        "q": "Can this unpack an irregular texture atlas?",
-        "a": "This tool slices equal-size cells in a regular grid. A tightly packed atlas with differently sized or rotated sprites needs its matching atlas metadata and a separate unpacking workflow."
+        "q": "How are sprites found?",
+        "a": "Pixels that touch belong to one sprite, and parts within the gap you set join it, such as a sword or a shadow. Specks smaller than the size you set are ignored, and the preview outlines each sprite before you cut."
       },
       {
-        "q": "What are margins, gutters and offsets?",
-        "a": "Margins describe empty space at the sheet edges, gutters separate adjacent cells, and offsets move the grid origin. Use them to align the grid with the artwork instead of cropping by eye."
+        "q": "Does it work on sheets without transparency?",
+        "a": "Yes. When a sheet has no transparent pixels, the color in its corners is taken as the background, such as magenta or green, and it can be made transparent in every sprite."
       },
       {
-        "q": "Will transparent cells disappear automatically?",
-        "a": "Only when Skip transparent cells is enabled. Fully transparent cells can then be omitted while their original cell numbers remain traceable in filenames and the manifest. Partially transparent sprites are retained."
+        "q": "Can the sprites all be the same size?",
+        "a": "Turn on Same size for every sprite to put each one on a canvas as big as the largest, lined up at the bottom center or the middle, so animation frames do not jump."
       },
       {
-        "q": "What does the manifest include?",
-        "a": "It records source dimensions, grid settings, reading order and each exported sprite's source rectangle and output size. This lets you trace an individual PNG back to its original sheet cell."
+        "q": "What is the atlas JSON for?",
+        "a": "It lists where every sprite sits on the original sheet, in the format Phaser and PixiJS read, so you can use the sheet as it is without packing it again."
+      },
+      {
+        "q": "How does grid mode pick the grid?",
+        "a": "It looks for empty lines that divide the sheet into equal cells and suggests that grid. You can also set rows and columns or a cell size by hand, with margins and gaps."
       }
     ],
     "searches": [
       "sprite sheet splitter",
-      "split sprite sheet into frames",
-      "sprite sheet slicer",
-      "tileset to individual png",
-      "extract sprites from sheet"
+      "split sprite sheet",
+      "sprite sheet cutter",
+      "extract sprites from sprite sheet",
+      "sprite sheet to png frames",
+      "auto slice sprite sheet"
     ]
   },
   "png-to-webp": {

@@ -493,7 +493,7 @@ const definitions = [
     "id": "gif-to-sprite-sheet",
     "name": "GIF to Sprite Sheet",
     "shortName": "GIF to Sprites",
-    "tagline": "Export composed GIF frames as a PNG atlas and JSON",
+    "tagline": "Turn GIFs, animated WebP and videos into sprite sheets for game engines",
     "icon": ImagePlay,
     "category": "game-dev",
     "keywords": [
@@ -502,7 +502,11 @@ const definitions = [
       "frames",
       "animation",
       "texture atlas",
-      "duration"
+      "duration",
+      "video",
+      "webp",
+      "godot",
+      "phaser"
     ],
     "status": "live"
   },
@@ -510,7 +514,7 @@ const definitions = [
     "id": "sprite-sheet-splitter",
     "name": "Sprite Sheet Splitter",
     "shortName": "Split Sprite Sheet",
-    "tagline": "Slice a regular sprite grid into individual PNGs",
+    "tagline": "Find and cut the sprites on any sheet into separate PNGs",
     "icon": Grid3X3,
     "category": "game-dev",
     "keywords": [
@@ -520,7 +524,9 @@ const definitions = [
       "grid",
       "sprites",
       "tileset",
-      "png frames"
+      "png frames",
+      "auto slice",
+      "extract sprites"
     ],
     "status": "live"
   },
