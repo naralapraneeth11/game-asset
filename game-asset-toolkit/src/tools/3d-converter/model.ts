@@ -6,8 +6,9 @@
 export type ModelKind = "glb" | "gltf" | "fbx" | "obj" | "stl" | "ply";
 
 export const MODEL_LIMITS = { bytes: 512 * 1024 * 1024, files: 200 } as const;
-export const MODEL_EXTENSIONS: Record<string, ModelKind> = { glb: "glb", gltf: "gltf", fbx: "fbx", obj: "obj", stl: "stl", ply: "ply" };
-export const ACCEPT = ".glb,.gltf,.bin,.fbx,.obj,.mtl,.stl,.ply,.png,.jpg,.jpeg,.webp,.ktx2,.tga,model/gltf-binary,model/gltf+json,model/stl,image/png,image/jpeg,image/webp";
+/** VRM avatars (VRoid and others) are GLB files with extra extensions, and open as GLB. */
+export const MODEL_EXTENSIONS: Record<string, ModelKind> = { glb: "glb", vrm: "glb", gltf: "gltf", fbx: "fbx", obj: "obj", stl: "stl", ply: "ply" };
+export const ACCEPT = ".glb,.vrm,.gltf,.bin,.fbx,.obj,.mtl,.stl,.ply,.png,.jpg,.jpeg,.webp,.ktx2,.tga,model/gltf-binary,model/gltf+json,model/stl,image/png,image/jpeg,image/webp";
 
 export const extension = (name: string) => name.toLowerCase().match(/\.([a-z0-9]+)$/)?.[1] ?? "";
 

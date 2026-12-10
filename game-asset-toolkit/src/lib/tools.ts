@@ -44,6 +44,7 @@ import {
   Printer,
   FileBox,
   PersonStanding,
+  Footprints,
   type LucideIcon,
 } from "lucide-react";
 
@@ -764,6 +765,16 @@ const definitions = [
     status: "live",
   },
   {
+    id: "animation-retargeter",
+    name: "Animation Retargeter",
+    shortName: "Retargeter",
+    tagline: "Put Mixamo and motion capture animations on characters rigged any way",
+    icon: Footprints,
+    category: "game-dev",
+    keywords: ["retarget", "retargeting", "animation", "mixamo", "bvh", "motion capture", "mocap", "unreal", "vroid", "vrm", "rig", "skeleton", "a-pose"],
+    status: "live",
+  },
+  {
     id: "autotile-generator",
     name: "Autotile Generator",
     shortName: "Autotiles",
@@ -802,7 +813,7 @@ export const popularTools: readonly Tool[] = popularIds.map(getTool).filter((too
  * Shipped recently: these get a NEW sticker and the "Fresh from the burrow"
  * strip on the home page. Prune entries after a couple of months.
  */
-const freshIds: readonly ToolId[] = ["animation-combiner", "stl-to-glb", "glb-to-stl", "glb-to-obj", "image-to-pixel-art", "fbx-to-glb", "glb-to-usdz", "obj-to-glb", "gltf-to-glb", "autotile-generator", "3d-model-converter", "reduce-image-colors", "bitmap-font-generator", "seamless-texture-maker", "normal-map-generator", "sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif"];
+const freshIds: readonly ToolId[] = ["animation-retargeter", "animation-combiner", "stl-to-glb", "glb-to-stl", "glb-to-obj", "image-to-pixel-art", "fbx-to-glb", "glb-to-usdz", "obj-to-glb", "gltf-to-glb", "autotile-generator", "3d-model-converter", "reduce-image-colors", "bitmap-font-generator", "seamless-texture-maker", "normal-map-generator", "sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif"];
 export const freshTools: readonly Tool[] = freshIds.map(getTool).filter((tool) => tool.status === "live");
 export const isFresh = (id: string) => (freshIds as readonly string[]).includes(id);
 

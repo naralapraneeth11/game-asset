@@ -2053,6 +2053,52 @@ export const toolSeo = {
       "3d model to stl"
     ]
   },
+  "animation-retargeter": {
+    "title": "Retarget Mixamo Animations to Any Character",
+    "description": "Put Mixamo, BVH and other animations on characters rigged any way: Unreal, Blender, VRoid or custom. Bones match by skeleton shape. Runs in your browser.",
+    "h1": "Retarget animations to any character",
+    "intro": "Animations only play on the skeleton they were made for. This tool moves them onto your character's skeleton, whatever its bone names, axes or rest pose, so a Mixamo walk or a motion capture take plays on your own rig.",
+    "steps": [
+      "Drop your character, rigged in any tool, as FBX or GLB.",
+      "Add animations from other skeletons: FBX, GLB or BVH motion capture.",
+      "Check the bone matching and the preview, and fix any match by hand.",
+      "Trim, loop and name the animations, then export one GLB."
+    ],
+    "faq": [
+      {
+        "q": "Which skeletons work?",
+        "a": "Humanoid skeletons from Mixamo, Unreal, Blender and Rigify, 3ds Max Biped, VRoid and VRM, Ready Player Me, and BVH motion capture. Bones are matched by the shape of the skeleton, so unusual names work too; the matching panel shows anything it missed."
+      },
+      {
+        "q": "What if my character stands in an A-pose?",
+        "a": "That works. Each bone's rest pose is lined up with the animation's before the motion is applied, so an A-pose character takes a T-pose animation without its arms ending up raised or lowered."
+      },
+      {
+        "q": "How is this different from the Animation Combiner?",
+        "a": "The combiner copies animations between skeletons that share Mixamo bone names. The retargeter rebuilds the motion bone by bone in world space, so it works between skeletons whose names, bone axes and proportions differ."
+      },
+      {
+        "q": "Do fingers move?",
+        "a": "When both skeletons have finger bones named as fingers, they are matched and move. Otherwise fingers keep their rest pose, and you can match them by hand in the Fingers section. Hair and cloth bones keep their rest pose too; physics such as VRM spring bones is not simulated."
+      },
+      {
+        "q": "Can I use motion capture files?",
+        "a": "Yes. BVH files, such as those in public motion capture libraries, load as animations. Their movement is scaled to your character's leg length, and their starting spot is moved under your character."
+      },
+      {
+        "q": "Is anything sent to a server?",
+        "a": "No. Characters and animations are read, retargeted and written in your browser, and the exported GLB is made on your device."
+      }
+    ],
+    "searches": [
+      "animation retargeting",
+      "retarget mixamo animation",
+      "retarget animation online",
+      "bvh retarget",
+      "mixamo to vrm",
+      "retarget animation to custom rig"
+    ]
+  },
   "animation-combiner": {
     "title": "Combine Mixamo Animations into One GLB",
     "description": "Merge Mixamo FBX animations and your character into one GLB. Rename, trim, loop and make clips in place, then export for Godot, Unity or three.js. No upload.",
