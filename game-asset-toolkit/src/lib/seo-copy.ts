@@ -58,20 +58,28 @@ export const homeSeo = {
 
 export const toolSeo = {
   "wav-to-ogg": {
-    "title": "WAV to OGG Converter – Private Game Audio",
-    "description": "Convert WAV audio to OGG Vorbis in your browser. Adjust quality, trim, sample rate and channels, preview results and download a batch. Files never upload.",
-    "h1": "Convert WAV to OGG for game audio",
-    "intro": "Turn WAV masters into OGG Vorbis files for a compatible game pipeline. Choose quality and channel settings, then listen to the result before importing it.",
+    "title": "WAV to OGG Converter with Volume Matching",
+    "description": "Convert WAV sound effects to small OGG Vorbis files at one matched loudness. Measures LUFS and true peak, limits only the peaks, and runs in your browser.",
+    "h1": "Convert WAV to OGG at matching volume",
+    "intro": "Turn a folder of WAV sound effects or music into small OGG Vorbis files that play at the same loudness. Each sound is measured, matched to your target and checked again after encoding.",
     "steps": [
-      "Choose WAV files or other supported audio from your device.",
-      "Select quality and, if needed, adjust trim, sample rate, channels or loudness.",
-      "Press Convert to OGG and keep the page open while the batch processes.",
-      "Listen to the results and download individual files or a ZIP."
+      "Drop your WAV files. Each one shows its loudness and peak as soon as it lands.",
+      "Keep Match volume on, choose Sound effects or Music & ambience, and set a target.",
+      "Pick an OGG quality and convert the whole batch on this device.",
+      "Play each result to compare, then download the files one by one or as a ZIP."
     ],
     "faq": [
       {
-        "q": "What kind of OGG file does this make?",
-        "a": "It produces an Ogg container containing Vorbis audio. This is a real conversion, not a renamed WAV. Check your target engine and platform's import requirements before replacing production assets."
+        "q": "What does Match volume do?",
+        "a": "It measures each sound's loudness in LUFS, the way broadcast meters do (ITU-R BS.1770), and turns it up or down so every file reads your target. Peaks that would pass the ceiling are limited, or the sound is turned down instead if you prefer."
+      },
+      {
+        "q": "Why measure sound effects by their loudest moment?",
+        "a": "Integrated loudness was designed for whole programmes and needs at least 400 ms of audio, so short hits barely register. The loudest 400 ms window reads clicks and long whooshes alike, so a batch of effects lines up by ear."
+      },
+      {
+        "q": "Why can a short click end up under the target?",
+        "a": "A very short sound is nearly all peak. Past a point, more gain only lets the limiter squash it, so the tool stops at the loudest clean level and says how far under the target that sound landed."
       },
       {
         "q": "Is WAV to OGG lossless?",
@@ -83,27 +91,28 @@ export const toolSeo = {
       },
       {
         "q": "Do my audio files leave the device?",
-        "a": "No. The browser downloads codec software when needed, then processes your audio locally. Each source is limited to 256 MiB and each output to 128 MiB; smaller limits may be practical on low-memory devices."
+        "a": "No. The browser downloads the audio engine once, then measures and encodes your sounds locally. Each source is limited to 256 MiB and each output to 128 MiB; smaller limits may be practical on low-memory devices."
       }
     ],
     "searches": [
       "wav to ogg",
-      "wav to vorbis",
-      "game audio converter",
+      "wav to ogg normalize volume",
+      "match loudness sound effects",
+      "lufs normalize batch",
       "convert wav to ogg no upload",
       "wav sound effects to ogg"
     ]
   },
   "mp3-to-ogg": {
     "title": "MP3 to OGG Converter – No Upload",
-    "description": "Convert MP3 files to OGG Vorbis locally. Set quality, trim audio, choose channels and sample rate, then preview and download the batch. Nothing is uploaded.",
+    "description": "Convert MP3 files to OGG Vorbis on your device. Set quality, even out volume across a batch, trim and pick channels, then play and download. Nothing uploads.",
     "h1": "Convert MP3 files to OGG Vorbis",
     "intro": "Make OGG versions of MP3 music and audio for workflows that require Vorbis. Set the output options and listen before you download, with no audio uploads.",
     "steps": [
       "Drop MP3 files into the converter.",
-      "Choose a quality preset and adjust audio options when needed.",
+      "Choose a quality preset, and turn on Match volume to even out a batch.",
       "Convert the queued files to OGG Vorbis on this device.",
-      "Preview the converted audio and download the files separately or as a ZIP."
+      "Play the converted audio and download the files separately or as a ZIP."
     ],
     "faq": [
       {
@@ -113,6 +122,10 @@ export const toolSeo = {
       {
         "q": "Is the output Opus or Vorbis?",
         "a": "This converter exports Vorbis audio inside Ogg files. Ogg can contain several codecs, so a filename ending in .ogg does not identify the codec by itself."
+      },
+      {
+        "q": "Can it even out the volume of my tracks?",
+        "a": "Yes. Turn on Match volume and choose Music & ambience: every track is measured over its whole length and brought to one loudness target, with peaks kept under the ceiling you set."
       },
       {
         "q": "Can I trim several songs with the same settings?",

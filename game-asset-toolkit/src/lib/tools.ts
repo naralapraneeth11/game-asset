@@ -552,7 +552,7 @@ const definitions = [
     "id": "wav-to-ogg",
     "name": "WAV to OGG Converter",
     "shortName": "WAV to OGG",
-    "tagline": "Convert WAV masters into adjustable OGG game audio",
+    "tagline": "Small OGG files from WAV, all at one matched loudness",
     "icon": Repeat,
     "category": "game-dev",
     "keywords": [
@@ -561,7 +561,10 @@ const definitions = [
       "vorbis",
       "game audio",
       "sound effects",
-      "audio converter"
+      "audio converter",
+      "loudness",
+      "normalize",
+      "lufs"
     ],
     "isolated": true,
     "status": "live"
@@ -813,7 +816,7 @@ export const popularTools: readonly Tool[] = popularIds.map(getTool).filter((too
  * Shipped recently: these get a NEW sticker and the "Fresh from the burrow"
  * strip on the home page. Prune entries after a couple of months.
  */
-const freshIds: readonly ToolId[] = ["animation-retargeter", "animation-combiner", "stl-to-glb", "glb-to-stl", "glb-to-obj", "image-to-pixel-art", "fbx-to-glb", "glb-to-usdz", "obj-to-glb", "gltf-to-glb", "autotile-generator", "3d-model-converter", "reduce-image-colors", "bitmap-font-generator", "seamless-texture-maker", "normal-map-generator", "sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif"];
+const freshIds: readonly ToolId[] = ["wav-to-ogg", "animation-retargeter", "animation-combiner", "stl-to-glb", "glb-to-stl", "glb-to-obj", "image-to-pixel-art", "fbx-to-glb", "glb-to-usdz", "obj-to-glb", "gltf-to-glb", "autotile-generator", "3d-model-converter", "reduce-image-colors", "bitmap-font-generator", "seamless-texture-maker", "normal-map-generator", "sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif"];
 export const freshTools: readonly Tool[] = freshIds.map(getTool).filter((tool) => tool.status === "live");
 export const isFresh = (id: string) => (freshIds as readonly string[]).includes(id);
 
