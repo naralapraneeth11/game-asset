@@ -57,6 +57,48 @@ export const homeSeo = {
 } as const;
 
 export const toolSeo = {
+  "pbr-texture-generator": {
+    "title": "PBR Texture Generator – Maps from One Photo",
+    "description": "Turn one photo into a PBR material: normal, height, roughness, ambient occlusion and base color maps, with a live 3D preview and Unity, Unreal or Godot packing.",
+    "h1": "Make a PBR material from one photo",
+    "intro": "Drop a photo of stone, brick, wood or fabric and get the full set of texture maps a game engine needs. Tune them against a lit 3D preview, then export full-size PNGs packed for your engine.",
+    "steps": [
+      "Drop a photo of a surface. A seamless photo gives maps that tile.",
+      "Tune height, normal strength, shadow detail and roughness while the 3D preview updates.",
+      "Pick your engine so the normal map and packed texture match what it expects.",
+      "Export the full-size maps and download them one by one or as a ZIP."
+    ],
+    "faq": [
+      {
+        "q": "Which maps does it make?",
+        "a": "Base color with the photo's lighting taken out, height (16-bit PNG), a normal map, roughness and ambient occlusion. It adds an ORM map for Unreal, Godot and glTF, or a metallic-smoothness map for Unity, plus a ready material resource for Godot."
+      },
+      {
+        "q": "How accurate are maps from a single photo?",
+        "a": "They are estimates. One photo records colour, not depth or shininess, so height and roughness are read from brightness. That works well for stone, brick, bark, ground and fabric; painted patterns or strong colour changes can read as bumps. Tune by eye in the preview."
+      },
+      {
+        "q": "Why are the grooves coming out raised?",
+        "a": "Height is read from brightness, and some photos are lighter in the grooves, like pale mortar between dark bricks. Auto decides from the photo, but you can set Raised parts to Lighter or Darker yourself."
+      },
+      {
+        "q": "Will the maps tile?",
+        "a": "Yes, when the photo tiles. The tool checks the edges when you drop a photo, and if they match, every filter wraps around so the maps tile too. For a photo that doesn't tile, make it seamless first with the Seamless Texture Maker."
+      },
+      {
+        "q": "Is my photo uploaded?",
+        "a": "No. The maps are built in your browser with web workers, and the 3D preview runs on your graphics card. Photos up to 4096 pixels on a side are processed at full size; larger ones are scaled down to fit."
+      }
+    ],
+    "searches": [
+      "pbr texture generator",
+      "normal map from photo",
+      "roughness map generator",
+      "ambient occlusion map from image",
+      "photo to pbr material",
+      "orm texture"
+    ]
+  },
   "wav-to-ogg": {
     "title": "WAV to OGG Converter with Volume Matching",
     "description": "Convert WAV sound effects to small OGG Vorbis files at one matched loudness. Measures LUFS and true peak, limits only the peaks, and runs in your browser.",
