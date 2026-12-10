@@ -27,6 +27,7 @@ import {
   Link2,
   LockKeyhole,
   Minimize2,
+  Layers,
   Mountain,
   Package,
   Palette,
@@ -44,6 +45,7 @@ import {
   Printer,
   FileBox,
   PersonStanding,
+  Footprints,
   type LucideIcon,
 } from "lucide-react";
 
@@ -493,7 +495,7 @@ const definitions = [
     "id": "gif-to-sprite-sheet",
     "name": "GIF to Sprite Sheet",
     "shortName": "GIF to Sprites",
-    "tagline": "Export composed GIF frames as a PNG atlas and JSON",
+    "tagline": "Turn GIFs, animated WebP and videos into sprite sheets for game engines",
     "icon": ImagePlay,
     "category": "game-dev",
     "keywords": [
@@ -502,7 +504,11 @@ const definitions = [
       "frames",
       "animation",
       "texture atlas",
-      "duration"
+      "duration",
+      "video",
+      "webp",
+      "godot",
+      "phaser"
     ],
     "status": "live"
   },
@@ -510,7 +516,7 @@ const definitions = [
     "id": "sprite-sheet-splitter",
     "name": "Sprite Sheet Splitter",
     "shortName": "Split Sprite Sheet",
-    "tagline": "Slice a regular sprite grid into individual PNGs",
+    "tagline": "Find and cut the sprites on any sheet into separate PNGs",
     "icon": Grid3X3,
     "category": "game-dev",
     "keywords": [
@@ -520,7 +526,9 @@ const definitions = [
       "grid",
       "sprites",
       "tileset",
-      "png frames"
+      "png frames",
+      "auto slice",
+      "extract sprites"
     ],
     "status": "live"
   },
@@ -545,7 +553,7 @@ const definitions = [
     "id": "wav-to-ogg",
     "name": "WAV to OGG Converter",
     "shortName": "WAV to OGG",
-    "tagline": "Convert WAV masters into adjustable OGG game audio",
+    "tagline": "Small OGG files from WAV, all at one matched loudness",
     "icon": Repeat,
     "category": "game-dev",
     "keywords": [
@@ -554,7 +562,10 @@ const definitions = [
       "vorbis",
       "game audio",
       "sound effects",
-      "audio converter"
+      "audio converter",
+      "loudness",
+      "normalize",
+      "lufs"
     ],
     "isolated": true,
     "status": "live"
@@ -658,6 +669,16 @@ const definitions = [
     status: "live",
   },
   {
+    id: "pbr-texture-generator",
+    name: "PBR Texture Generator",
+    shortName: "PBR Maps",
+    tagline: "Normal, height, roughness and AO maps from one photo",
+    icon: Layers,
+    category: "game-dev",
+    keywords: ["pbr", "material", "texture", "normal map", "height map", "roughness map", "ambient occlusion", "ao", "orm", "photo to material", "unity", "unreal", "godot", "blender"],
+    status: "live",
+  },
+  {
     id: "reduce-image-colors",
     name: "Palette Reducer",
     shortName: "Palette Reducer",
@@ -758,6 +779,16 @@ const definitions = [
     status: "live",
   },
   {
+    id: "animation-retargeter",
+    name: "Animation Retargeter",
+    shortName: "Retargeter",
+    tagline: "Put Mixamo and motion capture animations on characters rigged any way",
+    icon: Footprints,
+    category: "game-dev",
+    keywords: ["retarget", "retargeting", "animation", "mixamo", "bvh", "motion capture", "mocap", "unreal", "vroid", "vrm", "rig", "skeleton", "a-pose"],
+    status: "live",
+  },
+  {
     id: "autotile-generator",
     name: "Autotile Generator",
     shortName: "Autotiles",
@@ -796,7 +827,7 @@ export const popularTools: readonly Tool[] = popularIds.map(getTool).filter((too
  * Shipped recently: these get a NEW sticker and the "Fresh from the burrow"
  * strip on the home page. Prune entries after a couple of months.
  */
-const freshIds: readonly ToolId[] = ["animation-combiner", "stl-to-glb", "glb-to-stl", "glb-to-obj", "image-to-pixel-art", "fbx-to-glb", "glb-to-usdz", "obj-to-glb", "gltf-to-glb", "autotile-generator", "3d-model-converter", "reduce-image-colors", "bitmap-font-generator", "seamless-texture-maker", "normal-map-generator", "sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif"];
+const freshIds: readonly ToolId[] = ["pbr-texture-generator", "wav-to-ogg", "animation-retargeter", "animation-combiner", "stl-to-glb", "glb-to-stl", "glb-to-obj", "image-to-pixel-art", "fbx-to-glb", "glb-to-usdz", "obj-to-glb", "gltf-to-glb", "autotile-generator", "3d-model-converter", "reduce-image-colors", "bitmap-font-generator", "seamless-texture-maker", "normal-map-generator", "sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif"];
 export const freshTools: readonly Tool[] = freshIds.map(getTool).filter((tool) => tool.status === "live");
 export const isFresh = (id: string) => (freshIds as readonly string[]).includes(id);
 

@@ -294,6 +294,37 @@ function standardized(root: THREE.Object3D, rest: RestPose): THREE.Object3D {
   return copy;
 }
 
+/** A copy of the model in its rest pose, for measuring the skeleton while the original plays. */
+export function restCopy(model: LoadedModel): THREE.Object3D {
+  const copy = cloneWithSkeletons(model.root);
+  applyRestPose(copy, model.rest);
+  return copy;
+}
+
+/**
+ * Keeps only the skeleton of a loaded model: meshes, materials and textures
+ * are freed and removed, so an animation file can be sampled without
+ * holding its character in memory.
+ */
+export function skeletonOnly(model: LoadedModel): THREE.Object3D {
+  // The rest pose is indexed in traversal order, so it goes back on before anything is removed.
+  applyRestPose(model.root, model.rest);
+  const meshes: THREE.Object3D[] = [];
+  model.root.traverse((object) => { if ((object as THREE.Mesh).isMesh) meshes.push(object); });
+  for (const object of meshes) {
+    const mesh = object as THREE.Mesh;
+    mesh.geometry?.dispose();
+    for (const material of materialsOf(mesh)) {
+      for (const value of Object.values(material)) if (value instanceof THREE.Texture) value.dispose();
+      material.dispose();
+    }
+    mesh.removeFromParent();
+  }
+  model.urls.forEach((url) => URL.revokeObjectURL(url));
+  model.root.updateMatrixWorld(true);
+  return model.root;
+}
+
 export interface GlbOptions {
   /** Clips to write instead of the model's own. */
   animations?: THREE.AnimationClip[];

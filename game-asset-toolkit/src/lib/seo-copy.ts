@@ -57,21 +57,71 @@ export const homeSeo = {
 } as const;
 
 export const toolSeo = {
-  "wav-to-ogg": {
-    "title": "WAV to OGG Converter – Private Game Audio",
-    "description": "Convert WAV audio to OGG Vorbis in your browser. Adjust quality, trim, sample rate and channels, preview results and download a batch. Files never upload.",
-    "h1": "Convert WAV to OGG for game audio",
-    "intro": "Turn WAV masters into OGG Vorbis files for a compatible game pipeline. Choose quality and channel settings, then listen to the result before importing it.",
+  "pbr-texture-generator": {
+    "title": "PBR Texture Generator – Maps from One Photo",
+    "description": "Turn one photo into a PBR material: normal, height, roughness, ambient occlusion and base color maps, with a live 3D preview and Unity, Unreal or Godot packing.",
+    "h1": "Make a PBR material from one photo",
+    "intro": "Drop a photo of stone, brick, wood or fabric and get the full set of texture maps a game engine needs. Tune them against a lit 3D preview, then export full-size PNGs packed for your engine.",
     "steps": [
-      "Choose WAV files or other supported audio from your device.",
-      "Select quality and, if needed, adjust trim, sample rate, channels or loudness.",
-      "Press Convert to OGG and keep the page open while the batch processes.",
-      "Listen to the results and download individual files or a ZIP."
+      "Drop a photo of a surface. A seamless photo gives maps that tile.",
+      "Tune height, normal strength, shadow detail and roughness while the 3D preview updates.",
+      "Pick your engine so the normal map and packed texture match what it expects.",
+      "Export the full-size maps and download them one by one or as a ZIP."
     ],
     "faq": [
       {
-        "q": "What kind of OGG file does this make?",
-        "a": "It produces an Ogg container containing Vorbis audio. This is a real conversion, not a renamed WAV. Check your target engine and platform's import requirements before replacing production assets."
+        "q": "Which maps does it make?",
+        "a": "Base color with the photo's lighting taken out, height (16-bit PNG), a normal map, roughness and ambient occlusion. It adds an ORM map for Unreal, Godot and glTF, or a metallic-smoothness map for Unity, plus a ready material resource for Godot."
+      },
+      {
+        "q": "How accurate are maps from a single photo?",
+        "a": "They are estimates. One photo records colour, not depth or shininess, so height and roughness are read from brightness. That works well for stone, brick, bark, ground and fabric; painted patterns or strong colour changes can read as bumps. Tune by eye in the preview."
+      },
+      {
+        "q": "Why are the grooves coming out raised?",
+        "a": "Height is read from brightness, and some photos are lighter in the grooves, like pale mortar between dark bricks. Auto decides from the photo, but you can set Raised parts to Lighter or Darker yourself."
+      },
+      {
+        "q": "Will the maps tile?",
+        "a": "Yes, when the photo tiles. The tool checks the edges when you drop a photo, and if they match, every filter wraps around so the maps tile too. For a photo that doesn't tile, make it seamless first with the Seamless Texture Maker."
+      },
+      {
+        "q": "Is my photo uploaded?",
+        "a": "No. The maps are built in your browser with web workers, and the 3D preview runs on your graphics card. Photos up to 4096 pixels on a side are processed at full size; larger ones are scaled down to fit."
+      }
+    ],
+    "searches": [
+      "pbr texture generator",
+      "normal map from photo",
+      "roughness map generator",
+      "ambient occlusion map from image",
+      "photo to pbr material",
+      "orm texture"
+    ]
+  },
+  "wav-to-ogg": {
+    "title": "WAV to OGG Converter with Volume Matching",
+    "description": "Convert WAV sound effects to small OGG Vorbis files at one matched loudness. Measures LUFS and true peak, limits only the peaks, and runs in your browser.",
+    "h1": "Convert WAV to OGG at matching volume",
+    "intro": "Turn a folder of WAV sound effects or music into small OGG Vorbis files that play at the same loudness. Each sound is measured, matched to your target and checked again after encoding.",
+    "steps": [
+      "Drop your WAV files. Each one shows its loudness and peak as soon as it lands.",
+      "Keep Match volume on, choose Sound effects or Music & ambience, and set a target.",
+      "Pick an OGG quality and convert the whole batch on this device.",
+      "Play each result to compare, then download the files one by one or as a ZIP."
+    ],
+    "faq": [
+      {
+        "q": "What does Match volume do?",
+        "a": "It measures each sound's loudness in LUFS, the way broadcast meters do (ITU-R BS.1770), and turns it up or down so every file reads your target. Peaks that would pass the ceiling are limited, or the sound is turned down instead if you prefer."
+      },
+      {
+        "q": "Why measure sound effects by their loudest moment?",
+        "a": "Integrated loudness was designed for whole programmes and needs at least 400 ms of audio, so short hits barely register. The loudest 400 ms window reads clicks and long whooshes alike, so a batch of effects lines up by ear."
+      },
+      {
+        "q": "Why can a short click end up under the target?",
+        "a": "A very short sound is nearly all peak. Past a point, more gain only lets the limiter squash it, so the tool stops at the loudest clean level and says how far under the target that sound landed."
       },
       {
         "q": "Is WAV to OGG lossless?",
@@ -83,27 +133,28 @@ export const toolSeo = {
       },
       {
         "q": "Do my audio files leave the device?",
-        "a": "No. The browser downloads codec software when needed, then processes your audio locally. Each source is limited to 256 MiB and each output to 128 MiB; smaller limits may be practical on low-memory devices."
+        "a": "No. The browser downloads the audio engine once, then measures and encodes your sounds locally. Each source is limited to 256 MiB and each output to 128 MiB; smaller limits may be practical on low-memory devices."
       }
     ],
     "searches": [
       "wav to ogg",
-      "wav to vorbis",
-      "game audio converter",
+      "wav to ogg normalize volume",
+      "match loudness sound effects",
+      "lufs normalize batch",
       "convert wav to ogg no upload",
       "wav sound effects to ogg"
     ]
   },
   "mp3-to-ogg": {
     "title": "MP3 to OGG Converter – No Upload",
-    "description": "Convert MP3 files to OGG Vorbis locally. Set quality, trim audio, choose channels and sample rate, then preview and download the batch. Nothing is uploaded.",
+    "description": "Convert MP3 files to OGG Vorbis on your device. Set quality, even out volume across a batch, trim and pick channels, then play and download. Nothing uploads.",
     "h1": "Convert MP3 files to OGG Vorbis",
     "intro": "Make OGG versions of MP3 music and audio for workflows that require Vorbis. Set the output options and listen before you download, with no audio uploads.",
     "steps": [
       "Drop MP3 files into the converter.",
-      "Choose a quality preset and adjust audio options when needed.",
+      "Choose a quality preset, and turn on Match volume to even out a batch.",
       "Convert the queued files to OGG Vorbis on this device.",
-      "Preview the converted audio and download the files separately or as a ZIP."
+      "Play the converted audio and download the files separately or as a ZIP."
     ],
     "faq": [
       {
@@ -113,6 +164,10 @@ export const toolSeo = {
       {
         "q": "Is the output Opus or Vorbis?",
         "a": "This converter exports Vorbis audio inside Ogg files. Ogg can contain several codecs, so a filename ending in .ogg does not identify the codec by itself."
+      },
+      {
+        "q": "Can it even out the volume of my tracks?",
+        "a": "Yes. Turn on Match volume and choose Music & ambience: every track is measured over its whole length and brought to one loudness target, with peaks kept under the ceiling you set."
       },
       {
         "q": "Can I trim several songs with the same settings?",
@@ -168,77 +223,87 @@ export const toolSeo = {
     ]
   },
   "gif-to-sprite-sheet": {
-    "title": "GIF to Sprite Sheet – PNG Atlas & JSON",
-    "description": "Turn GIF animation into a PNG sprite sheet with frame timing JSON. Choose frames, columns and padding, then download locally. No upload or added watermark.",
+    "title": "GIF to Sprite Sheet for Godot, Phaser, PixiJS",
+    "description": "Turn a GIF, animated WebP or short video into a sprite sheet. Pick frames, crop and scale, then get the PNG with Godot SpriteFrames and Phaser JSON. No upload.",
     "h1": "Convert a GIF to a sprite sheet",
-    "intro": "Bring a GIF into your game pipeline as fully composed PNG frames. Export a sheet with frame rectangles and durations, plus individual frames when you need them.",
+    "intro": "Drop a GIF, an animated WebP or PNG, or a short video clip. Pick the frames you want while the animation plays, then download one sheet with the files Godot, Phaser and PixiJS read, timing included.",
     "steps": [
-      "Choose a GIF and review its dimensions, frame count and duration.",
-      "Select a frame range, sampling interval, columns, scale and padding.",
-      "Choose whether to include individual PNG frames, then build the sheet.",
-      "Download the PNG atlas and JSON together, or save the available files separately."
+      "Drop a GIF, animated WebP or PNG, or an MP4 or WebM clip.",
+      "Click frames to keep or leave out while the animation plays.",
+      "Set the scale, columns and padding, and crop away empty space.",
+      "Download the PNG with its Godot .tres and Phaser and PixiJS JSON."
     ],
     "faq": [
       {
-        "q": "Are GIF frames copied directly or reconstructed?",
-        "a": "They are reconstructed on the GIF canvas using frame offsets and disposal instructions. This matters because many GIFs store only the changed area of a frame, not a complete standalone picture."
+        "q": "Which engines can use the sheet?",
+        "a": "Godot 4 reads the .tres as SpriteFrames for an AnimatedSprite2D. Phaser and PixiJS read the JSON atlas, including each frame's timing. In Unity, slice the PNG with Grid By Cell Size using the cell size shown."
       },
       {
-        "q": "Does the export preserve frame timing?",
-        "a": "JSON records the encoded frame durations in milliseconds. Missing or zero delays use a documented 100 ms fallback. If you sample every second or third frame, each exported frame holds for the combined duration it represents."
+        "q": "Does it keep the GIF's timing?",
+        "a": "Yes. Each frame keeps its delay, and when you leave frames out the ones you keep hold longer, so the animation runs the same length. Frames with no delay set play for 100 ms, as browsers show them."
       },
       {
-        "q": "What files will I download?",
-        "a": "A PNG sprite sheet and JSON containing frame rectangles, source information and timing. You can also include individual PNG frames. Your game engine may need a small importer to apply the timing information."
+        "q": "Can I use a video?",
+        "a": "Yes. MP4, WebM and MOV clips are sampled at the frame rate you choose, from 6 to 30 frames per second, and scaled to the frame size you pick. WebM files with transparency keep it."
       },
       {
-        "q": "Can I export any size GIF?",
-        "a": "GIF input is limited to 32 MiB, and a sheet can contain up to 512 exported frames within the displayed canvas and pixel limits. Choose a shorter range or smaller scale when an animation exceeds those limits."
+        "q": "Why do some GIF frames come out half drawn elsewhere?",
+        "a": "Many GIFs store only the part of each frame that changed. This tool rebuilds every frame the way a browser plays it, so each sprite on the sheet is complete."
+      },
+      {
+        "q": "How big can the sheet be?",
+        "a": "Up to 512 frames and 8192 pixels per side, the most browsers can save. If a sheet would be larger, lower the scale, keep every 2nd frame or crop away the empty space."
       }
     ],
     "searches": [
       "gif to sprite sheet",
-      "gif to sprites",
-      "extract gif frames png",
-      "gif texture atlas",
-      "sprite sheet frame timing"
+      "gif to spritesheet",
+      "video to sprite sheet",
+      "animated webp to sprite sheet",
+      "gif to godot spriteframes",
+      "gif frames to png sheet"
     ]
   },
   "sprite-sheet-splitter": {
-    "title": "Sprite Sheet Splitter – Export PNG Frames",
-    "description": "Split a regular sprite sheet into PNG frames locally. Set rows, columns or cell size, margins and gutters, then download sprites with a manifest. No upload.",
-    "h1": "Split a sprite sheet into PNG frames",
-    "intro": "Turn a regular grid of sprites into separate images without moving pixels by hand. Set the grid, account for margins and gutters, then export just the cells you need.",
+    "title": "Sprite Sheet Splitter: Find and Cut Sprites",
+    "description": "Cut a sprite sheet into separate PNGs. Sprites are found on their own, even on a solid background, or cut on a grid, with an atlas JSON for it. No upload.",
+    "h1": "Split a sprite sheet into PNG sprites",
+    "intro": "Drop a sheet and every sprite is found and outlined, whatever the layout, or switch to a grid for equal cells. Download each sprite as a PNG, plus an atlas JSON for the original sheet.",
     "steps": [
-      "Choose a static sprite sheet image.",
-      "Set rows and columns or cell dimensions, then adjust margins, offsets and gutters.",
-      "Choose the frame range, reading order and whether to skip fully transparent cells.",
-      "Split the sheet and download the PNG frames with their JSON manifest."
+      "Drop a PNG, JPEG or WebP sprite sheet.",
+      "Check the outlined sprites, or switch to a grid of rows and columns.",
+      "Choose padding, one size for every sprite and background removal.",
+      "Cut the sprites and download the PNGs with their JSON."
     ],
     "faq": [
       {
-        "q": "Can this unpack an irregular texture atlas?",
-        "a": "This tool slices equal-size cells in a regular grid. A tightly packed atlas with differently sized or rotated sprites needs its matching atlas metadata and a separate unpacking workflow."
+        "q": "How are sprites found?",
+        "a": "Pixels that touch belong to one sprite, and parts within the gap you set join it, such as a sword or a shadow. Specks smaller than the size you set are ignored, and the preview outlines each sprite before you cut."
       },
       {
-        "q": "What are margins, gutters and offsets?",
-        "a": "Margins describe empty space at the sheet edges, gutters separate adjacent cells, and offsets move the grid origin. Use them to align the grid with the artwork instead of cropping by eye."
+        "q": "Does it work on sheets without transparency?",
+        "a": "Yes. When a sheet has no transparent pixels, the color in its corners is taken as the background, such as magenta or green, and it can be made transparent in every sprite."
       },
       {
-        "q": "Will transparent cells disappear automatically?",
-        "a": "Only when Skip transparent cells is enabled. Fully transparent cells can then be omitted while their original cell numbers remain traceable in filenames and the manifest. Partially transparent sprites are retained."
+        "q": "Can the sprites all be the same size?",
+        "a": "Turn on Same size for every sprite to put each one on a canvas as big as the largest, lined up at the bottom center or the middle, so animation frames do not jump."
       },
       {
-        "q": "What does the manifest include?",
-        "a": "It records source dimensions, grid settings, reading order and each exported sprite's source rectangle and output size. This lets you trace an individual PNG back to its original sheet cell."
+        "q": "What is the atlas JSON for?",
+        "a": "It lists where every sprite sits on the original sheet, in the format Phaser and PixiJS read, so you can use the sheet as it is without packing it again."
+      },
+      {
+        "q": "How does grid mode pick the grid?",
+        "a": "It looks for empty lines that divide the sheet into equal cells and suggests that grid. You can also set rows and columns or a cell size by hand, with margins and gaps."
       }
     ],
     "searches": [
       "sprite sheet splitter",
-      "split sprite sheet into frames",
-      "sprite sheet slicer",
-      "tileset to individual png",
-      "extract sprites from sheet"
+      "split sprite sheet",
+      "sprite sheet cutter",
+      "extract sprites from sprite sheet",
+      "sprite sheet to png frames",
+      "auto slice sprite sheet"
     ]
   },
   "png-to-webp": {
@@ -2041,6 +2106,52 @@ export const toolSeo = {
       "glb to stl for 3d printing",
       "glb to stl online",
       "3d model to stl"
+    ]
+  },
+  "animation-retargeter": {
+    "title": "Retarget Mixamo Animations to Any Character",
+    "description": "Put Mixamo, BVH and other animations on characters rigged any way: Unreal, Blender, VRoid or custom. Bones match by skeleton shape. Runs in your browser.",
+    "h1": "Retarget animations to any character",
+    "intro": "Animations only play on the skeleton they were made for. This tool moves them onto your character's skeleton, whatever its bone names, axes or rest pose, so a Mixamo walk or a motion capture take plays on your own rig.",
+    "steps": [
+      "Drop your character, rigged in any tool, as FBX or GLB.",
+      "Add animations from other skeletons: FBX, GLB or BVH motion capture.",
+      "Check the bone matching and the preview, and fix any match by hand.",
+      "Trim, loop and name the animations, then export one GLB."
+    ],
+    "faq": [
+      {
+        "q": "Which skeletons work?",
+        "a": "Humanoid skeletons from Mixamo, Unreal, Blender and Rigify, 3ds Max Biped, VRoid and VRM, Ready Player Me, and BVH motion capture. Bones are matched by the shape of the skeleton, so unusual names work too; the matching panel shows anything it missed."
+      },
+      {
+        "q": "What if my character stands in an A-pose?",
+        "a": "That works. Each bone's rest pose is lined up with the animation's before the motion is applied, so an A-pose character takes a T-pose animation without its arms ending up raised or lowered."
+      },
+      {
+        "q": "How is this different from the Animation Combiner?",
+        "a": "The combiner copies animations between skeletons that share Mixamo bone names. The retargeter rebuilds the motion bone by bone in world space, so it works between skeletons whose names, bone axes and proportions differ."
+      },
+      {
+        "q": "Do fingers move?",
+        "a": "When both skeletons have finger bones named as fingers, they are matched and move. Otherwise fingers keep their rest pose, and you can match them by hand in the Fingers section. Hair and cloth bones keep their rest pose too; physics such as VRM spring bones is not simulated."
+      },
+      {
+        "q": "Can I use motion capture files?",
+        "a": "Yes. BVH files, such as those in public motion capture libraries, load as animations. Their movement is scaled to your character's leg length, and their starting spot is moved under your character."
+      },
+      {
+        "q": "Is anything sent to a server?",
+        "a": "No. Characters and animations are read, retargeted and written in your browser, and the exported GLB is made on your device."
+      }
+    ],
+    "searches": [
+      "animation retargeting",
+      "retarget mixamo animation",
+      "retarget animation online",
+      "bvh retarget",
+      "mixamo to vrm",
+      "retarget animation to custom rig"
     ]
   },
   "animation-combiner": {

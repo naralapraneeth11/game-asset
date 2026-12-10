@@ -3,12 +3,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createZip, downloadBlob } from "@/tools/local-files/download";
 import { AudioWorkerClient } from "./engine/client";
+import { LoudnessMeter } from "./engine/analyze";
+import { LEVEL_RANGE } from "./loudness";
 import { AUDIO_LIMITS, DEFAULT_SETTINGS, type AudioItem, type AudioSettings } from "./types";
 
-export function useGameAudio() {
+export function useGameAudio(initial: Partial<AudioSettings> = {}) {
   const [items, setItems] = useState<AudioItem[]>([]);
   const itemsRef = useRef<AudioItem[]>([]);
-  const [settings, setSettings] = useState<AudioSettings>({ ...DEFAULT_SETTINGS });
+  const [settings, setSettings] = useState<AudioSettings>(() => ({ ...DEFAULT_SETTINGS, ...initial }));
+  const meter = useRef<LoudnessMeter | null>(null);
+  const measuring = useRef(false);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
   const [zipBusy, setZipBusy] = useState(false);
@@ -23,8 +27,46 @@ export function useGameAudio() {
   const patch = useCallback((id: string, values: Partial<AudioItem>) => replace(itemsRef.current.map((item) => item.id === id ? { ...item, ...values } : item)), [replace]);
   useEffect(() => {
     mounted.current = true;
-    return () => { mounted.current = false; version.current++; client.current?.cancel(); zipController.current?.abort(); itemsRef.current = []; };
+    return () => { mounted.current = false; version.current++; client.current?.cancel(); zipController.current?.abort(); meter.current?.dispose(); meter.current = null; itemsRef.current = []; };
   }, []);
+
+  /** Measures each new file in turn; the queue shows the numbers as they arrive. */
+  const measureQueue = useCallback(async () => {
+    if (measuring.current) return;
+    measuring.current = true;
+    try {
+      for (;;) {
+        const item = itemsRef.current.find((entry) => entry.loudness === undefined);
+        if (!item || !mounted.current) break;
+        let loudness = null;
+        if (item.file.size <= AUDIO_LIMITS.measureBytes) {
+          try { loudness = await (meter.current ??= new LoudnessMeter()).measure(item.file, item.id); }
+          catch { loudness = null; }
+        }
+        patch(item.id, { loudness });
+      }
+    } finally { measuring.current = false; }
+  }, [patch]);
+  // Dry-run leveling on each measured sound whenever the settings change, so the queue previews the real result.
+  const { level } = settings;
+  const previewKey = level.enabled && Number.isFinite(level.target) && level.target >= LEVEL_RANGE.target.min && level.target <= LEVEL_RANGE.target.max && Number.isFinite(level.ceiling) && level.ceiling >= LEVEL_RANGE.ceiling.min && level.ceiling <= LEVEL_RANGE.ceiling.max ? JSON.stringify(level) : "";
+  const measuredCount = items.filter((item) => item.loudness).length;
+  useEffect(() => {
+    if (!previewKey) return;
+    let stale = false;
+    const timer = setTimeout(async () => {
+      for (const item of itemsRef.current) {
+        if (stale || !mounted.current || !meter.current) return;
+        if (!item.loudness || item.preview?.key === previewKey) continue;
+        let value = null;
+        try { value = await meter.current.plan(item.id, JSON.parse(previewKey)); } catch { value = null; }
+        if (stale) return;
+        patch(item.id, { preview: { key: previewKey, value } });
+      }
+    }, 200);
+    return () => { stale = true; clearTimeout(timer); };
+  }, [previewKey, measuredCount, patch]);
+
   useEffect(() => {
     if (!busy) return;
     const leave = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ""; };
@@ -45,6 +87,7 @@ export function useGameAudio() {
       next.push({ id: crypto.randomUUID(), file, status: "ready", phase: "Ready to convert", progress: null }); added++;
     }
     replace(next);
+    void measureQueue();
     setError(rejected.slice(0, 3).join(" "));
     setNotice(`${added ? `${added} file${added === 1 ? "" : "s"} added.` : "No new files added."}${duplicates ? ` ${duplicates} duplicate${duplicates === 1 ? "" : "s"} skipped.` : ""}`);
   };
@@ -85,8 +128,8 @@ export function useGameAudio() {
     }
   };
 
-  const remove = (id: string) => { if (!busyRef.current && !zipController.current) replace(itemsRef.current.filter((item) => item.id !== id)); };
-  const clear = () => { if (!busyRef.current && !zipController.current) { replace([]); setNotice("Files cleared from this tool."); setError(""); client.current?.cancel(); client.current = null; } };
+  const remove = (id: string) => { if (!busyRef.current && !zipController.current) { meter.current?.forget(id); replace(itemsRef.current.filter((item) => item.id !== id)); } };
+  const clear = () => { if (!busyRef.current && !zipController.current) { replace([]); setNotice("Files cleared from this tool."); setError(""); client.current?.cancel(); client.current = null; meter.current?.dispose(); meter.current = null; } };
   const downloadAll = async () => {
     if (busyRef.current || zipController.current) return;
     const files = itemsRef.current.flatMap((item) => item.result ? [{ name: item.result.name, blob: item.result.blob }] : []);
@@ -99,5 +142,5 @@ export function useGameAudio() {
     finally { zipController.current = null; if (mounted.current) setZipBusy(false); }
   };
 
-  return { items, settings, setSettings, busy, zipBusy, notice, error, addFiles, convertAll, cancel, clear, remove, downloadAll };
+  return { items, settings, previewKey, setSettings, busy, zipBusy, notice, error, addFiles, convertAll, cancel, clear, remove, downloadAll };
 }

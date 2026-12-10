@@ -1,5 +1,6 @@
 import { FFmpeg, type FFFSType } from "@ffmpeg/ffmpeg";
-import { AUDIO_LIMITS, type AudioInfo, type AudioResult, type AudioSettings, type WorkerReply, type WorkerRequest } from "../types";
+import { AUDIO_LIMITS, type AudioInfo, type AudioResult, type AudioSettings, type LevelResult, type WorkerReply, type WorkerRequest } from "../types";
+import { LEVEL_RANGE, deinterleave, interleave, level, loudnessOf, measure } from "../loudness";
 
 const scope = self as unknown as { location: Location; crossOriginIsolated: boolean; postMessage: (message: WorkerReply) => void; onmessage: ((event: MessageEvent<WorkerRequest>) => void) | null };
 const assets = "/tools/video-editor/vendor";
@@ -77,14 +78,33 @@ function validate(settings: AudioSettings, info: AudioInfo) {
   if (!Number.isInteger(settings.quality) || settings.quality < 0 || settings.quality > 10) throw new Error("Vorbis quality must be between 0 and 10.");
   if (![0, 44100, 48000].includes(settings.sampleRate) || ![0, 1, 2].includes(settings.channels)) throw new Error("Choose a supported sample rate and channel setting.");
   if (settings.volume < 0 || settings.volume > 2) throw new Error("Volume must be between 0 and 200%.");
+  const { level: matching } = settings;
+  if (matching.enabled) {
+    if (!Number.isFinite(matching.target) || matching.target < LEVEL_RANGE.target.min || matching.target > LEVEL_RANGE.target.max) throw new Error(`Choose a target loudness between ${LEVEL_RANGE.target.min} and ${LEVEL_RANGE.target.max} LUFS.`);
+    if (!Number.isFinite(matching.ceiling) || matching.ceiling < LEVEL_RANGE.ceiling.min || matching.ceiling > LEVEL_RANGE.ceiling.max) throw new Error(`Choose a peak ceiling between ${LEVEL_RANGE.ceiling.min} and ${LEVEL_RANGE.ceiling.max} dBTP.`);
+    if (!["moment", "whole"].includes(matching.measure) || !["limit", "lower"].includes(matching.peaks)) throw new Error("Choose how to measure loudness and how to treat peaks.");
+  }
   const start = settings.start;
   const end = settings.end === 0 ? info.duration : settings.end;
-  if (start < 0 || start >= info.duration || end > info.duration + 0.02 || end - start < 0.02) throw new Error(`Choose a trim range within this file's ${info.duration.toFixed(2)} seconds, with the end after the start.`);
+  if (start < 0 || start >= info.duration || end > info.duration + 0.02 || end - start < 0.001) throw new Error(`Choose a trim range within this file's ${info.duration.toFixed(2)} seconds, with the end after the start.`);
   const channels = settings.channels || info.channels;
   const sampleRate = settings.sampleRate || info.sampleRate;
   if (channels > 8) throw new Error("Vorbis export supports up to eight channels. Choose mono or stereo for this source.");
   if (sampleRate < 8000 || sampleRate > 192000) throw new Error("The source sample rate is outside this encoder's supported range. Choose 44.1 or 48 kHz.");
+  if (matching.enabled && end - start > AUDIO_LIMITS.levelSeconds) throw new Error("Volume matching works on sounds up to 10 minutes. Trim this file, or turn Match volume off to convert it as it is.");
   return { start, end, duration: end - start, channels, sampleRate };
+}
+
+/** Decodes to 32-bit float samples in the output's channel count and rate. */
+async function decodePcm(current: FFmpeg, input: string[], channels: number, sampleRate: number): Promise<Float32Array[]> {
+  logs = [];
+  const code = await current.exec(["-hide_banner", "-protocol_whitelist", "file,pipe", ...input, "-vn", "-sn", "-dn", "-ac", String(channels), "-ar", String(sampleRate), "-f", "f32le", "-c:a", "pcm_f32le", "-y", "/level.raw"], 10 * 60_000);
+  if (code !== 0) throw new Error(`The audio could not be decoded for volume matching. ${logs.slice(-3).join(" ").slice(-400)}`);
+  const bytes = await current.readFile("/level.raw");
+  await current.deleteFile("/level.raw").catch(() => undefined);
+  if (typeof bytes === "string" || bytes.byteLength < 4 * channels) throw new Error("The decoded audio was empty.");
+  const aligned = bytes.byteOffset % 4 === 0 ? bytes : bytes.slice();
+  return deinterleave(new Float32Array(aligned.buffer, aligned.byteOffset, aligned.byteLength >> 2), channels);
 }
 
 async function convert(id: string, file: File, settings: AudioSettings, version: number): Promise<AudioResult> {
@@ -105,33 +125,73 @@ async function convert(id: string, file: File, settings: AudioSettings, version:
     checkGeneration(version);
     const selected = validate(settings, info);
     expectedDuration = selected.duration;
-    logs = [];
-    const filters = ["asetpts=PTS-STARTPTS"];
-    if (settings.volume !== 1) filters.push(`volume=${settings.volume}`);
-    if (settings.normalize) filters.push("loudnorm=I=-16:TP=-1.5:LRA=11");
-    const args = ["-hide_banner", "-protocol_whitelist", "file,pipe", "-filter_threads", "2", "-ss", String(selected.start), "-t", String(selected.duration), "-i", "/audio-input/source", "-map", "0:a:0", "-vn", "-sn", "-dn", "-af", filters.join(","), "-c:a", "libvorbis", "-q:a", String(settings.quality), "-ar", String(selected.sampleRate), "-ac", String(selected.channels), "-t", String(selected.duration), "-map_metadata", "-1", "-map_chapters", "-1", "-threads", "2", "-fs", String(AUDIO_LIMITS.output), "-y", "/converted.ogg"];
-    scope.postMessage({ type: "progress", id, phase: "Encoding OGG / Vorbis", progress: 0 });
-    const code = await current.exec(args, 30 * 60_000);
-    checkGeneration(version);
-    if (code !== 0) throw new Error(`Audio encoding stopped. ${logs.slice(-4).join(" ").slice(-600) || "Try a shorter source file."}`);
+    const source = ["-ss", String(selected.start), "-t", String(selected.duration), "-i", "/audio-input/source", "-map", "0:a:0"];
+    const output = ["-c:a", "libvorbis", "-q:a", String(settings.quality), "-ar", String(selected.sampleRate), "-ac", String(selected.channels), "-t", String(selected.duration), "-map_metadata", "-1", "-map_chapters", "-1", "-threads", "2", "-fs", String(AUDIO_LIMITS.output), "-y", "/converted.ogg"];
+    const encode = async (input: string[], filters: string[]) => {
+      logs = [];
+      scope.postMessage({ type: "progress", id, phase: "Encoding OGG / Vorbis", progress: 0 });
+      const code = await current.exec(["-hide_banner", "-protocol_whitelist", "file,pipe", "-filter_threads", "2", ...input, "-vn", "-sn", "-dn", ...(filters.length ? ["-af", filters.join(",")] : []), ...output], 30 * 60_000);
+      checkGeneration(version);
+      if (code !== 0) throw new Error(`Audio encoding stopped. ${logs.slice(-4).join(" ").slice(-600) || "Try a shorter source file."}`);
+    };
+    let leveled: LevelResult | undefined;
+    const levelNotes: string[] = [];
+    const matching = settings.level;
+    if (matching.enabled) {
+      scope.postMessage({ type: "progress", id, phase: "Measuring loudness", progress: null });
+      const pcm = await decodePcm(current, [...source, "-af", "asetpts=PTS-STARTPTS"], selected.channels, selected.sampleRate);
+      checkGeneration(version);
+      const before = measure(pcm, selected.sampleRate);
+      // Vorbis can push peaks a little higher than the samples it was given, and trims a little loudness with the
+      // detail it drops. When the encoded result misses, level again with that much more room or that much more gain.
+      let ceiling = matching.ceiling, aim = matching.target;
+      for (let attempt = 0; ; attempt++) {
+        scope.postMessage({ type: "progress", id, phase: "Matching volume", progress: null });
+        const { channels: out, report } = level(pcm, selected.sampleRate, { ...matching, target: aim }, { ceilingDb: ceiling, before });
+        checkGeneration(version);
+        await current.writeFile("/level.raw", new Uint8Array(interleave(out).buffer));
+        try { await encode(["-f", "f32le", "-ar", String(selected.sampleRate), "-ac", String(selected.channels), "-i", "/level.raw"], []); }
+        finally { await current.deleteFile("/level.raw").catch(() => undefined); }
+        scope.postMessage({ type: "progress", id, phase: "Checking the result", progress: 0.97 });
+        const after = measure(await decodePcm(current, ["-i", "/converted.ogg"], selected.channels, selected.sampleRate), selected.sampleRate);
+        checkGeneration(version);
+        leveled = { measure: matching.measure, target: matching.target, ceiling: matching.ceiling, before, after, gain: report.gain, limited: report.limited };
+        levelNotes.splice(0, levelNotes.length, ...report.warnings);
+        if (before.truePeak === -Infinity) break;
+        const over = after.truePeak - matching.ceiling;
+        const reached = loudnessOf(report.after, matching.measure);
+        const shift = loudnessOf(after, matching.measure) - reached;
+        // Only chase the target when leveling reached it before encoding; otherwise peaks or the boost cap set the level.
+        const chase = Math.abs(reached - aim) <= 0.15 && Math.abs(matching.target - loudnessOf(after, matching.measure)) > 0.2;
+        if (over <= 0.01 && !chase) break;
+        if (attempt === 2) {
+          if (over > 0.01) levelNotes.push(`After encoding, peaks reach ${after.truePeak.toFixed(1)} dBTP, ${over.toFixed(1)} dB over the ceiling. A higher quality setting usually keeps them closer.`);
+          break;
+        }
+        if (over > 0.01) ceiling -= over + 0.05;
+        if (chase) aim = matching.target - shift;
+      }
+    } else {
+      await encode(source, ["asetpts=PTS-STARTPTS", ...(settings.volume !== 1 ? [`volume=${settings.volume}`] : [])]);
+    }
     const bytes = await current.readFile("/converted.ogg");
     if (typeof bytes === "string" || !bytes.byteLength) throw new Error("The audio encoder returned no output.");
     if (bytes.byteLength >= AUDIO_LIMITS.output * 0.98) throw new Error("The output reached the 128 MiB memory limit. Shorten the trim or lower quality, then convert again.");
     scope.postMessage({ type: "progress", id, phase: "Finalizing OGG", progress: 0.98 });
-    const output = await inspect(current, "/converted.ogg");
-    if (output.codec !== "vorbis" || Math.abs(output.duration - selected.duration) > Math.max(0.25, selected.duration * 0.002)) throw new Error("The result was incomplete or had an unexpected audio format. Try a shorter source file.");
+    const encoded = await inspect(current, "/converted.ogg");
+    if (encoded.codec !== "vorbis" || Math.abs(encoded.duration - selected.duration) > Math.max(0.25, selected.duration * 0.002)) throw new Error("The result was incomplete or had an unexpected audio format. Try a shorter source file.");
     const warnings = [
       ...(info.tracks > 1 ? ["Only the first audio track was exported."] : []),
       ...(info.channels > 2 && settings.channels === 0 ? ["Surround channels preserved. Confirm channel mapping in your game engine before shipping."] : []),
-      ...(settings.normalize ? ["Loudness normalization is applied dynamically toward −16 LUFS; short clips may not reach that target."] : []),
-      ...(settings.volume > 1 && !settings.normalize ? ["Boosted gain may clip peaks. Listen to the result before use."] : []),
+      ...levelNotes,
+      ...(settings.volume > 1 && !matching.enabled ? ["Boosted gain may clip peaks. Listen to the result before use."] : []),
     ];
-    return { blob: new Blob([bytes as Uint8Array<ArrayBuffer>], { type: "audio/ogg; codecs=vorbis" }), name: `${file.name.replace(/\.[^.]+$/, "").replace(/[\\/:*?"<>|\u0000-\u001f]/g, "_").slice(0, 170) || "audio"}.ogg`, info: output, warnings };
+    return { blob: new Blob([bytes as Uint8Array<ArrayBuffer>], { type: "audio/ogg; codecs=vorbis" }), name: `${file.name.replace(/\.[^.]+$/, "").replace(/[\\/:*?"<>|\u0000-\u001f]/g, "_").slice(0, 170) || "audio"}.ogg`, info: encoded, warnings, level: leveled };
   } finally {
     current.off("progress", onProgress);
     if (current.loaded) {
       if (mounted) await current.unmount("/audio-input").catch(() => undefined);
-      for (const path of ["/converted.ogg", "/audio-probe.json"]) await current.deleteFile(path).catch(() => undefined);
+      for (const path of ["/converted.ogg", "/audio-probe.json", "/level.raw"]) await current.deleteFile(path).catch(() => undefined);
     }
   }
 }
