@@ -57,6 +57,48 @@ export const homeSeo = {
 } as const;
 
 export const toolSeo = {
+  "skybox-converter": {
+    "title": "Skybox Converter – Panorama to Cubemap",
+    "description": "Convert 360° panoramas to cubemap faces, crosses and strips, or join six faces into a panorama. HDR in and out, a 3D preview, and layouts for Unity and Godot.",
+    "h1": "Convert skyboxes between panoramas and cubemaps",
+    "intro": "Turn an equirectangular panorama or HDRI into the cube layout your engine wants, or join six skybox faces into a panorama for Godot, Unreal or Blender. Look around the sky in 3D before you export.",
+    "steps": [
+      "Drop a 2:1 panorama, a cross or strip, or six face images. HDR files work too.",
+      "Look around the 3D preview; for six faces, fix any face that doesn't line up.",
+      "Pick your engine, or choose the layout, size and format yourself.",
+      "Convert and download the files one by one or as a ZIP."
+    ],
+    "faq": [
+      {
+        "q": "Which layouts can it read and write?",
+        "a": "2:1 equirectangular panoramas, horizontal (4:3) and vertical (3:4) crosses, 6 × 1 strips, 1 × 6 columns, 3 × 2 and 2 × 3 grids, and six separate face images. Any of them converts to any other."
+      },
+      {
+        "q": "Does it keep HDR?",
+        "a": "Yes. Radiance .hdr panoramas and faces are read in full range and can be saved as .hdr again. For PNG or JPEG, an exposure setting and a filmic curve turn the HDR into 8-bit without clipping bright skies."
+      },
+      {
+        "q": "Which file should I use in my engine?",
+        "a": "Unity imports a horizontal cross as a cubemap, Godot's PanoramaSkyMaterial and Blender's world use the panorama, Unreal turns a long-lat .hdr into its sky, and three.js loads six faces named px to nz."
+      },
+      {
+        "q": "Why does my sky face the wrong way?",
+        "a": "Engines disagree on which direction is forward and which way is right. The faces stay seamless either way; turn the sky with the yaw setting here or with your engine's sky rotation."
+      },
+      {
+        "q": "Are my images uploaded?",
+        "a": "No. Decoding, resampling and encoding all run in your browser, and the 3D preview runs on your graphics card. Nothing leaves the page."
+      }
+    ],
+    "searches": [
+      "panorama to cubemap",
+      "equirectangular to cubemap",
+      "cubemap to equirectangular",
+      "skybox converter",
+      "hdri to cubemap",
+      "six faces to panorama"
+    ]
+  },
   "audio-sprite-maker": {
     "title": "Audio Sprite Maker – Howler, Phaser, PixiJS",
     "description": "Pack sound effects into one OGG and MP3 audio sprite with ready maps for Howler.js, Phaser 3 and PixiJS Sound. Trims silence, marks loops and checks timing.",
