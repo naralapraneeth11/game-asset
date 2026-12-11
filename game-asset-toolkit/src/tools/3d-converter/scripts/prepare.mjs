@@ -1,5 +1,6 @@
-// Copies the Draco mesh decoder that ships with three.js into public/, so
-// compressed GLB files can be previewed without fetching code from a CDN.
+// Copies the Draco mesh decoder and the Basis Universal (KTX2) transcoder that
+// ship with three.js into public/, so compressed GLB files and KTX2 textures
+// can be previewed without fetching code from a CDN.
 import { createRequire } from "node:module";
 import { copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -24,4 +25,11 @@ for (const file of ["draco_wasm_wrapper.js", "draco_decoder.wasm"]) {
   copyFileSync(join(source, file), join(destination, file));
 }
 copyFileSync(join(root, "examples/jsm/libs/draco/README.md"), join(destination, "README.md"));
-console.log("Prepared the Draco decoder for the 3D model converter.");
+const basisSource = join(root, "examples/jsm/libs/basis");
+const basisDestination = join(app, "public/tools/3d-converter/basis");
+mkdirSync(basisDestination, { recursive: true });
+for (const file of ["basis_transcoder.js", "basis_transcoder.wasm", "README.md"]) {
+  if (!existsSync(join(basisSource, file))) throw new Error(`three ${version} no longer ships basis/${file}. Update src/tools/3d-converter/scripts/prepare.mjs.`);
+  copyFileSync(join(basisSource, file), join(basisDestination, file));
+}
+console.log("Prepared the Draco decoder and the Basis transcoder for the 3D tools.");

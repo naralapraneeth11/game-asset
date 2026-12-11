@@ -7,4 +7,4 @@ Views, converts and optimizes 3D models in the browser. Route: `/3d-model-conver
 - Formats the optimizer cannot read directly (FBX, OBJ, STL, PLY, Draco-compressed glTF) are first written as GLB by three.js's exporter.
 - The Draco decoder is copied from `three` into `public/tools/3d-converter/draco/` by `scripts/prepare.mjs` on install, dev and build.
 
-Not supported yet: reading USD/USDZ or .blend, and previewing KTX2 (Basis) textures. Separate task pages for common pairs (FBX to GLB, OBJ to GLB, GLB to USDZ) would each need their own copy.
+Not supported yet: reading USD/USDZ or .blend. KTX2 (Basis) textures preview with the transcoder that ships with three.js, copied to `public/tools/3d-converter/basis/` by `scripts/prepare.mjs`. Separate task pages for common pairs (FBX to GLB, OBJ to GLB, GLB to USDZ) would each need their own copy.

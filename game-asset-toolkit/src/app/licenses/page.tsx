@@ -25,6 +25,8 @@ const components = [
   { name: "fflate 0.8.2", license: "MIT", source: "https://github.com/101arrowz/fflate", used: "ZIP downloads" },
   { name: "gifenc 1.0.3", license: "MIT", source: "https://github.com/mattdesl/gifenc", used: "Sprite Sheet to GIF" },
   { name: "gifuct-js 2.1.2", license: "MIT", source: "https://github.com/matt-way/gifuct-js", used: "GIF to Sprite Sheet" },
+  { name: "Basis Universal encoder and transcoder (Binomial LLC)", license: "Apache-2.0", source: "https://github.com/BinomialLLC/basis_universal", used: "KTX2 Converter, KTX2 previews in the 3D tools" },
+  { name: "ktx2-encoder 0.6.0", license: "MIT", source: "https://github.com/gz65555/ktx2-encoder", used: "KTX2 Converter" },
   { name: "sfxr sound model by Tomas Pettersson", license: "MIT", source: "https://www.drpetter.se/project_sfxr.html", used: "Retro Sound Effect Generator (a new TypeScript implementation of its synthesis)" },
   { name: "Next.js, React", license: "MIT", source: "https://github.com/vercel/next.js", used: "The site" },
   { name: "Lucide icons", license: "ISC", source: "https://github.com/lucide-icons/lucide", used: "The site" },
@@ -40,6 +42,8 @@ const texts = [
   { title: "MIT License (fflate)", file: "fflate-MIT.txt" },
   { title: "MIT License (gifenc)", file: "gifenc-MIT.txt" },
   { title: "MIT License (gifuct-js)", file: "gifuct-js-MIT.txt" },
+  { title: "Basis Universal NOTICE (the Apache License 2.0 text is above, under Comlink)", file: "basis-universal-NOTICE.txt" },
+  { title: "MIT License (ktx2-encoder)", file: "ktx2-encoder-MIT.txt" },
 ];
 
 export default function LicensesPage() {

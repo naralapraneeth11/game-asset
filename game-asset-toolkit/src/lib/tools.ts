@@ -1,5 +1,6 @@
 import {
   AppWindow,
+  Cpu,
   Binary,
   Blocks,
   Box,
@@ -692,6 +693,16 @@ const definitions = [
     status: "live",
   },
   {
+    id: "ktx2-converter",
+    name: "KTX2 Converter",
+    shortName: "KTX2",
+    tagline: "PNG, JPEG and GLB textures to KTX2 with Basis Universal",
+    icon: Cpu,
+    category: "game-dev",
+    keywords: ["ktx2", "ktx", "basis", "basis universal", "basisu", "etc1s", "uastc", "gpu texture", "texture compression", "glb", "gltf", "khr_texture_basisu", "three.js", "png to ktx2", "toktx"],
+    status: "live",
+  },
+  {
     id: "skybox-converter",
     name: "Skybox Converter",
     shortName: "Skybox",
@@ -860,7 +871,7 @@ export const popularTools: readonly Tool[] = popularIds.map(getTool).filter((too
  * Shipped recently: these get a NEW sticker and the "Fresh from the burrow"
  * strip on the home page. Prune entries after a couple of months.
  */
-const freshIds: readonly ToolId[] = ["tilemap-extractor", "skybox-converter", "audio-sprite-maker", "pbr-texture-generator", "wav-to-ogg", "animation-retargeter", "animation-combiner", "stl-to-glb", "glb-to-stl", "glb-to-obj", "image-to-pixel-art", "fbx-to-glb", "glb-to-usdz", "obj-to-glb", "gltf-to-glb", "autotile-generator", "3d-model-converter", "reduce-image-colors", "bitmap-font-generator", "seamless-texture-maker", "normal-map-generator", "sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif"];
+const freshIds: readonly ToolId[] = ["ktx2-converter", "tilemap-extractor", "skybox-converter", "audio-sprite-maker", "pbr-texture-generator", "wav-to-ogg", "animation-retargeter", "animation-combiner", "stl-to-glb", "glb-to-stl", "glb-to-obj", "image-to-pixel-art", "fbx-to-glb", "glb-to-usdz", "obj-to-glb", "gltf-to-glb", "autotile-generator", "3d-model-converter", "reduce-image-colors", "bitmap-font-generator", "seamless-texture-maker", "normal-map-generator", "sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif"];
 export const freshTools: readonly Tool[] = freshIds.map(getTool).filter((tool) => tool.status === "live");
 export const isFresh = (id: string) => (freshIds as readonly string[]).includes(id);
 

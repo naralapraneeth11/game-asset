@@ -17,6 +17,14 @@ const nextConfig: NextConfig = {
     config.plugins.push(new webpack.NormalModuleReplacementPlugin(/^node:(fs|path)$/, (resource: { context?: string; request: string }) => {
       if (/[\\/]@gltf-transform[\\/]/.test(resource.context ?? "")) resource.request = stub;
     }));
+    // The Basis Universal encoder's Emscripten glue imports Node's "module" on a
+    // path only Node takes; the KTX2 converter's worker runs it in the browser.
+    config.plugins.push(new webpack.NormalModuleReplacementPlugin(/^module$/, (resource: { context?: string; request: string }) => {
+      if (/[\\/]ktx2-encoder[\\/]/.test(resource.context ?? "")) resource.request = stub;
+    }));
+    // Its package picks the Node build for the server compile, which also bundles
+    // the worker; the worker always runs in a browser, so use the web build.
+    config.resolve.alias = { ...config.resolve.alias, "ktx2-encoder$": path.join(process.cwd(), "node_modules/ktx2-encoder/dist/web/index.js") };
     return config;
   },
 };

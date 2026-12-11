@@ -99,6 +99,48 @@ export const toolSeo = {
       "tilemap generator from image"
     ]
   },
+  "ktx2-converter": {
+    "title": "KTX2 Converter – PNG & GLB to Basis",
+    "description": "Convert PNG, JPEG and WebP textures, or every texture in a GLB, to KTX2 with Basis Universal. ETC1S or UASTC, mipmaps, sRGB or linear, with a live preview.",
+    "h1": "Convert textures to KTX2 (Basis Universal)",
+    "intro": "Compress textures into KTX2 files that stay compressed on the GPU, for three.js, Babylon.js and other web engines. Drop images or a GLB model; normal maps, color and data maps each get the right settings.",
+    "steps": [
+      "Drop PNG, JPEG or WebP textures, or one GLB model.",
+      "Check each texture's type: color, normal map or data map. For a GLB it comes from the materials.",
+      "Pick Balanced, Smallest or Best quality, and the largest side if you want them smaller.",
+      "Compress, compare the result with the original, and download the KTX2 files or the new GLB."
+    ],
+    "faq": [
+      {
+        "q": "What is KTX2 with Basis Universal?",
+        "a": "A texture file that the browser turns into whatever compressed format the GPU reads (BC7, ASTC, ETC). Unlike PNG or JPEG, it stays compressed in video memory, so it loads with less memory and less stutter."
+      },
+      {
+        "q": "ETC1S or UASTC?",
+        "a": "ETC1S makes small files and suits most color and data maps. UASTC keeps far more detail and is the better choice for normal maps, at several times the size. Balanced uses ETC1S with UASTC for normal maps."
+      },
+      {
+        "q": "Why is my KTX2 file bigger than the JPEG?",
+        "a": "JPEG is smaller to download but is unpacked to full size in memory. KTX2 stays compressed on the GPU: up to 8 bits per pixel instead of 32. The results show both numbers."
+      },
+      {
+        "q": "What happens to the textures in a GLB?",
+        "a": "Each PNG, JPEG or WebP texture is compressed with settings that match how the materials use it, and the file is marked with KHR_texture_basisu. Base color stays sRGB; normal, metal/roughness and occlusion stay linear."
+      },
+      {
+        "q": "Are my textures uploaded?",
+        "a": "No. The Basis Universal encoder runs in your browser as WebAssembly, and the preview decodes the files on your computer. Nothing leaves the page."
+      }
+    ],
+    "searches": [
+      "png to ktx2",
+      "ktx2 converter",
+      "basis universal encoder",
+      "glb ktx2 compression",
+      "etc1s vs uastc",
+      "gpu texture compression online"
+    ]
+  },
   "skybox-converter": {
     "title": "Skybox Converter – Panorama to Cubemap",
     "description": "Convert 360° panoramas to cubemap faces, crosses and strips, or join six faces into a panorama. HDR in and out, a 3D preview, and layouts for Unity and Godot.",
