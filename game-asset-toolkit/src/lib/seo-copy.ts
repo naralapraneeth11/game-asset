@@ -57,6 +57,48 @@ export const homeSeo = {
 } as const;
 
 export const toolSeo = {
+  "tilemap-extractor": {
+    "title": "Tilemap Extractor – Image to Tileset + Map",
+    "description": "Turn a level image or mockup into a tileset and a Tiled map. It finds the grid, removes duplicate and flipped tiles, and checks the map rebuilds your image.",
+    "h1": "Turn a level image into a tileset and map",
+    "intro": "Drop a screenshot, a ripped map or a mockup painted on a grid. The extractor finds the tile size, keeps one copy of every tile and writes a map you can open in Tiled or load in your engine.",
+    "steps": [
+      "Drop a level image. The tile size and grid offset are detected for you.",
+      "Check the grid over the level, and adjust the size, offset or matching if needed.",
+      "Hover a tile to see everywhere it's used; the map is rebuilt and compared live.",
+      "Download the tileset PNG, the Tiled map and tileset, a JSON map and a CSV."
+    ],
+    "faq": [
+      {
+        "q": "How does it find the tile size?",
+        "a": "It tries every common tile size at every offset and keeps the grid that describes the image most cheaply: the fewest unique tile pixels plus a small cost per map cell. The real grid wins because its tiles repeat."
+      },
+      {
+        "q": "Can it reuse flipped or rotated tiles?",
+        "a": "Yes. Mirrored copies, and quarter turns of square tiles if you turn that on, become one tile stored with Tiled's flip flags, so the tileset stays small and the map still draws the same picture."
+      },
+      {
+        "q": "What if my image is a JPEG or was scaled?",
+        "a": "Copies of a tile then differ by a few levels. Raise the tolerance until duplicates merge; the page tells you how far the rebuilt map strays from the image."
+      },
+      {
+        "q": "Which engines can use the result?",
+        "a": "Anything that reads Tiled maps: Tiled itself, Godot with a Tiled importer, Unity with SuperTiled2Unity, Phaser, Defold and many more. There is also a plain CSV of tile indices."
+      },
+      {
+        "q": "Is my image uploaded?",
+        "a": "No. Detection, matching and packing run in your browser in a web worker. The image never leaves the page."
+      }
+    ],
+    "searches": [
+      "image to tilemap",
+      "extract tiles from image",
+      "tileset from screenshot",
+      "png to tmx",
+      "remove duplicate tiles",
+      "tilemap generator from image"
+    ]
+  },
   "skybox-converter": {
     "title": "Skybox Converter – Panorama to Cubemap",
     "description": "Convert 360° panoramas to cubemap faces, crosses and strips, or join six faces into a panorama. HDR in and out, a 3D preview, and layouts for Unity and Godot.",
