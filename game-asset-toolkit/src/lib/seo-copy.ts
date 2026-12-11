@@ -57,6 +57,48 @@ export const homeSeo = {
 } as const;
 
 export const toolSeo = {
+  "audio-sprite-maker": {
+    "title": "Audio Sprite Maker – Howler, Phaser, PixiJS",
+    "description": "Pack sound effects into one OGG and MP3 audio sprite with ready maps for Howler.js, Phaser 3 and PixiJS Sound. Trims silence, marks loops and checks timing.",
+    "h1": "Make an audio sprite for your web game",
+    "intro": "Drop a folder of sound effects and get one audio file with a map of where each sound starts. One download instead of dozens, ready for Howler.js, Phaser and PixiJS.",
+    "steps": [
+      "Drop the sound effects for one sprite and check each name.",
+      "Mark the sounds that loop, and set the gap, channels and volume matching.",
+      "Build the sprite as OGG and MP3 on this device.",
+      "Play each sound from the sprite, then download the files and the code for your engine."
+    ],
+    "faq": [
+      {
+        "q": "What is an audio sprite?",
+        "a": "One audio file holding many short sounds one after another, with a map of each sound's start and end. Web games load it once instead of dozens of files, and only one sound has to be unlocked on mobile browsers."
+      },
+      {
+        "q": "Which engines can use the map?",
+        "a": "Howler.js (a src and sprite object), Phaser 3 (load.audioSprite with resources and a spritemap) and PixiJS Sound (sprites with start and end). The page shows the code for each."
+      },
+      {
+        "q": "Why OGG and MP3?",
+        "a": "Most browsers play Ogg Vorbis, which is smaller at the same quality, and older Safari needs MP3. List both and each browser uses the first one it can play."
+      },
+      {
+        "q": "Will each sound start at the right time?",
+        "a": "Each sound starts on a whole millisecond. After building, the page decodes both files and finds where every sound really starts, so you can see the timing is right in your browser. A silent gap between sounds covers small differences between browsers."
+      },
+      {
+        "q": "Are my sounds uploaded?",
+        "a": "No. Sounds are decoded and laid out in your browser, and the OGG and MP3 encoding runs on this device. The audio engine downloads once; your audio never leaves the page."
+      }
+    ],
+    "searches": [
+      "audio sprite generator",
+      "howler audio sprite",
+      "phaser audio sprite",
+      "sound sprite maker",
+      "combine sound effects into one file",
+      "audiosprite online"
+    ]
+  },
   "pbr-texture-generator": {
     "title": "PBR Texture Generator – Maps from One Photo",
     "description": "Turn one photo into a PBR material: normal, height, roughness, ambient occlusion and base color maps, with a live 3D preview and Unity, Unreal or Godot packing.",

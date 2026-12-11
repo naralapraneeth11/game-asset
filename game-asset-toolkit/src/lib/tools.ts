@@ -639,6 +639,17 @@ const definitions = [
     status: "live",
   },
   {
+    id: "audio-sprite-maker",
+    name: "Audio Sprite Maker",
+    shortName: "Audio Sprite",
+    tagline: "Pack sound effects into one file for Howler, Phaser and PixiJS",
+    icon: AudioWaveform,
+    category: "game-dev",
+    keywords: ["audio sprite", "sound sprite", "howler", "phaser", "pixijs", "sound effects", "sfx pack", "ogg", "mp3", "web audio", "html5 game"],
+    isolated: true,
+    status: "live",
+  },
+  {
     id: "bitmap-font-generator",
     name: "Bitmap Font Generator",
     shortName: "Bitmap Font",
@@ -827,7 +838,7 @@ export const popularTools: readonly Tool[] = popularIds.map(getTool).filter((too
  * Shipped recently: these get a NEW sticker and the "Fresh from the burrow"
  * strip on the home page. Prune entries after a couple of months.
  */
-const freshIds: readonly ToolId[] = ["pbr-texture-generator", "wav-to-ogg", "animation-retargeter", "animation-combiner", "stl-to-glb", "glb-to-stl", "glb-to-obj", "image-to-pixel-art", "fbx-to-glb", "glb-to-usdz", "obj-to-glb", "gltf-to-glb", "autotile-generator", "3d-model-converter", "reduce-image-colors", "bitmap-font-generator", "seamless-texture-maker", "normal-map-generator", "sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif"];
+const freshIds: readonly ToolId[] = ["audio-sprite-maker", "pbr-texture-generator", "wav-to-ogg", "animation-retargeter", "animation-combiner", "stl-to-glb", "glb-to-stl", "glb-to-obj", "image-to-pixel-art", "fbx-to-glb", "glb-to-usdz", "obj-to-glb", "gltf-to-glb", "autotile-generator", "3d-model-converter", "reduce-image-colors", "bitmap-font-generator", "seamless-texture-maker", "normal-map-generator", "sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif"];
 export const freshTools: readonly Tool[] = freshIds.map(getTool).filter((tool) => tool.status === "live");
 export const isFresh = (id: string) => (freshIds as readonly string[]).includes(id);
 
