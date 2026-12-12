@@ -1,5 +1,6 @@
 import {
   AppWindow,
+  Cpu,
   Binary,
   Blocks,
   Box,
@@ -27,6 +28,8 @@ import {
   Link2,
   LockKeyhole,
   Minimize2,
+  Globe2,
+  Grid3x3,
   Layers,
   Mountain,
   Package,
@@ -639,6 +642,17 @@ const definitions = [
     status: "live",
   },
   {
+    id: "audio-sprite-maker",
+    name: "Audio Sprite Maker",
+    shortName: "Audio Sprite",
+    tagline: "Pack sound effects into one file for Howler, Phaser and PixiJS",
+    icon: AudioWaveform,
+    category: "game-dev",
+    keywords: ["audio sprite", "sound sprite", "howler", "phaser", "pixijs", "sound effects", "sfx pack", "ogg", "mp3", "web audio", "html5 game"],
+    isolated: true,
+    status: "live",
+  },
+  {
     id: "bitmap-font-generator",
     name: "Bitmap Font Generator",
     shortName: "Bitmap Font",
@@ -666,6 +680,36 @@ const definitions = [
     icon: Mountain,
     category: "game-dev",
     keywords: ["normal map", "2d lighting", "sprite", "height map", "bump map", "bevel", "opengl", "directx", "godot", "unity", "pixel art"],
+    status: "live",
+  },
+  {
+    id: "tilemap-extractor",
+    name: "Tilemap Extractor",
+    shortName: "Tilemap",
+    tagline: "Level images to a tileset and a Tiled map, duplicates removed",
+    icon: Grid3x3,
+    category: "game-dev",
+    keywords: ["tilemap", "tileset", "tiled", "tmx", "level", "map", "deduplicate tiles", "rip tiles", "pixel art", "mockup", "tile extractor"],
+    status: "live",
+  },
+  {
+    id: "ktx2-converter",
+    name: "KTX2 Converter",
+    shortName: "KTX2",
+    tagline: "PNG, JPEG and GLB textures to KTX2 with Basis Universal",
+    icon: Cpu,
+    category: "game-dev",
+    keywords: ["ktx2", "ktx", "basis", "basis universal", "basisu", "etc1s", "uastc", "gpu texture", "texture compression", "glb", "gltf", "khr_texture_basisu", "three.js", "png to ktx2", "toktx"],
+    status: "live",
+  },
+  {
+    id: "skybox-converter",
+    name: "Skybox Converter",
+    shortName: "Skybox",
+    tagline: "Panoramas to cube faces and back, for Unity, Godot and three.js",
+    icon: Globe2,
+    category: "game-dev",
+    keywords: ["skybox", "cubemap", "panorama", "equirectangular", "hdri", "hdr", "cube map", "cross", "sky", "unity", "godot", "unreal", "three.js", "360"],
     status: "live",
   },
   {
@@ -827,7 +871,7 @@ export const popularTools: readonly Tool[] = popularIds.map(getTool).filter((too
  * Shipped recently: these get a NEW sticker and the "Fresh from the burrow"
  * strip on the home page. Prune entries after a couple of months.
  */
-const freshIds: readonly ToolId[] = ["pbr-texture-generator", "wav-to-ogg", "animation-retargeter", "animation-combiner", "stl-to-glb", "glb-to-stl", "glb-to-obj", "image-to-pixel-art", "fbx-to-glb", "glb-to-usdz", "obj-to-glb", "gltf-to-glb", "autotile-generator", "3d-model-converter", "reduce-image-colors", "bitmap-font-generator", "seamless-texture-maker", "normal-map-generator", "sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif"];
+const freshIds: readonly ToolId[] = ["ktx2-converter", "tilemap-extractor", "skybox-converter", "audio-sprite-maker", "pbr-texture-generator", "wav-to-ogg", "animation-retargeter", "animation-combiner", "stl-to-glb", "glb-to-stl", "glb-to-obj", "image-to-pixel-art", "fbx-to-glb", "glb-to-usdz", "obj-to-glb", "gltf-to-glb", "autotile-generator", "3d-model-converter", "reduce-image-colors", "bitmap-font-generator", "seamless-texture-maker", "normal-map-generator", "sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif"];
 export const freshTools: readonly Tool[] = freshIds.map(getTool).filter((tool) => tool.status === "live");
 export const isFresh = (id: string) => (freshIds as readonly string[]).includes(id);
 

@@ -57,6 +57,174 @@ export const homeSeo = {
 } as const;
 
 export const toolSeo = {
+  "tilemap-extractor": {
+    "title": "Tilemap Extractor – Image to Tileset + Map",
+    "description": "Turn a level image or mockup into a tileset and a Tiled map. It finds the grid, removes duplicate and flipped tiles, and checks the map rebuilds your image.",
+    "h1": "Turn a level image into a tileset and map",
+    "intro": "Drop a screenshot, a ripped map or a mockup painted on a grid. The extractor finds the tile size, keeps one copy of every tile and writes a map you can open in Tiled or load in your engine.",
+    "steps": [
+      "Drop a level image. The tile size and grid offset are detected for you.",
+      "Check the grid over the level, and adjust the size, offset or matching if needed.",
+      "Hover a tile to see everywhere it's used; the map is rebuilt and compared live.",
+      "Download the tileset PNG, the Tiled map and tileset, a JSON map and a CSV."
+    ],
+    "faq": [
+      {
+        "q": "How does it find the tile size?",
+        "a": "It tries every common tile size at every offset and keeps the grid that describes the image most cheaply: the fewest unique tile pixels plus a small cost per map cell. The real grid wins because its tiles repeat."
+      },
+      {
+        "q": "Can it reuse flipped or rotated tiles?",
+        "a": "Yes. Mirrored copies, and quarter turns of square tiles if you turn that on, become one tile stored with Tiled's flip flags, so the tileset stays small and the map still draws the same picture."
+      },
+      {
+        "q": "What if my image is a JPEG or was scaled?",
+        "a": "Copies of a tile then differ by a few levels. Raise the tolerance until duplicates merge; the page tells you how far the rebuilt map strays from the image."
+      },
+      {
+        "q": "Which engines can use the result?",
+        "a": "Anything that reads Tiled maps: Tiled itself, Godot with a Tiled importer, Unity with SuperTiled2Unity, Phaser, Defold and many more. There is also a plain CSV of tile indices."
+      },
+      {
+        "q": "Is my image uploaded?",
+        "a": "No. Detection, matching and packing run in your browser in a web worker. The image never leaves the page."
+      }
+    ],
+    "searches": [
+      "image to tilemap",
+      "extract tiles from image",
+      "tileset from screenshot",
+      "png to tmx",
+      "remove duplicate tiles",
+      "tilemap generator from image"
+    ]
+  },
+  "ktx2-converter": {
+    "title": "KTX2 Converter – PNG & GLB to Basis",
+    "description": "Convert PNG, JPEG and WebP textures, or every texture in a GLB, to KTX2 with Basis Universal. ETC1S or UASTC, mipmaps, sRGB or linear, with a live preview.",
+    "h1": "Convert textures to KTX2 (Basis Universal)",
+    "intro": "Compress textures into KTX2 files that stay compressed on the GPU, for three.js, Babylon.js and other web engines. Drop images or a GLB model; normal maps, color and data maps each get the right settings.",
+    "steps": [
+      "Drop PNG, JPEG or WebP textures, or one GLB model.",
+      "Check each texture's type: color, normal map or data map. For a GLB it comes from the materials.",
+      "Pick Balanced, Smallest or Best quality, and the largest side if you want them smaller.",
+      "Compress, compare the result with the original, and download the KTX2 files or the new GLB."
+    ],
+    "faq": [
+      {
+        "q": "What is KTX2 with Basis Universal?",
+        "a": "A texture file that the browser turns into whatever compressed format the GPU reads (BC7, ASTC, ETC). Unlike PNG or JPEG, it stays compressed in video memory, so it loads with less memory and less stutter."
+      },
+      {
+        "q": "ETC1S or UASTC?",
+        "a": "ETC1S makes small files and suits most color and data maps. UASTC keeps far more detail and is the better choice for normal maps, at several times the size. Balanced uses ETC1S with UASTC for normal maps."
+      },
+      {
+        "q": "Why is my KTX2 file bigger than the JPEG?",
+        "a": "JPEG is smaller to download but is unpacked to full size in memory. KTX2 stays compressed on the GPU: up to 8 bits per pixel instead of 32. The results show both numbers."
+      },
+      {
+        "q": "What happens to the textures in a GLB?",
+        "a": "Each PNG, JPEG or WebP texture is compressed with settings that match how the materials use it, and the file is marked with KHR_texture_basisu. Base color stays sRGB; normal, metal/roughness and occlusion stay linear."
+      },
+      {
+        "q": "Are my textures uploaded?",
+        "a": "No. The Basis Universal encoder runs in your browser as WebAssembly, and the preview decodes the files on your computer. Nothing leaves the page."
+      }
+    ],
+    "searches": [
+      "png to ktx2",
+      "ktx2 converter",
+      "basis universal encoder",
+      "glb ktx2 compression",
+      "etc1s vs uastc",
+      "gpu texture compression online"
+    ]
+  },
+  "skybox-converter": {
+    "title": "Skybox Converter – Panorama to Cubemap",
+    "description": "Convert 360° panoramas to cubemap faces, crosses and strips, or join six faces into a panorama. HDR in and out, a 3D preview, and layouts for Unity and Godot.",
+    "h1": "Convert skyboxes between panoramas and cubemaps",
+    "intro": "Turn an equirectangular panorama or HDRI into the cube layout your engine wants, or join six skybox faces into a panorama for Godot, Unreal or Blender. Look around the sky in 3D before you export.",
+    "steps": [
+      "Drop a 2:1 panorama, a cross or strip, or six face images. HDR files work too.",
+      "Look around the 3D preview; for six faces, fix any face that doesn't line up.",
+      "Pick your engine, or choose the layout, size and format yourself.",
+      "Convert and download the files one by one or as a ZIP."
+    ],
+    "faq": [
+      {
+        "q": "Which layouts can it read and write?",
+        "a": "2:1 equirectangular panoramas, horizontal (4:3) and vertical (3:4) crosses, 6 × 1 strips, 1 × 6 columns, 3 × 2 and 2 × 3 grids, and six separate face images. Any of them converts to any other."
+      },
+      {
+        "q": "Does it keep HDR?",
+        "a": "Yes. Radiance .hdr panoramas and faces are read in full range and can be saved as .hdr again. For PNG or JPEG, an exposure setting and a filmic curve turn the HDR into 8-bit without clipping bright skies."
+      },
+      {
+        "q": "Which file should I use in my engine?",
+        "a": "Unity imports a horizontal cross as a cubemap, Godot's PanoramaSkyMaterial and Blender's world use the panorama, Unreal turns a long-lat .hdr into its sky, and three.js loads six faces named px to nz."
+      },
+      {
+        "q": "Why does my sky face the wrong way?",
+        "a": "Engines disagree on which direction is forward and which way is right. The faces stay seamless either way; turn the sky with the yaw setting here or with your engine's sky rotation."
+      },
+      {
+        "q": "Are my images uploaded?",
+        "a": "No. Decoding, resampling and encoding all run in your browser, and the 3D preview runs on your graphics card. Nothing leaves the page."
+      }
+    ],
+    "searches": [
+      "panorama to cubemap",
+      "equirectangular to cubemap",
+      "cubemap to equirectangular",
+      "skybox converter",
+      "hdri to cubemap",
+      "six faces to panorama"
+    ]
+  },
+  "audio-sprite-maker": {
+    "title": "Audio Sprite Maker – Howler, Phaser, PixiJS",
+    "description": "Pack sound effects into one OGG and MP3 audio sprite with ready maps for Howler.js, Phaser 3 and PixiJS Sound. Trims silence, marks loops and checks timing.",
+    "h1": "Make an audio sprite for your web game",
+    "intro": "Drop a folder of sound effects and get one audio file with a map of where each sound starts. One download instead of dozens, ready for Howler.js, Phaser and PixiJS.",
+    "steps": [
+      "Drop the sound effects for one sprite and check each name.",
+      "Mark the sounds that loop, and set the gap, channels and volume matching.",
+      "Build the sprite as OGG and MP3 on this device.",
+      "Play each sound from the sprite, then download the files and the code for your engine."
+    ],
+    "faq": [
+      {
+        "q": "What is an audio sprite?",
+        "a": "One audio file holding many short sounds one after another, with a map of each sound's start and end. Web games load it once instead of dozens of files, and only one sound has to be unlocked on mobile browsers."
+      },
+      {
+        "q": "Which engines can use the map?",
+        "a": "Howler.js (a src and sprite object), Phaser 3 (load.audioSprite with resources and a spritemap) and PixiJS Sound (sprites with start and end). The page shows the code for each."
+      },
+      {
+        "q": "Why OGG and MP3?",
+        "a": "Most browsers play Ogg Vorbis, which is smaller at the same quality, and older Safari needs MP3. List both and each browser uses the first one it can play."
+      },
+      {
+        "q": "Will each sound start at the right time?",
+        "a": "Each sound starts on a whole millisecond. After building, the page decodes both files and finds where every sound really starts, so you can see the timing is right in your browser. A silent gap between sounds covers small differences between browsers."
+      },
+      {
+        "q": "Are my sounds uploaded?",
+        "a": "No. Sounds are decoded and laid out in your browser, and the OGG and MP3 encoding runs on this device. The audio engine downloads once; your audio never leaves the page."
+      }
+    ],
+    "searches": [
+      "audio sprite generator",
+      "howler audio sprite",
+      "phaser audio sprite",
+      "sound sprite maker",
+      "combine sound effects into one file",
+      "audiosprite online"
+    ]
+  },
   "pbr-texture-generator": {
     "title": "PBR Texture Generator – Maps from One Photo",
     "description": "Turn one photo into a PBR material: normal, height, roughness, ambient occlusion and base color maps, with a live 3D preview and Unity, Unreal or Godot packing.",

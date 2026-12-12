@@ -8,7 +8,7 @@
  * drops to single-thread mode. Must match the tools marked `isolated` in
  * src/lib/tools.ts.
  */
-export const VIDEO_ROUTES = ["/video-compressor", "/video-converter", "/video-to-gif", "/video-editor", "/mp4-to-mp3", "/mov-to-mp4", "/mp4-to-gif", "/webm-to-mp4", "/wav-to-ogg", "/mp3-to-ogg"] as const;
+export const VIDEO_ROUTES = ["/video-compressor", "/video-converter", "/video-to-gif", "/video-editor", "/mp4-to-mp3", "/mov-to-mp4", "/mp4-to-gif", "/webm-to-mp4", "/wav-to-ogg", "/mp3-to-ogg", "/audio-sprite-maker"] as const;
 
 /**
  * Permanent redirects from pre-launch URLs, in case a preview link was shared.

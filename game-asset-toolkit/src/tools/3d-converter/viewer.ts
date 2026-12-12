@@ -10,6 +10,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { FBXLoader } from "three/addons/loaders/FBXLoader.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
 import { MTLLoader } from "three/addons/loaders/MTLLoader.js";
 import { OBJLoader } from "three/addons/loaders/OBJLoader.js";
 import { PLYLoader } from "three/addons/loaders/PLYLoader.js";
@@ -26,6 +27,19 @@ import { MESH_COLOR, MODEL_LIMITS, USDZ_DEFAULTS, extension, findResource, pickM
 import { writeObj } from "./obj";
 
 const DRACO_PATH = "/tools/3d-converter/draco/";
+const BASIS_PATH = "/tools/3d-converter/basis/";
+let ktx2: KTX2Loader | null = null;
+
+/** KTX2 textures are transcoded to a GPU format this browser takes, and asking which needs a WebGL context. */
+function ktx2Loader(): KTX2Loader {
+  if (!ktx2) {
+    const loader = new KTX2Loader().setTranscoderPath(BASIS_PATH);
+    const renderer = new THREE.WebGLRenderer();
+    try { loader.detectSupport(renderer); } finally { renderer.dispose(); renderer.forceContextLoss(); }
+    ktx2 = loader;
+  }
+  return ktx2;
+}
 /** A 1 × 1 light gray PNG, shown in place of textures that were not dropped. */
 const PLACEHOLDER = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR42mM4ceIEAAS0Alko01LsAAAAAElFTkSuQmCC";
 const IMAGE = /\.(png|jpe?g|webp|gif|bmp|tga|ktx2|dds|tiff?)$/i;
@@ -126,7 +140,7 @@ export async function loadFiles(files: readonly File[]): Promise<LoadedModel> {
         for (const uri of linked) { const match = findResource(files, uri); if (match) resources[uri] = new Uint8Array(await match.arrayBuffer()); }
         source = { kind: "gltf", json: data, resources };
       }
-      if (usedExtensions(source).includes("KHR_texture_basisu")) throw new Error("This model uses KTX2 (Basis) textures, which the preview cannot show yet.");
+      if (usedExtensions(source).includes("KHR_texture_basisu")) loader.setKTX2Loader(ktx2Loader());
       try {
         const gltf = await loader.parseAsync(data, "");
         root = gltf.scene;
@@ -171,7 +185,9 @@ export async function loadFiles(files: readonly File[]): Promise<LoadedModel> {
 
 /** Loads a GLB produced by the optimizer, for previewing it. */
 export async function loadGlb(bytes: ArrayBuffer, name: string): Promise<LoadedModel> {
-  const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes, "");
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  if (usedExtensions({ kind: "glb", bytes: new Uint8Array(bytes) }).includes("KHR_texture_basisu")) loader.setKTX2Loader(ktx2Loader());
+  const gltf = await loader.parseAsync(bytes, "");
   return { kind: "glb", name, root: gltf.scene, animations: gltf.animations, missing: [], source: { kind: "glb", bytes: new Uint8Array(bytes) }, bytes: bytes.byteLength, metersPerUnit: 1, rest: restPose(gltf.scene), urls: [] };
 }
 

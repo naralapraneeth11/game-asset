@@ -2,12 +2,13 @@ import { FFmpeg, type FFFSType } from "@ffmpeg/ffmpeg";
 import { AUDIO_LIMITS, type AudioInfo, type AudioResult, type AudioSettings, type LevelResult, type WorkerReply, type WorkerRequest } from "../types";
 import { LEVEL_RANGE, deinterleave, interleave, level, loudnessOf, measure } from "../loudness";
 
-const scope = self as unknown as { location: Location; crossOriginIsolated: boolean; postMessage: (message: WorkerReply) => void; onmessage: ((event: MessageEvent<WorkerRequest>) => void) | null };
+const scope = self as unknown as { location: Location; crossOriginIsolated: boolean; postMessage: (message: WorkerReply, transfer?: Transferable[]) => void; onmessage: ((event: MessageEvent<WorkerRequest>) => void) | null };
 const assets = "/tools/video-editor/vendor";
 let engine: FFmpeg | null = null;
 let busy = false;
 let generation = 0;
 let encoderAvailable = false;
+let mp3Available = false;
 let logs: string[] = [];
 const absolute = (path: string) => new URL(path, scope.location.origin).href;
 const message = (error: unknown) => error instanceof Error ? error.message : String(error);
@@ -36,6 +37,7 @@ async function load(id: string, version: number): Promise<FFmpeg> {
       try { await current.exec(["-hide_banner", "-encoders"], 10_000); }
       finally { current.off("log", capture); }
       encoderAvailable = available.some((line) => /\blibvorbis\b/.test(line));
+      mp3Available = available.some((line) => /\blibmp3lame\b/.test(line));
       if (!encoderAvailable) throw new Error("The installed FFmpeg assets do not include libvorbis, the required OGG encoder. Prepare the pinned video-engine assets again; changing the file extension cannot convert audio.");
       return current;
     } catch (error) {
@@ -126,7 +128,12 @@ async function convert(id: string, file: File, settings: AudioSettings, version:
     const selected = validate(settings, info);
     expectedDuration = selected.duration;
     const source = ["-ss", String(selected.start), "-t", String(selected.duration), "-i", "/audio-input/source", "-map", "0:a:0"];
-    const output = ["-c:a", "libvorbis", "-q:a", String(settings.quality), "-ar", String(selected.sampleRate), "-ac", String(selected.channels), "-t", String(selected.duration), "-map_metadata", "-1", "-map_chapters", "-1", "-threads", "2", "-fs", String(AUDIO_LIMITS.output), "-y", "/converted.ogg"];
+    const mp3 = settings.format === "mp3";
+    if (mp3 && !mp3Available) throw new Error("This audio engine build has no MP3 encoder. Choose OGG instead.");
+    const target = mp3 ? "/converted.mp3" : "/converted.ogg";
+    // LAME's VBR scale runs the other way (0 best, 9 smallest): Vorbis q5 ≈ V4, q8 ≈ V2.
+    const codec = mp3 ? ["-c:a", "libmp3lame", "-q:a", String(Math.max(0, Math.min(9, Math.round((10 - settings.quality) * 0.8))))] : ["-c:a", "libvorbis", "-q:a", String(settings.quality)];
+    const output = [...codec, "-ar", String(selected.sampleRate), "-ac", String(selected.channels), "-t", String(selected.duration), "-map_metadata", "-1", "-map_chapters", "-1", "-threads", "2", "-fs", String(AUDIO_LIMITS.output), "-y", target];
     const encode = async (input: string[], filters: string[]) => {
       logs = [];
       scope.postMessage({ type: "progress", id, phase: "Encoding OGG / Vorbis", progress: 0 });
@@ -153,7 +160,7 @@ async function convert(id: string, file: File, settings: AudioSettings, version:
         try { await encode(["-f", "f32le", "-ar", String(selected.sampleRate), "-ac", String(selected.channels), "-i", "/level.raw"], []); }
         finally { await current.deleteFile("/level.raw").catch(() => undefined); }
         scope.postMessage({ type: "progress", id, phase: "Checking the result", progress: 0.97 });
-        const after = measure(await decodePcm(current, ["-i", "/converted.ogg"], selected.channels, selected.sampleRate), selected.sampleRate);
+        const after = measure(await decodePcm(current, ["-i", target], selected.channels, selected.sampleRate), selected.sampleRate);
         checkGeneration(version);
         leveled = { measure: matching.measure, target: matching.target, ceiling: matching.ceiling, before, after, gain: report.gain, limited: report.limited };
         levelNotes.splice(0, levelNotes.length, ...report.warnings);
@@ -174,25 +181,43 @@ async function convert(id: string, file: File, settings: AudioSettings, version:
     } else {
       await encode(source, ["asetpts=PTS-STARTPTS", ...(settings.volume !== 1 ? [`volume=${settings.volume}`] : [])]);
     }
-    const bytes = await current.readFile("/converted.ogg");
+    const bytes = await current.readFile(target);
     if (typeof bytes === "string" || !bytes.byteLength) throw new Error("The audio encoder returned no output.");
     if (bytes.byteLength >= AUDIO_LIMITS.output * 0.98) throw new Error("The output reached the 128 MiB memory limit. Shorten the trim or lower quality, then convert again.");
     scope.postMessage({ type: "progress", id, phase: "Finalizing OGG", progress: 0.98 });
-    const encoded = await inspect(current, "/converted.ogg");
-    if (encoded.codec !== "vorbis" || Math.abs(encoded.duration - selected.duration) > Math.max(0.25, selected.duration * 0.002)) throw new Error("The result was incomplete or had an unexpected audio format. Try a shorter source file.");
+    const encoded = await inspect(current, target);
+    if (encoded.codec !== (mp3 ? "mp3" : "vorbis") || Math.abs(encoded.duration - selected.duration) > Math.max(0.25, selected.duration * 0.002)) throw new Error("The result was incomplete or had an unexpected audio format. Try a shorter source file.");
     const warnings = [
       ...(info.tracks > 1 ? ["Only the first audio track was exported."] : []),
       ...(info.channels > 2 && settings.channels === 0 ? ["Surround channels preserved. Confirm channel mapping in your game engine before shipping."] : []),
       ...levelNotes,
       ...(settings.volume > 1 && !matching.enabled ? ["Boosted gain may clip peaks. Listen to the result before use."] : []),
     ];
-    return { blob: new Blob([bytes as Uint8Array<ArrayBuffer>], { type: "audio/ogg; codecs=vorbis" }), name: `${file.name.replace(/\.[^.]+$/, "").replace(/[\\/:*?"<>|\u0000-\u001f]/g, "_").slice(0, 170) || "audio"}.ogg`, info: encoded, warnings, level: leveled };
+    return { blob: new Blob([bytes as Uint8Array<ArrayBuffer>], { type: mp3 ? "audio/mpeg" : "audio/ogg; codecs=vorbis" }), name: `${file.name.replace(/\.[^.]+$/, "").replace(/[\\/:*?"<>|\u0000-\u001f]/g, "_").slice(0, 170) || "audio"}.${mp3 ? "mp3" : "ogg"}`, info: encoded, warnings, level: leveled };
   } finally {
     current.off("progress", onProgress);
     if (current.loaded) {
       if (mounted) await current.unmount("/audio-input").catch(() => undefined);
-      for (const path of ["/converted.ogg", "/audio-probe.json", "/level.raw"]) await current.deleteFile(path).catch(() => undefined);
+      for (const path of ["/converted.ogg", "/converted.mp3", "/audio-probe.json", "/level.raw"]) await current.deleteFile(path).catch(() => undefined);
     }
+  }
+}
+
+/** Decodes any supported file to float samples, for formats the browser can't decode itself (AIFF in Chrome, for one). */
+async function decodeFile(id: string, file: File, sampleRate: number, channels: number, version: number): Promise<Float32Array[]> {
+  if (!file.size || file.size > AUDIO_LIMITS.input) throw new Error("Choose a non-empty audio file under 256 MiB.");
+  const current = await load(id, version);
+  let mounted = false;
+  try {
+    await current.createDir("/audio-input").catch(() => undefined);
+    mounted = await current.mount("WORKERFS" as FFFSType, { blobs: [{ name: "source", data: file }] }, "/audio-input");
+    if (!mounted) throw new Error("The audio engine cannot read local files.");
+    scope.postMessage({ type: "progress", id, phase: "Decoding with the audio engine", progress: null });
+    const decoded = await decodePcm(current, ["-i", "/audio-input/source", "-map", "0:a:0"], channels, sampleRate);
+    checkGeneration(version);
+    return decoded;
+  } finally {
+    if (current.loaded && mounted) await current.unmount("/audio-input").catch(() => undefined);
   }
 }
 
@@ -207,9 +232,10 @@ scope.onmessage = (event) => {
   if (busy) { scope.postMessage({ type: "error", id: request.id, message: "An audio job is already running." }); return; }
   busy = true;
   const version = generation;
-  void convert(request.id, request.file, request.settings, version).then((result) => {
-    if (version === generation) scope.postMessage({ type: "result", id: request.id, result });
-  }).catch((error: unknown) => {
+  const job = request.type === "decode"
+    ? decodeFile(request.id, request.file, request.sampleRate, request.channels, version).then((channels) => { if (version === generation) scope.postMessage({ type: "decoded", id: request.id, channels, sampleRate: request.sampleRate }, channels.map((channel) => channel.buffer)); })
+    : convert(request.id, request.file, request.settings, version).then((result) => { if (version === generation) scope.postMessage({ type: "result", id: request.id, result }); });
+  void job.catch((error: unknown) => {
     if (version === generation) scope.postMessage({ type: "error", id: request.id, message: message(error) });
   }).finally(() => { busy = false; });
 };
