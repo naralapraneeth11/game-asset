@@ -1,5 +1,8 @@
 import {
   AppWindow,
+  Brush,
+  Images,
+  LayoutGrid,
   ImageUp,
   Cpu,
   Binary,
@@ -694,6 +697,46 @@ const definitions = [
     status: "live",
   },
   {
+    id: "aseprite-converter",
+    name: "Aseprite Converter",
+    shortName: "Aseprite",
+    tagline: "Open .aseprite files without Aseprite: sheets, GIFs, PNGs, Godot",
+    icon: Brush,
+    category: "game-dev",
+    keywords: ["aseprite", "ase", "pixel art", "sprite sheet", "gif", "png", "frames", "tags", "layers", "phaser", "pixijs", "godot", "spriteframes", "libresprite", "itch.io"],
+    status: "live",
+  },
+  {
+    id: "aseprite-to-png",
+    name: "Aseprite to PNG Converter",
+    shortName: "Aseprite to PNG",
+    tagline: "Every frame of an .aseprite file as PNG, layers blended exactly",
+    icon: Images,
+    category: "game-dev",
+    keywords: ["aseprite to png", "ase to png", "export frames", "pixel art", "layers", "aseprite viewer"],
+    status: "live",
+  },
+  {
+    id: "aseprite-to-gif",
+    name: "Aseprite to GIF Converter",
+    shortName: "Aseprite to GIF",
+    tagline: "Animated GIFs from .aseprite tags, with their timing and direction",
+    icon: Film,
+    category: "game-dev",
+    keywords: ["aseprite to gif", "ase to gif", "animated gif", "pixel art animation", "tags", "ping-pong"],
+    status: "live",
+  },
+  {
+    id: "aseprite-to-sprite-sheet",
+    name: "Aseprite to Sprite Sheet",
+    shortName: "Aseprite Sheet",
+    tagline: "Packed sprite sheets with Aseprite JSON and Godot SpriteFrames",
+    icon: LayoutGrid,
+    category: "game-dev",
+    keywords: ["aseprite sprite sheet", "aseprite json", "phaser aseprite", "godot spriteframes", "pixijs spritesheet", "trim", "pack"],
+    status: "live",
+  },
+  {
     id: "dds-converter",
     name: "DDS Converter",
     shortName: "DDS",
@@ -912,7 +955,7 @@ export const popularTools: readonly Tool[] = popularIds.map(getTool).filter((too
  * Shipped recently: these get a NEW sticker and the "Fresh from the burrow"
  * strip on the home page. Prune entries after a couple of months.
  */
-const freshIds: readonly ToolId[] = ["dds-converter", "png-to-dds", "dds-to-png", "tga-to-dds", "ktx2-converter", "tilemap-extractor", "skybox-converter", "audio-sprite-maker", "pbr-texture-generator", "wav-to-ogg", "animation-retargeter", "animation-combiner", "stl-to-glb", "glb-to-stl", "glb-to-obj", "image-to-pixel-art", "fbx-to-glb", "glb-to-usdz", "obj-to-glb", "gltf-to-glb", "autotile-generator", "3d-model-converter", "reduce-image-colors", "bitmap-font-generator", "seamless-texture-maker", "normal-map-generator", "sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif"];
+const freshIds: readonly ToolId[] = ["aseprite-converter", "aseprite-to-png", "aseprite-to-gif", "aseprite-to-sprite-sheet", "dds-converter", "png-to-dds", "dds-to-png", "tga-to-dds", "ktx2-converter", "tilemap-extractor", "skybox-converter", "audio-sprite-maker", "pbr-texture-generator", "wav-to-ogg", "animation-retargeter", "animation-combiner", "stl-to-glb", "glb-to-stl", "glb-to-obj", "image-to-pixel-art", "fbx-to-glb", "glb-to-usdz", "obj-to-glb", "gltf-to-glb", "autotile-generator", "3d-model-converter", "reduce-image-colors", "bitmap-font-generator", "seamless-texture-maker", "normal-map-generator", "sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif"];
 export const freshTools: readonly Tool[] = freshIds.map(getTool).filter((tool) => tool.status === "live");
 export const isFresh = (id: string) => (freshIds as readonly string[]).includes(id);
 

@@ -99,6 +99,158 @@ export const toolSeo = {
       "tilemap generator from image"
     ]
   },
+  "aseprite-converter": {
+    "title": "Aseprite Converter – Open .ase Files",
+    "description": "Open .aseprite and .ase files without Aseprite. Play tags, hide layers, then save sprite sheets with JSON, GIFs, frame PNGs or Godot SpriteFrames. No upload.",
+    "h1": "Open and convert Aseprite files",
+    "intro": "Got pixel art in .aseprite format but no Aseprite? Open it here, play each animation, show or hide layers, and save what your engine needs. Frames are blended exactly as Aseprite shows them.",
+    "steps": [
+      "Drop an .aseprite or .ase file.",
+      "Play each tag and hide any layers you don't want, like sketches or backgrounds.",
+      "Pick what to save: a sprite sheet with JSON, Godot SpriteFrames, GIFs or frame PNGs.",
+      "Convert and download the files or a ZIP."
+    ],
+    "faq": [
+      {
+        "q": "Do I need Aseprite installed?",
+        "a": "No. The file is read in your browser by a Rust parser compiled to WebAssembly, and frames are blended the way Aseprite blends them: every blend mode, group visibility, linked cels, indexed color and tilemaps."
+      },
+      {
+        "q": "Which engines can use the output?",
+        "a": "Phaser reads the sprite sheet and Aseprite JSON with createFromAseprite, PixiJS loads the same JSON with its animations, and Godot 4 gets a SpriteFrames file for AnimatedSprite2D."
+      },
+      {
+        "q": "Are tags and timing kept?",
+        "a": "Yes. Each tag becomes an animation, played forward, in reverse or ping-pong as set in Aseprite, and every frame keeps its own duration."
+      },
+      {
+        "q": "Is my art uploaded?",
+        "a": "No. Reading, blending and exporting all happen in your browser, so unreleased art stays on your computer."
+      }
+    ],
+    "searches": [
+      "open aseprite file online",
+      "aseprite viewer",
+      "ase file converter",
+      "aseprite without aseprite",
+      "aseprite file to png",
+      "libresprite alternative export"
+    ]
+  },
+  "aseprite-to-png": {
+    "title": "Aseprite to PNG – Export Every Frame",
+    "description": "Convert .aseprite and .ase files to PNG online: every frame, or a sprite sheet, with layers blended exactly like Aseprite and hidden layers left out. No upload.",
+    "h1": "Convert Aseprite to PNG",
+    "intro": "Save each frame of an .aseprite file as a PNG, at its own size or scaled up with crisp pixels. Turn off any layer first if you only want part of the drawing.",
+    "steps": [
+      "Drop your .aseprite or .ase file.",
+      "Check the frames in the preview and hide layers you don't need.",
+      "Choose a scale, and turn on the sprite sheet too if you want one image.",
+      "Convert and download the PNGs as a ZIP."
+    ],
+    "faq": [
+      {
+        "q": "Will the PNGs look like they do in Aseprite?",
+        "a": "Yes. Layers are blended with Aseprite's own rules for each blend mode and opacity, and the results match Aseprite's exports pixel for pixel in our tests."
+      },
+      {
+        "q": "Can I export just one layer?",
+        "a": "Hide the other layers in the Layers list and convert. Hidden layers are left out of every PNG."
+      },
+      {
+        "q": "Can I scale the frames up?",
+        "a": "Yes. Scale by 2, 3, 4, 6 or 8 with nearest-neighbor, so pixel art stays sharp for posts and store pages."
+      },
+      {
+        "q": "Does it read indexed and grayscale sprites?",
+        "a": "Yes. Indexed color with its palette and transparent index, grayscale, and RGBA files all convert to normal PNGs."
+      }
+    ],
+    "searches": [
+      "aseprite to png",
+      "ase to png",
+      "export aseprite frames",
+      "aseprite png online",
+      "convert aseprite to png",
+      "aseprite layers to png"
+    ]
+  },
+  "aseprite-to-gif": {
+    "title": "Aseprite to GIF – Animated GIF Maker",
+    "description": "Turn .aseprite animations into GIFs: one per tag, keeping each frame's timing, ping-pong and reverse, scaled up with crisp pixels for sharing. Free and private.",
+    "h1": "Convert Aseprite to GIF",
+    "intro": "Make shareable GIFs straight from an .aseprite file. Each tag becomes its own GIF that plays exactly like it does in Aseprite, scaled up so small sprites look sharp online.",
+    "steps": [
+      "Drop the .aseprite or .ase file with your animation.",
+      "Play the tags in the preview to check them.",
+      "Pick a GIF scale, or keep Auto for small sprites.",
+      "Convert and download each GIF or a ZIP."
+    ],
+    "faq": [
+      {
+        "q": "Are frame durations kept?",
+        "a": "Yes, to the nearest hundredth of a second, which is as precise as GIF gets. Very short frames are kept at 20 ms, the shortest that browsers play at full speed."
+      },
+      {
+        "q": "What about transparency?",
+        "a": "GIF has on/off transparency, so pixels more than half transparent become clear and the rest solid. Sprites with up to 255 colors keep every color exactly."
+      },
+      {
+        "q": "Does ping-pong work?",
+        "a": "Yes. Ping-pong tags play forward and back without repeating the end frames, and reverse tags play backwards, the same as Aseprite."
+      },
+      {
+        "q": "Can I make one GIF of the whole file?",
+        "a": "Files without tags give one GIF of every frame. With tags, you get one GIF per tag."
+      }
+    ],
+    "searches": [
+      "aseprite to gif",
+      "ase to gif",
+      "aseprite gif export",
+      "pixel art gif maker",
+      "aseprite animation to gif",
+      "aseprite gif online"
+    ]
+  },
+  "aseprite-to-sprite-sheet": {
+    "title": "Aseprite to Sprite Sheet + JSON",
+    "description": "Make packed sprite sheets from .aseprite files with Aseprite JSON for Phaser and PixiJS, or SpriteFrames for Godot 4. Trims frames and merges duplicates.",
+    "h1": "Convert Aseprite to a sprite sheet",
+    "intro": "Pack an .aseprite file's frames into one sprite sheet with the data file your engine reads. Empty space is trimmed, repeated frames are stored once, and tags become named animations.",
+    "steps": [
+      "Drop the .aseprite or .ase file for your character or prop.",
+      "Hide any layers that shouldn't be in the game.",
+      "Choose a layout, padding and scale; trimming and merging are on by default.",
+      "Convert and download the PNG with its JSON or .tres file."
+    ],
+    "faq": [
+      {
+        "q": "Which JSON format is it?",
+        "a": "Aseprite's own sprite sheet JSON, with frame tags, layers and slices, as a hash or an array. Phaser's createFromAseprite reads it, and it also includes animations for PixiJS."
+      },
+      {
+        "q": "How do I use it in Godot?",
+        "a": "Turn on Godot SpriteFrames. Put the PNG and the .tres file together in your project and pick the .tres as an AnimatedSprite2D's Sprite Frames; each tag is an animation."
+      },
+      {
+        "q": "What does trimming change?",
+        "a": "Each frame is cut to its visible pixels to save space. The JSON and .tres record where it sat, so sprites stay in place when they play."
+      },
+      {
+        "q": "Which layout should I use?",
+        "a": "Packed makes the smallest sheet. One row per tag is easiest to read by eye, and strips or grids suit engines that slice by a fixed cell size."
+      }
+    ],
+    "searches": [
+      "aseprite sprite sheet",
+      "aseprite to spritesheet",
+      "aseprite json phaser",
+      "aseprite godot spriteframes",
+      "aseprite pixijs",
+      "export aseprite sprite sheet online"
+    ]
+  },
   "dds-converter": {
     "title": "DDS Converter – BC7, DXT & Mipmaps",
     "description": "Convert PNG, JPEG and TGA to DDS with BC7, BC1–BC5, mipmaps and DX9 or DX10 headers, or open DDS files and save PNG. Runs in your browser, nothing uploaded.",

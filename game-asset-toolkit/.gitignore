@@ -17,3 +17,4 @@
 /node_modules/
 *.tsbuildinfo
 /src/tools/dds/rust/dds-engine/target/
+/src/tools/aseprite/rust/ase-engine/target/
