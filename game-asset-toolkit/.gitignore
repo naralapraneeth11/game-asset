@@ -16,3 +16,4 @@
 /.next/
 /node_modules/
 *.tsbuildinfo
+/src/tools/dds/rust/dds-engine/target/

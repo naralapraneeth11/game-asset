@@ -99,6 +99,162 @@ export const toolSeo = {
       "tilemap generator from image"
     ]
   },
+  "dds-converter": {
+    "title": "DDS Converter – BC7, DXT & Mipmaps",
+    "description": "Convert PNG, JPEG and TGA to DDS with BC7, BC1–BC5, mipmaps and DX9 or DX10 headers, or open DDS files and save PNG. Runs in your browser, nothing uploaded.",
+    "h1": "Convert images to DDS and back",
+    "intro": "Make DDS textures for games and mods, compressed with a Rust encoder that matches desktop tools, or open any DDS file to check its channels and mip levels and save it as PNG or TGA.",
+    "steps": [
+      "Drop images to make DDS files, or drop .dds files to view and convert them.",
+      "Check each texture's type: color, normal map or data map. Auto picks BC7, BC5 or BC4 to match.",
+      "Pick the quality, header style and size, then convert.",
+      "Compare the result with the original and download the files or a ZIP."
+    ],
+    "faq": [
+      {
+        "q": "Which DDS format should I pick?",
+        "a": "BC7 for color, with or without alpha. BC5 for normal maps. BC4 for single-channel maps like roughness. BC1 and BC3 (DXT1 and DXT5) for older games that can't read BC7. Auto picks these for you."
+      },
+      {
+        "q": "What is the legacy header for?",
+        "a": "Older games and tools only read DX9-style headers with codes like DXT1 and DXT5. Turn it on for those; leave it off for modern engines, which need DX10 headers for BC7 and sRGB."
+      },
+      {
+        "q": "How good is the compression?",
+        "a": "The Rust encoder scored the same as or better than Intel's ISPC compressor, a common reference, in our tests on BC1, BC3, BC4, BC5 and BC7. Every file is decoded again after writing and its PSNR is shown."
+      },
+      {
+        "q": "Are mipmaps made properly?",
+        "a": "Yes. Color is filtered in linear light so it doesn't darken, normal maps keep unit length at every level, and an option keeps alpha-tested leaves and fences from thinning out."
+      },
+      {
+        "q": "Do my files leave my computer?",
+        "a": "No. Decoding, mipmaps and compression all run in your browser in WebAssembly, split across several threads. Nothing leaves the page."
+      }
+    ],
+    "searches": [
+      "dds converter",
+      "convert to dds",
+      "bc7 dds",
+      "dds mipmaps",
+      "texconv online",
+      "dxt5 converter"
+    ]
+  },
+  "png-to-dds": {
+    "title": "PNG to DDS Converter – BC7 & DXT5",
+    "description": "Convert PNG to DDS online with BC7, BC1 (DXT1), BC3 (DXT5), BC5 for normal maps and full mipmaps. Batch convert, compare quality, no upload or signup.",
+    "h1": "Convert PNG to DDS",
+    "intro": "Turn PNG textures into DDS files for game engines and mods. Pick BC7 for quality, DXT1 or DXT5 for older games, or BC5 for normal maps, and get proper mipmaps made in linear light.",
+    "steps": [
+      "Drop one PNG or a batch of them.",
+      "Leave the format on Auto, or pick BC7, BC1, BC3, BC4 or BC5.",
+      "Turn on the legacy header if your game needs DXT1 or DXT5 codes.",
+      "Convert and download the DDS files or a ZIP."
+    ],
+    "faq": [
+      {
+        "q": "Does it keep transparency?",
+        "a": "Yes. BC7 and BC3 (DXT5) keep smooth alpha, and BC1 (DXT1) keeps on/off cutouts. The color under transparent pixels is kept too, so mipmaps don't grow dark halos."
+      },
+      {
+        "q": "Which format do mods usually need?",
+        "a": "Newer games read BC7. Older ones such as Skyrim LE or Fallout 3 want DXT1 for opaque textures and DXT5 for alpha, with the legacy header on. Check your game's modding guide."
+      },
+      {
+        "q": "Why should the size be a multiple of 4?",
+        "a": "DDS block formats store 4 × 4 pixel blocks, and Direct3D refuses block textures whose size isn't a multiple of 4. The converter rounds the size for you unless you turn that off."
+      },
+      {
+        "q": "Can I convert many PNGs at once?",
+        "a": "Yes, up to 64 at a time. Each gets the right format for its type, and they download together as a ZIP."
+      }
+    ],
+    "searches": [
+      "png to dds",
+      "convert png to dds",
+      "png to dds bc7",
+      "png to dxt5",
+      "png to dds online",
+      "batch png to dds"
+    ]
+  },
+  "tga-to-dds": {
+    "title": "TGA to DDS Converter – for Mods",
+    "description": "Convert TGA textures to DDS with BC7, DXT1, DXT5 or BC5 and mipmaps. Reads RLE and 16, 24 and 32-bit TGA, keeps alpha, and runs in your browser.",
+    "h1": "Convert TGA to DDS",
+    "intro": "Convert Targa textures straight to DDS for Skyrim, Fallout and other moddable games, or for your own engine. Alpha, normal maps and grayscale masks each get a fitting format.",
+    "steps": [
+      "Drop your TGA files, compressed or not.",
+      "Check that each is marked as color, normal map or data map.",
+      "Turn on the legacy header for games that need DXT1 or DXT5.",
+      "Convert, compare and download the DDS files."
+    ],
+    "faq": [
+      {
+        "q": "Which TGA files can it read?",
+        "a": "True-color, grayscale and color-mapped TGA at 8, 15, 16, 24 and 32 bits, plain or run-length encoded, from either corner."
+      },
+      {
+        "q": "Will my normal maps look right?",
+        "a": "Mark them as normal maps. They're saved as BC5, or as BC1 or BC3 with the legacy header, and their mipmaps keep the normals at full length."
+      },
+      {
+        "q": "Can I turn DDS back into TGA?",
+        "a": "Yes. DDS to PNG opens DDS files and saves PNG or TGA, keeping the color under transparent pixels exactly."
+      },
+      {
+        "q": "Is anything uploaded?",
+        "a": "No. The TGA files are read and compressed in your browser, so private mod files stay on your computer."
+      }
+    ],
+    "searches": [
+      "tga to dds",
+      "convert tga to dds",
+      "tga to dds skyrim",
+      "targa to dds",
+      "tga to dxt5",
+      "tga to dds online"
+    ]
+  },
+  "dds-to-png": {
+    "title": "DDS to PNG Converter & DDS Viewer",
+    "description": "Open DDS files in your browser: BC1–BC7, DXT, HDR, cube maps and arrays. View each channel and mip level, then save exact PNG or TGA images. No upload.",
+    "h1": "Convert DDS to PNG and view DDS files",
+    "intro": "Look inside any DDS texture: its format, header, mip levels and each channel. Then save it as PNG or TGA without losing the color under transparent pixels.",
+    "steps": [
+      "Drop one or more .dds files.",
+      "Check the format, size and mip levels, and look at each channel, mip and face.",
+      "Choose PNG or TGA, and whether to save every mip level.",
+      "Convert and download the images or a ZIP."
+    ],
+    "faq": [
+      {
+        "q": "Which DDS formats can it open?",
+        "a": "BC1 to BC7 (DXT1 to DXT5, ATI1 and ATI2), BC6H HDR, ASTC and over 30 uncompressed formats, with DX9 or DX10 headers. Cube maps, texture arrays and volumes open too."
+      },
+      {
+        "q": "Why does my normal map look red and green?",
+        "a": "BC5 and ATI2 store only the X and Y of each normal. Turn on Rebuild blue and the converter works out Z the way engines do, so the PNG looks like a normal map again."
+      },
+      {
+        "q": "Does it keep the alpha channel exactly?",
+        "a": "Yes. PNG and TGA are written directly, not through a canvas, so the color under fully transparent pixels survives. That matters for games that keep specular in a normal map's alpha."
+      },
+      {
+        "q": "What happens to HDR textures?",
+        "a": "BC6H and float formats are shown and saved clipped to the 0–1 range, since PNG and TGA hold 8 bits per channel."
+      }
+    ],
+    "searches": [
+      "dds to png",
+      "dds viewer",
+      "open dds file",
+      "dds to tga",
+      "dds to png online",
+      "view dds texture"
+    ]
+  },
   "ktx2-converter": {
     "title": "KTX2 Converter – PNG & GLB to Basis",
     "description": "Convert PNG, JPEG and WebP textures, or every texture in a GLB, to KTX2 with Basis Universal. ETC1S or UASTC, mipmaps, sRGB or linear, with a live preview.",

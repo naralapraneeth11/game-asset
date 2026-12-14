@@ -1,5 +1,6 @@
 import {
   AppWindow,
+  ImageUp,
   Cpu,
   Binary,
   Blocks,
@@ -693,6 +694,46 @@ const definitions = [
     status: "live",
   },
   {
+    id: "dds-converter",
+    name: "DDS Converter",
+    shortName: "DDS",
+    tagline: "Images to DDS (BC1–BC7) and DDS back to PNG, with mipmaps",
+    icon: FileImage,
+    category: "game-dev",
+    keywords: ["dds", "directdraw surface", "bc7", "bc1", "bc3", "bc5", "dxt1", "dxt5", "texconv", "mipmaps", "modding", "skyrim", "fallout", "texture compression", "normal map"],
+    status: "live",
+  },
+  {
+    id: "png-to-dds",
+    name: "PNG to DDS Converter",
+    shortName: "PNG to DDS",
+    tagline: "PNG textures to DDS with BC7, BC1–BC5 and mipmaps",
+    icon: ImageUp,
+    category: "game-dev",
+    keywords: ["png to dds", "dds", "bc7", "dxt1", "dxt5", "mipmaps", "modding", "texture", "convert"],
+    status: "live",
+  },
+  {
+    id: "tga-to-dds",
+    name: "TGA to DDS Converter",
+    shortName: "TGA to DDS",
+    tagline: "TGA textures to DDS for game mods and engines",
+    icon: ImageUp,
+    category: "game-dev",
+    keywords: ["tga to dds", "targa", "dds", "bc7", "dxt5", "mipmaps", "modding", "skyrim", "nexus", "texture"],
+    status: "live",
+  },
+  {
+    id: "dds-to-png",
+    name: "DDS to PNG Converter",
+    shortName: "DDS to PNG",
+    tagline: "Open DDS textures, view every channel and mip, save PNG or TGA",
+    icon: ImageDown,
+    category: "game-dev",
+    keywords: ["dds to png", "dds viewer", "open dds", "dds to tga", "bc7", "dxt5", "cube map", "mipmaps", "normal map", "modding"],
+    status: "live",
+  },
+  {
     id: "ktx2-converter",
     name: "KTX2 Converter",
     shortName: "KTX2",
@@ -871,7 +912,7 @@ export const popularTools: readonly Tool[] = popularIds.map(getTool).filter((too
  * Shipped recently: these get a NEW sticker and the "Fresh from the burrow"
  * strip on the home page. Prune entries after a couple of months.
  */
-const freshIds: readonly ToolId[] = ["ktx2-converter", "tilemap-extractor", "skybox-converter", "audio-sprite-maker", "pbr-texture-generator", "wav-to-ogg", "animation-retargeter", "animation-combiner", "stl-to-glb", "glb-to-stl", "glb-to-obj", "image-to-pixel-art", "fbx-to-glb", "glb-to-usdz", "obj-to-glb", "gltf-to-glb", "autotile-generator", "3d-model-converter", "reduce-image-colors", "bitmap-font-generator", "seamless-texture-maker", "normal-map-generator", "sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif"];
+const freshIds: readonly ToolId[] = ["dds-converter", "png-to-dds", "dds-to-png", "tga-to-dds", "ktx2-converter", "tilemap-extractor", "skybox-converter", "audio-sprite-maker", "pbr-texture-generator", "wav-to-ogg", "animation-retargeter", "animation-combiner", "stl-to-glb", "glb-to-stl", "glb-to-obj", "image-to-pixel-art", "fbx-to-glb", "glb-to-usdz", "obj-to-glb", "gltf-to-glb", "autotile-generator", "3d-model-converter", "reduce-image-colors", "bitmap-font-generator", "seamless-texture-maker", "normal-map-generator", "sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif"];
 export const freshTools: readonly Tool[] = freshIds.map(getTool).filter((tool) => tool.status === "live");
 export const isFresh = (id: string) => (freshIds as readonly string[]).includes(id);
 
