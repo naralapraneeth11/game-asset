@@ -1,7 +1,10 @@
 /**
- * Grayscale PNG writer, 8 or 16 bits per pixel. Canvas can only write 8-bit
- * RGBA, which bands a height map used for displacement; 16 bits gives 65 536
- * levels. Each row uses the Sub filter. Pure, so the tests run it in Node.
+ * PNG writers, pure so the tests run them in Node.
+ *
+ * - Grayscale at 8 or 16 bits. A canvas can only write 8-bit RGBA, which
+ *   bands a height map used for displacement; 16 bits gives 65 536 levels.
+ *   Each row uses the Sub filter.
+ * - Exact 8-bit RGBA, keeping the color under fully transparent pixels.
  */
 
 import { zlibSync } from "fflate";
@@ -52,6 +55,40 @@ export function encodeGrayPng(values: Float32Array, width: number, height: numbe
   const view = new DataView(header.buffer);
   view.setUint32(0, width); view.setUint32(4, height);
   header[8] = depth; header[9] = 0; header[10] = 0; header[11] = 0; header[12] = 0;
+  const parts = [Uint8Array.of(137, 80, 78, 71, 13, 10, 26, 10), chunk("IHDR", header), chunk("IDAT", zlibSync(raw, { level: 6 })), chunk("IEND", new Uint8Array(0))];
+  const out = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
+  let at = 0;
+  for (const part of parts) { out.set(part, at); at += part.length; }
+  return out;
+}
+
+/**
+ * 8-bit RGBA (or RGB when every pixel is opaque) written exactly, including
+ * the color under fully transparent pixels, which a canvas would lose. Each
+ * row uses the Paeth filter, which suits textures and photos.
+ */
+export function encodeRgbaPng(data: Uint8Array | Uint8ClampedArray, width: number, height: number): Uint8Array {
+  if (data.length !== width * height * 4) throw new Error("The pixel count doesn't match the size.");
+  let opaque = true;
+  for (let i = 3; i < data.length; i += 4) if (data[i] !== 255) { opaque = false; break; }
+  const channels = opaque ? 3 : 4, stride = width * channels;
+  const raw = new Uint8Array((stride + 1) * height);
+  let previous = new Uint8Array(stride), row = new Uint8Array(stride);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) for (let c = 0; c < channels; c++) row[x * channels + c] = data[(y * width + x) * 4 + c];
+    const at = y * (stride + 1);
+    raw[at] = 4;
+    for (let i = 0; i < stride; i++) {
+      const a = i >= channels ? row[i - channels] : 0, b = previous[i], c = i >= channels ? previous[i - channels] : 0;
+      const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
+      raw[at + 1 + i] = (row[i] - (pa <= pb && pa <= pc ? a : pb <= pc ? b : c)) & 255;
+    }
+    [previous, row] = [row, previous];
+  }
+  const header = new Uint8Array(13);
+  const view = new DataView(header.buffer);
+  view.setUint32(0, width); view.setUint32(4, height);
+  header[8] = 8; header[9] = opaque ? 2 : 6;
   const parts = [Uint8Array.of(137, 80, 78, 71, 13, 10, 26, 10), chunk("IHDR", header), chunk("IDAT", zlibSync(raw, { level: 6 })), chunk("IEND", new Uint8Array(0))];
   const out = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
   let at = 0;

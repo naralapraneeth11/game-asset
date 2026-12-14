@@ -1,0 +1,19 @@
+[package]
+name = "dds-engine"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "DDS reading, mipmaps and BC1-BC7 encoding for the DDS Converter"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+dds = { version = "=0.2.0", default-features = false }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

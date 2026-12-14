@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { createZip, downloadBlob } from "@/tools/local-files/download";
 import { ErrorNote, FileBar, JobProgressBar, Panel, SelectField, ShortcutHint, SwitchField, inputClass, useToolShortcuts } from "@/tools/game-kit/ui";
 import { useWorkerJob } from "@/tools/game-kit/useWorkerJob";
+import { Compare } from "@/tools/game-kit/Compare";
 import type { LoadedModel, Viewer } from "@/tools/3d-converter/viewer";
 import { slotLabel } from "./glb";
 import { CODEC_LABELS, KIND_LABELS, KTX2_DEFAULTS, KTX2_LIMITS, codecFor, kindFromName, type Kind, type Ktx2Settings, type Preset, type Rounding } from "./ktx2";
@@ -36,48 +37,6 @@ let nextId = 0;
 type ViewerModule = typeof import("@/tools/3d-converter/viewer");
 let viewerModule: Promise<ViewerModule> | null = null;
 const loadViewerModule = () => (viewerModule ??= import("@/tools/3d-converter/viewer").catch((error: unknown) => { viewerModule = null; throw error; }));
-
-function Compare({ preview }: { preview: PreviewOutput }) {
-  const before = useRef<HTMLCanvasElement>(null);
-  const after = useRef<HTMLCanvasElement>(null);
-  const [split, setSplit] = useState(50);
-  const [zoom, setZoom] = useState(0);
-  useEffect(() => {
-    for (const [canvas, bitmap] of [[before.current, preview.before], [after.current, preview.after]] as const) {
-      if (!canvas) continue;
-      canvas.width = bitmap.width; canvas.height = bitmap.height;
-      const context = canvas.getContext("2d")!;
-      context.clearRect(0, 0, bitmap.width, bitmap.height);
-      context.drawImage(bitmap, 0, 0);
-    }
-  }, [preview]);
-  const size = zoom ? { width: preview.width * zoom, height: preview.height * zoom } : undefined;
-  return (
-    <div className="grid gap-2">
-      <div className={cn("relative max-h-[560px] overflow-auto rounded-xl border-2 border-border bg-[repeating-conic-gradient(var(--muted)_0_25%,transparent_0_50%)] bg-[length:16px_16px]", !zoom && "grid place-items-center")}>
-        <div className="relative mx-auto" style={size ?? { aspectRatio: `${preview.width} / ${preview.height}`, maxHeight: 520, width: "100%", maxWidth: `min(100%, ${520 * (preview.width / preview.height)}px)` }}>
-          <canvas ref={before} className="absolute inset-0 h-full w-full" style={{ imageRendering: zoom >= 2 ? "pixelated" : "auto" }} aria-label="The original texture" />
-          <canvas ref={after} className="absolute inset-0 h-full w-full" style={{ imageRendering: zoom >= 2 ? "pixelated" : "auto", clipPath: `inset(0 0 0 ${split}%)` }} aria-label="The texture decoded from the KTX2 file" />
-          <div className="pointer-events-none absolute inset-y-0 w-0.5 bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.4)]" style={{ left: `${split}%` }} aria-hidden />
-          <span className="pointer-events-none absolute left-2 top-2 rounded-md bg-black/60 px-1.5 py-0.5 text-[11px] font-medium text-white">Original</span>
-          <span className="pointer-events-none absolute right-2 top-2 rounded-md bg-black/60 px-1.5 py-0.5 text-[11px] font-medium text-white">KTX2</span>
-        </div>
-      </div>
-      <div className="flex flex-wrap items-center gap-3">
-        <label className="flex min-w-[12rem] flex-1 items-center gap-2 text-xs text-muted-foreground">
-          <span className="shrink-0">Original</span>
-          <input type="range" min={0} max={100} value={split} onChange={(event) => setSplit(Number(event.target.value))} className="flex-1" aria-label="Move the divider between the original and the KTX2 texture" />
-          <span className="shrink-0">KTX2</span>
-        </label>
-        <div className="flex gap-1" role="group" aria-label="Zoom">
-          {[[0, "Fit"], [1, "100%"], [2, "200%"], [4, "400%"]].map(([value, label]) => (
-            <button key={value} type="button" aria-pressed={zoom === value} className={buttonClass(zoom === value ? "secondary" : "ghost", "sm")} onClick={() => setZoom(value as number)}>{label}</button>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
 
 export default function Ktx2() {
   const [items, setItems] = useState<Item[]>([]);
@@ -260,7 +219,7 @@ export default function Ktx2() {
               <Panel title="Compare" actions={previewJob.busy ? <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><LoaderCircle className="h-3.5 w-3.5 animate-spin" aria-hidden />Decoding</span> : null}>
                 <div className="grid gap-3">
                   {images.length > 1 && <SelectField label="Texture" value={selected} onChange={setSelected} options={images.map((image, index) => ({ value: index, label: image.name }))} />}
-                  {previewJob.error ? <ErrorNote>{previewJob.error}</ErrorNote> : preview ? <Compare preview={preview} /> : <div className="grid aspect-[16/9] place-items-center rounded-xl border-2 border-border bg-muted"><LoaderCircle className="h-5 w-5 animate-spin text-muted-foreground" aria-hidden /></div>}
+                  {previewJob.error ? <ErrorNote>{previewJob.error}</ErrorNote> : preview ? <Compare preview={preview} label="KTX2" /> : <div className="grid aspect-[16/9] place-items-center rounded-xl border-2 border-border bg-muted"><LoaderCircle className="h-5 w-5 animate-spin text-muted-foreground" aria-hidden /></div>}
                   {chosen && <p className="text-xs leading-relaxed text-muted-foreground">Decoded from the KTX2 file, as the GPU will show it. {chosen.codec === "etc1s" ? "ETC1S trades fine detail for size; zoom in to judge it." : "UASTC keeps detail close to the original."}</p>}
                 </div>
               </Panel>

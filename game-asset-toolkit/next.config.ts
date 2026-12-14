@@ -25,6 +25,11 @@ const nextConfig: NextConfig = {
     // Its package picks the Node build for the server compile, which also bundles
     // the worker; the worker always runs in a browser, so use the web build.
     config.resolve.alias = { ...config.resolve.alias, "ktx2-encoder$": path.join(process.cwd(), "node_modules/ktx2-encoder/dist/web/index.js") };
+    // Several workers share chunks (glTF-Transform, the KTX2 and DDS code). Per-runtime
+    // export analysis made webpack skip a module in one worker while another
+    // worker's chunk list lacked it, so the KTX2 worker failed to start. Analysing
+    // exports across all runtimes together avoids those runtime-specific gaps.
+    if (config.optimization) config.optimization.usedExports = "global";
     return config;
   },
 };

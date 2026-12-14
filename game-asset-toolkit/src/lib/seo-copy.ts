@@ -99,6 +99,314 @@ export const toolSeo = {
       "tilemap generator from image"
     ]
   },
+  "aseprite-converter": {
+    "title": "Aseprite Converter – Open .ase Files",
+    "description": "Open .aseprite and .ase files without Aseprite. Play tags, hide layers, then save sprite sheets with JSON, GIFs, frame PNGs or Godot SpriteFrames. No upload.",
+    "h1": "Open and convert Aseprite files",
+    "intro": "Got pixel art in .aseprite format but no Aseprite? Open it here, play each animation, show or hide layers, and save what your engine needs. Frames are blended exactly as Aseprite shows them.",
+    "steps": [
+      "Drop an .aseprite or .ase file.",
+      "Play each tag and hide any layers you don't want, like sketches or backgrounds.",
+      "Pick what to save: a sprite sheet with JSON, Godot SpriteFrames, GIFs or frame PNGs.",
+      "Convert and download the files or a ZIP."
+    ],
+    "faq": [
+      {
+        "q": "Do I need Aseprite installed?",
+        "a": "No. The file is read in your browser by a Rust parser compiled to WebAssembly, and frames are blended the way Aseprite blends them: every blend mode, group visibility, linked cels, indexed color and tilemaps."
+      },
+      {
+        "q": "Which engines can use the output?",
+        "a": "Phaser reads the sprite sheet and Aseprite JSON with createFromAseprite, PixiJS loads the same JSON with its animations, and Godot 4 gets a SpriteFrames file for AnimatedSprite2D."
+      },
+      {
+        "q": "Are tags and timing kept?",
+        "a": "Yes. Each tag becomes an animation, played forward, in reverse or ping-pong as set in Aseprite, and every frame keeps its own duration."
+      },
+      {
+        "q": "Is my art uploaded?",
+        "a": "No. Reading, blending and exporting all happen in your browser, so unreleased art stays on your computer."
+      }
+    ],
+    "searches": [
+      "open aseprite file online",
+      "aseprite viewer",
+      "ase file converter",
+      "aseprite without aseprite",
+      "aseprite file to png",
+      "libresprite alternative export"
+    ]
+  },
+  "aseprite-to-png": {
+    "title": "Aseprite to PNG – Export Every Frame",
+    "description": "Convert .aseprite and .ase files to PNG online: every frame, or a sprite sheet, with layers blended exactly like Aseprite and hidden layers left out. No upload.",
+    "h1": "Convert Aseprite to PNG",
+    "intro": "Save each frame of an .aseprite file as a PNG, at its own size or scaled up with crisp pixels. Turn off any layer first if you only want part of the drawing.",
+    "steps": [
+      "Drop your .aseprite or .ase file.",
+      "Check the frames in the preview and hide layers you don't need.",
+      "Choose a scale, and turn on the sprite sheet too if you want one image.",
+      "Convert and download the PNGs as a ZIP."
+    ],
+    "faq": [
+      {
+        "q": "Will the PNGs look like they do in Aseprite?",
+        "a": "Yes. Layers are blended with Aseprite's own rules for each blend mode and opacity, and the results match Aseprite's exports pixel for pixel in our tests."
+      },
+      {
+        "q": "Can I export just one layer?",
+        "a": "Hide the other layers in the Layers list and convert. Hidden layers are left out of every PNG."
+      },
+      {
+        "q": "Can I scale the frames up?",
+        "a": "Yes. Scale by 2, 3, 4, 6 or 8 with nearest-neighbor, so pixel art stays sharp for posts and store pages."
+      },
+      {
+        "q": "Does it read indexed and grayscale sprites?",
+        "a": "Yes. Indexed color with its palette and transparent index, grayscale, and RGBA files all convert to normal PNGs."
+      }
+    ],
+    "searches": [
+      "aseprite to png",
+      "ase to png",
+      "export aseprite frames",
+      "aseprite png online",
+      "convert aseprite to png",
+      "aseprite layers to png"
+    ]
+  },
+  "aseprite-to-gif": {
+    "title": "Aseprite to GIF – Animated GIF Maker",
+    "description": "Turn .aseprite animations into GIFs: one per tag, keeping each frame's timing, ping-pong and reverse, scaled up with crisp pixels for sharing. Free and private.",
+    "h1": "Convert Aseprite to GIF",
+    "intro": "Make shareable GIFs straight from an .aseprite file. Each tag becomes its own GIF that plays exactly like it does in Aseprite, scaled up so small sprites look sharp online.",
+    "steps": [
+      "Drop the .aseprite or .ase file with your animation.",
+      "Play the tags in the preview to check them.",
+      "Pick a GIF scale, or keep Auto for small sprites.",
+      "Convert and download each GIF or a ZIP."
+    ],
+    "faq": [
+      {
+        "q": "Are frame durations kept?",
+        "a": "Yes, to the nearest hundredth of a second, which is as precise as GIF gets. Very short frames are kept at 20 ms, the shortest that browsers play at full speed."
+      },
+      {
+        "q": "What about transparency?",
+        "a": "GIF has on/off transparency, so pixels more than half transparent become clear and the rest solid. Sprites with up to 255 colors keep every color exactly."
+      },
+      {
+        "q": "Does ping-pong work?",
+        "a": "Yes. Ping-pong tags play forward and back without repeating the end frames, and reverse tags play backwards, the same as Aseprite."
+      },
+      {
+        "q": "Can I make one GIF of the whole file?",
+        "a": "Files without tags give one GIF of every frame. With tags, you get one GIF per tag."
+      }
+    ],
+    "searches": [
+      "aseprite to gif",
+      "ase to gif",
+      "aseprite gif export",
+      "pixel art gif maker",
+      "aseprite animation to gif",
+      "aseprite gif online"
+    ]
+  },
+  "aseprite-to-sprite-sheet": {
+    "title": "Aseprite to Sprite Sheet + JSON",
+    "description": "Make packed sprite sheets from .aseprite files with Aseprite JSON for Phaser and PixiJS, or SpriteFrames for Godot 4. Trims frames and merges duplicates.",
+    "h1": "Convert Aseprite to a sprite sheet",
+    "intro": "Pack an .aseprite file's frames into one sprite sheet with the data file your engine reads. Empty space is trimmed, repeated frames are stored once, and tags become named animations.",
+    "steps": [
+      "Drop the .aseprite or .ase file for your character or prop.",
+      "Hide any layers that shouldn't be in the game.",
+      "Choose a layout, padding and scale; trimming and merging are on by default.",
+      "Convert and download the PNG with its JSON or .tres file."
+    ],
+    "faq": [
+      {
+        "q": "Which JSON format is it?",
+        "a": "Aseprite's own sprite sheet JSON, with frame tags, layers and slices, as a hash or an array. Phaser's createFromAseprite reads it, and it also includes animations for PixiJS."
+      },
+      {
+        "q": "How do I use it in Godot?",
+        "a": "Turn on Godot SpriteFrames. Put the PNG and the .tres file together in your project and pick the .tres as an AnimatedSprite2D's Sprite Frames; each tag is an animation."
+      },
+      {
+        "q": "What does trimming change?",
+        "a": "Each frame is cut to its visible pixels to save space. The JSON and .tres record where it sat, so sprites stay in place when they play."
+      },
+      {
+        "q": "Which layout should I use?",
+        "a": "Packed makes the smallest sheet. One row per tag is easiest to read by eye, and strips or grids suit engines that slice by a fixed cell size."
+      }
+    ],
+    "searches": [
+      "aseprite sprite sheet",
+      "aseprite to spritesheet",
+      "aseprite json phaser",
+      "aseprite godot spriteframes",
+      "aseprite pixijs",
+      "export aseprite sprite sheet online"
+    ]
+  },
+  "dds-converter": {
+    "title": "DDS Converter – BC7, DXT & Mipmaps",
+    "description": "Convert PNG, JPEG and TGA to DDS with BC7, BC1–BC5, mipmaps and DX9 or DX10 headers, or open DDS files and save PNG. Runs in your browser, nothing uploaded.",
+    "h1": "Convert images to DDS and back",
+    "intro": "Make DDS textures for games and mods, compressed with a Rust encoder that matches desktop tools, or open any DDS file to check its channels and mip levels and save it as PNG or TGA.",
+    "steps": [
+      "Drop images to make DDS files, or drop .dds files to view and convert them.",
+      "Check each texture's type: color, normal map or data map. Auto picks BC7, BC5 or BC4 to match.",
+      "Pick the quality, header style and size, then convert.",
+      "Compare the result with the original and download the files or a ZIP."
+    ],
+    "faq": [
+      {
+        "q": "Which DDS format should I pick?",
+        "a": "BC7 for color, with or without alpha. BC5 for normal maps. BC4 for single-channel maps like roughness. BC1 and BC3 (DXT1 and DXT5) for older games that can't read BC7. Auto picks these for you."
+      },
+      {
+        "q": "What is the legacy header for?",
+        "a": "Older games and tools only read DX9-style headers with codes like DXT1 and DXT5. Turn it on for those; leave it off for modern engines, which need DX10 headers for BC7 and sRGB."
+      },
+      {
+        "q": "How good is the compression?",
+        "a": "The Rust encoder scored the same as or better than Intel's ISPC compressor, a common reference, in our tests on BC1, BC3, BC4, BC5 and BC7. Every file is decoded again after writing and its PSNR is shown."
+      },
+      {
+        "q": "Are mipmaps made properly?",
+        "a": "Yes. Color is filtered in linear light so it doesn't darken, normal maps keep unit length at every level, and an option keeps alpha-tested leaves and fences from thinning out."
+      },
+      {
+        "q": "Do my files leave my computer?",
+        "a": "No. Decoding, mipmaps and compression all run in your browser in WebAssembly, split across several threads. Nothing leaves the page."
+      }
+    ],
+    "searches": [
+      "dds converter",
+      "convert to dds",
+      "bc7 dds",
+      "dds mipmaps",
+      "texconv online",
+      "dxt5 converter"
+    ]
+  },
+  "png-to-dds": {
+    "title": "PNG to DDS Converter – BC7 & DXT5",
+    "description": "Convert PNG to DDS online with BC7, BC1 (DXT1), BC3 (DXT5), BC5 for normal maps and full mipmaps. Batch convert, compare quality, no upload or signup.",
+    "h1": "Convert PNG to DDS",
+    "intro": "Turn PNG textures into DDS files for game engines and mods. Pick BC7 for quality, DXT1 or DXT5 for older games, or BC5 for normal maps, and get proper mipmaps made in linear light.",
+    "steps": [
+      "Drop one PNG or a batch of them.",
+      "Leave the format on Auto, or pick BC7, BC1, BC3, BC4 or BC5.",
+      "Turn on the legacy header if your game needs DXT1 or DXT5 codes.",
+      "Convert and download the DDS files or a ZIP."
+    ],
+    "faq": [
+      {
+        "q": "Does it keep transparency?",
+        "a": "Yes. BC7 and BC3 (DXT5) keep smooth alpha, and BC1 (DXT1) keeps on/off cutouts. The color under transparent pixels is kept too, so mipmaps don't grow dark halos."
+      },
+      {
+        "q": "Which format do mods usually need?",
+        "a": "Newer games read BC7. Older ones such as Skyrim LE or Fallout 3 want DXT1 for opaque textures and DXT5 for alpha, with the legacy header on. Check your game's modding guide."
+      },
+      {
+        "q": "Why should the size be a multiple of 4?",
+        "a": "DDS block formats store 4 × 4 pixel blocks, and Direct3D refuses block textures whose size isn't a multiple of 4. The converter rounds the size for you unless you turn that off."
+      },
+      {
+        "q": "Can I convert many PNGs at once?",
+        "a": "Yes, up to 64 at a time. Each gets the right format for its type, and they download together as a ZIP."
+      }
+    ],
+    "searches": [
+      "png to dds",
+      "convert png to dds",
+      "png to dds bc7",
+      "png to dxt5",
+      "png to dds online",
+      "batch png to dds"
+    ]
+  },
+  "tga-to-dds": {
+    "title": "TGA to DDS Converter – for Mods",
+    "description": "Convert TGA textures to DDS with BC7, DXT1, DXT5 or BC5 and mipmaps. Reads RLE and 16, 24 and 32-bit TGA, keeps alpha, and runs in your browser.",
+    "h1": "Convert TGA to DDS",
+    "intro": "Convert Targa textures straight to DDS for Skyrim, Fallout and other moddable games, or for your own engine. Alpha, normal maps and grayscale masks each get a fitting format.",
+    "steps": [
+      "Drop your TGA files, compressed or not.",
+      "Check that each is marked as color, normal map or data map.",
+      "Turn on the legacy header for games that need DXT1 or DXT5.",
+      "Convert, compare and download the DDS files."
+    ],
+    "faq": [
+      {
+        "q": "Which TGA files can it read?",
+        "a": "True-color, grayscale and color-mapped TGA at 8, 15, 16, 24 and 32 bits, plain or run-length encoded, from either corner."
+      },
+      {
+        "q": "Will my normal maps look right?",
+        "a": "Mark them as normal maps. They're saved as BC5, or as BC1 or BC3 with the legacy header, and their mipmaps keep the normals at full length."
+      },
+      {
+        "q": "Can I turn DDS back into TGA?",
+        "a": "Yes. DDS to PNG opens DDS files and saves PNG or TGA, keeping the color under transparent pixels exactly."
+      },
+      {
+        "q": "Is anything uploaded?",
+        "a": "No. The TGA files are read and compressed in your browser, so private mod files stay on your computer."
+      }
+    ],
+    "searches": [
+      "tga to dds",
+      "convert tga to dds",
+      "tga to dds skyrim",
+      "targa to dds",
+      "tga to dxt5",
+      "tga to dds online"
+    ]
+  },
+  "dds-to-png": {
+    "title": "DDS to PNG Converter & DDS Viewer",
+    "description": "Open DDS files in your browser: BC1–BC7, DXT, HDR, cube maps and arrays. View each channel and mip level, then save exact PNG or TGA images. No upload.",
+    "h1": "Convert DDS to PNG and view DDS files",
+    "intro": "Look inside any DDS texture: its format, header, mip levels and each channel. Then save it as PNG or TGA without losing the color under transparent pixels.",
+    "steps": [
+      "Drop one or more .dds files.",
+      "Check the format, size and mip levels, and look at each channel, mip and face.",
+      "Choose PNG or TGA, and whether to save every mip level.",
+      "Convert and download the images or a ZIP."
+    ],
+    "faq": [
+      {
+        "q": "Which DDS formats can it open?",
+        "a": "BC1 to BC7 (DXT1 to DXT5, ATI1 and ATI2), BC6H HDR, ASTC and over 30 uncompressed formats, with DX9 or DX10 headers. Cube maps, texture arrays and volumes open too."
+      },
+      {
+        "q": "Why does my normal map look red and green?",
+        "a": "BC5 and ATI2 store only the X and Y of each normal. Turn on Rebuild blue and the converter works out Z the way engines do, so the PNG looks like a normal map again."
+      },
+      {
+        "q": "Does it keep the alpha channel exactly?",
+        "a": "Yes. PNG and TGA are written directly, not through a canvas, so the color under fully transparent pixels survives. That matters for games that keep specular in a normal map's alpha."
+      },
+      {
+        "q": "What happens to HDR textures?",
+        "a": "BC6H and float formats are shown and saved clipped to the 0–1 range, since PNG and TGA hold 8 bits per channel."
+      }
+    ],
+    "searches": [
+      "dds to png",
+      "dds viewer",
+      "open dds file",
+      "dds to tga",
+      "dds to png online",
+      "view dds texture"
+    ]
+  },
   "ktx2-converter": {
     "title": "KTX2 Converter – PNG & GLB to Basis",
     "description": "Convert PNG, JPEG and WebP textures, or every texture in a GLB, to KTX2 with Basis Universal. ETC1S or UASTC, mipmaps, sRGB or linear, with a live preview.",
@@ -2452,6 +2760,122 @@ export const toolSeo = {
       "rpg maker autotile to godot",
       "tiled terrain set",
       "wang tiles generator"
+    ]
+  },
+  "unitypackage-extractor": {
+    "title": "Unitypackage Extractor – Open Without Unity",
+    "description": "Open .unitypackage files without Unity. Browse the folders, preview models, textures, audio and scripts, then save the files you pick as a ZIP. No upload.",
+    "h1": "Extract a .unitypackage without Unity",
+    "intro": "Got a .unitypackage from the Asset Store or itch.io but no Unity install, or only need a few files from it? Open it here, look through every folder with previews, and save just what you need.",
+    "steps": [
+      "Drop a .unitypackage file, even one that's several gigabytes.",
+      "Browse its folders, filter by type, and click a file to preview it.",
+      "Tick the files you want. A prefab or material can bring along everything it uses.",
+      "Download them as a ZIP, or save them straight into a folder."
+    ],
+    "faq": [
+      {
+        "q": "Do I need Unity installed?",
+        "a": "No. A .unitypackage is a gzipped tar archive with one folder per asset. This page reads it as it streams off your disk, rebuilds the original folders and file names, and saves the files exactly as they are."
+      },
+      {
+        "q": "Where does Unity keep downloaded Asset Store packages?",
+        "a": "By default in the Asset Store cache: %APPDATA%\\Unity\\Asset Store-5.x on Windows, ~/Library/Unity/Asset Store-5.x on macOS and ~/.local/share/unity3d/Asset Store-5.x on Linux, in a folder per publisher."
+      },
+      {
+        "q": "What does “Select it with what it uses” do?",
+        "a": "Prefabs, materials, scenes and animator controllers saved as text name the assets they use by GUID. Picking one selects those too, so a prefab comes with its meshes, materials and textures."
+      },
+      {
+        "q": "Should I include the .meta files?",
+        "a": "Only if the files are going back into a Unity project by hand. A .meta file carries its asset's GUID and import settings, which keep the links between assets. For Blender, Godot or an image editor, leave them out."
+      },
+      {
+        "q": "Does my package get uploaded?",
+        "a": "No. It is read and unpacked by your browser, so paid assets and unreleased work never leave your computer."
+      }
+    ],
+    "searches": [
+      "unitypackage extractor",
+      "open unitypackage without unity",
+      "unitypackage viewer",
+      "extract unitypackage online",
+      "unitypackage file opener",
+      "extract asset store package"
+    ]
+  },
+  "unitypackage-to-zip": {
+    "title": "Unitypackage to ZIP Converter",
+    "description": "Convert a .unitypackage to a ZIP with the original Assets folders and file names instead of GUID folders. Pick files, keep .meta files if you like. No upload.",
+    "h1": "Convert a .unitypackage to ZIP",
+    "intro": "Opening a .unitypackage with 7-Zip gives you folders named like 8e97f52f… holding files called asset. This rebuilds the real paths and names, so the ZIP looks like the project it came from.",
+    "steps": [
+      "Drop the .unitypackage.",
+      "Leave everything selected, or untick folders and files you don't need.",
+      "Turn on .meta files if the ZIP is going back into a Unity project, then download it."
+    ],
+    "faq": [
+      {
+        "q": "Why not just open it with 7-Zip?",
+        "a": "7-Zip opens the tar inside, but every file is called asset and sits in a folder named by a GUID. The real path is in a separate pathname file beside each one. This reads those and puts every file where it belongs."
+      },
+      {
+        "q": "Is there a size limit?",
+        "a": "One ZIP holds up to 65,000 files and 4 GB. For bigger packages, use Save to a folder in Chrome or Edge, which writes the files straight to disk with no limit."
+      },
+      {
+        "q": "Are the files changed?",
+        "a": "No. Every file is byte for byte what the package holds. Scripts and Unity YAML files are deflated inside the ZIP to save space; images, audio and models are stored as they are."
+      },
+      {
+        "q": "Will the ZIP go back into Unity?",
+        "a": "Yes, if you include the .meta files: unzip it into your project's folder and Unity keeps every asset's original GUID. To bring in a whole package, Unity's own Import Package menu is simpler."
+      }
+    ],
+    "searches": [
+      "unitypackage to zip",
+      "convert unitypackage to zip",
+      "unitypackage to folder",
+      "unpack unitypackage",
+      "unitypackage 7zip"
+    ]
+  },
+  "unitypackage-to-fbx": {
+    "title": "Unitypackage to FBX – Extract 3D Models",
+    "description": "Get the FBX and OBJ models out of a .unitypackage for Blender, Godot or Unreal. Preview each model in 3D, keep its textures, then save them as a ZIP. No upload.",
+    "h1": "Extract FBX models from a .unitypackage",
+    "intro": "Asset packs often ship only as .unitypackage files. Pull out the 3D models and their textures without installing Unity, and check each model in 3D before you save it.",
+    "steps": [
+      "Drop the .unitypackage with the models in it.",
+      "Models and textures start selected. Click a model to turn it around in 3D.",
+      "Untick what you don't want, or pick a prefab to bring its materials and textures.",
+      "Download the models and textures as a ZIP."
+    ],
+    "faq": [
+      {
+        "q": "Does it turn prefabs into FBX?",
+        "a": "No. It saves the model files the package contains, usually FBX or OBJ, exactly as the artist exported them. A prefab is Unity's arrangement of those models, so take the models it uses instead."
+      },
+      {
+        "q": "Will the textures show up in Blender?",
+        "a": "Blender looks for each texture at the path the FBX recorded. Keep the textures beside the models, or use File > External Data > Find Missing Files and point it at the textures folder. Unity's materials don't carry over."
+      },
+      {
+        "q": "What about PSD textures?",
+        "a": "Many asset packs use Photoshop files as textures. The preview reads their flattened image and the files are saved untouched. GIMP and Krita open them if you need PNGs."
+      },
+      {
+        "q": "Can I use the models in another engine?",
+        "a": "That's down to the package's license, not the file format. Check the license that came with the asset before using it outside Unity."
+      }
+    ],
+    "searches": [
+      "unitypackage to fbx",
+      "extract models from unitypackage",
+      "unitypackage to blender",
+      "unitypackage to godot",
+      "unity asset to fbx",
+      "unitypackage to obj"
     ]
   },
 } as const satisfies Record<ToolId, ToolSeo>;
