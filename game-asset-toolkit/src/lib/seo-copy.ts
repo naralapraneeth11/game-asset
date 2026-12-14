@@ -2762,6 +2762,122 @@ export const toolSeo = {
       "wang tiles generator"
     ]
   },
+  "unitypackage-extractor": {
+    "title": "Unitypackage Extractor – Open Without Unity",
+    "description": "Open .unitypackage files without Unity. Browse the folders, preview models, textures, audio and scripts, then save the files you pick as a ZIP. No upload.",
+    "h1": "Extract a .unitypackage without Unity",
+    "intro": "Got a .unitypackage from the Asset Store or itch.io but no Unity install, or only need a few files from it? Open it here, look through every folder with previews, and save just what you need.",
+    "steps": [
+      "Drop a .unitypackage file, even one that's several gigabytes.",
+      "Browse its folders, filter by type, and click a file to preview it.",
+      "Tick the files you want. A prefab or material can bring along everything it uses.",
+      "Download them as a ZIP, or save them straight into a folder."
+    ],
+    "faq": [
+      {
+        "q": "Do I need Unity installed?",
+        "a": "No. A .unitypackage is a gzipped tar archive with one folder per asset. This page reads it as it streams off your disk, rebuilds the original folders and file names, and saves the files exactly as they are."
+      },
+      {
+        "q": "Where does Unity keep downloaded Asset Store packages?",
+        "a": "By default in the Asset Store cache: %APPDATA%\\Unity\\Asset Store-5.x on Windows, ~/Library/Unity/Asset Store-5.x on macOS and ~/.local/share/unity3d/Asset Store-5.x on Linux, in a folder per publisher."
+      },
+      {
+        "q": "What does “Select it with what it uses” do?",
+        "a": "Prefabs, materials, scenes and animator controllers saved as text name the assets they use by GUID. Picking one selects those too, so a prefab comes with its meshes, materials and textures."
+      },
+      {
+        "q": "Should I include the .meta files?",
+        "a": "Only if the files are going back into a Unity project by hand. A .meta file carries its asset's GUID and import settings, which keep the links between assets. For Blender, Godot or an image editor, leave them out."
+      },
+      {
+        "q": "Does my package get uploaded?",
+        "a": "No. It is read and unpacked by your browser, so paid assets and unreleased work never leave your computer."
+      }
+    ],
+    "searches": [
+      "unitypackage extractor",
+      "open unitypackage without unity",
+      "unitypackage viewer",
+      "extract unitypackage online",
+      "unitypackage file opener",
+      "extract asset store package"
+    ]
+  },
+  "unitypackage-to-zip": {
+    "title": "Unitypackage to ZIP Converter",
+    "description": "Convert a .unitypackage to a ZIP with the original Assets folders and file names instead of GUID folders. Pick files, keep .meta files if you like. No upload.",
+    "h1": "Convert a .unitypackage to ZIP",
+    "intro": "Opening a .unitypackage with 7-Zip gives you folders named like 8e97f52f… holding files called asset. This rebuilds the real paths and names, so the ZIP looks like the project it came from.",
+    "steps": [
+      "Drop the .unitypackage.",
+      "Leave everything selected, or untick folders and files you don't need.",
+      "Turn on .meta files if the ZIP is going back into a Unity project, then download it."
+    ],
+    "faq": [
+      {
+        "q": "Why not just open it with 7-Zip?",
+        "a": "7-Zip opens the tar inside, but every file is called asset and sits in a folder named by a GUID. The real path is in a separate pathname file beside each one. This reads those and puts every file where it belongs."
+      },
+      {
+        "q": "Is there a size limit?",
+        "a": "One ZIP holds up to 65,000 files and 4 GB. For bigger packages, use Save to a folder in Chrome or Edge, which writes the files straight to disk with no limit."
+      },
+      {
+        "q": "Are the files changed?",
+        "a": "No. Every file is byte for byte what the package holds. Scripts and Unity YAML files are deflated inside the ZIP to save space; images, audio and models are stored as they are."
+      },
+      {
+        "q": "Will the ZIP go back into Unity?",
+        "a": "Yes, if you include the .meta files: unzip it into your project's folder and Unity keeps every asset's original GUID. To bring in a whole package, Unity's own Import Package menu is simpler."
+      }
+    ],
+    "searches": [
+      "unitypackage to zip",
+      "convert unitypackage to zip",
+      "unitypackage to folder",
+      "unpack unitypackage",
+      "unitypackage 7zip"
+    ]
+  },
+  "unitypackage-to-fbx": {
+    "title": "Unitypackage to FBX – Extract 3D Models",
+    "description": "Get the FBX and OBJ models out of a .unitypackage for Blender, Godot or Unreal. Preview each model in 3D, keep its textures, then save them as a ZIP. No upload.",
+    "h1": "Extract FBX models from a .unitypackage",
+    "intro": "Asset packs often ship only as .unitypackage files. Pull out the 3D models and their textures without installing Unity, and check each model in 3D before you save it.",
+    "steps": [
+      "Drop the .unitypackage with the models in it.",
+      "Models and textures start selected. Click a model to turn it around in 3D.",
+      "Untick what you don't want, or pick a prefab to bring its materials and textures.",
+      "Download the models and textures as a ZIP."
+    ],
+    "faq": [
+      {
+        "q": "Does it turn prefabs into FBX?",
+        "a": "No. It saves the model files the package contains, usually FBX or OBJ, exactly as the artist exported them. A prefab is Unity's arrangement of those models, so take the models it uses instead."
+      },
+      {
+        "q": "Will the textures show up in Blender?",
+        "a": "Blender looks for each texture at the path the FBX recorded. Keep the textures beside the models, or use File > External Data > Find Missing Files and point it at the textures folder. Unity's materials don't carry over."
+      },
+      {
+        "q": "What about PSD textures?",
+        "a": "Many asset packs use Photoshop files as textures. The preview reads their flattened image and the files are saved untouched. GIMP and Krita open them if you need PNGs."
+      },
+      {
+        "q": "Can I use the models in another engine?",
+        "a": "That's down to the package's license, not the file format. Check the license that came with the asset before using it outside Unity."
+      }
+    ],
+    "searches": [
+      "unitypackage to fbx",
+      "extract models from unitypackage",
+      "unitypackage to blender",
+      "unitypackage to godot",
+      "unity asset to fbx",
+      "unitypackage to obj"
+    ]
+  },
 } as const satisfies Record<ToolId, ToolSeo>;
 
 export const hubSeo = {

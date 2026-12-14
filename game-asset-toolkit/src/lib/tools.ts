@@ -1,4 +1,6 @@
 import {
+  FileArchive,
+  PackageOpen,
   AppWindow,
   Brush,
   Images,
@@ -737,6 +739,36 @@ const definitions = [
     status: "live",
   },
   {
+    id: "unitypackage-extractor",
+    name: "Unitypackage Extractor",
+    shortName: "Unitypackage",
+    tagline: "Open .unitypackage files without Unity: browse, preview, extract",
+    icon: PackageOpen,
+    category: "game-dev",
+    keywords: ["unitypackage", "unity package", "asset store", "extract", "unpack", "open", "viewer", "fbx", "prefab", "material", "guid", "meta", "itch.io", "without unity"],
+    status: "live",
+  },
+  {
+    id: "unitypackage-to-zip",
+    name: "Unitypackage to ZIP Converter",
+    shortName: "Unitypackage to ZIP",
+    tagline: "A .unitypackage as a ZIP with its real folders and file names",
+    icon: FileArchive,
+    category: "game-dev",
+    keywords: ["unitypackage to zip", "unpack unitypackage", "unitypackage to folder", "7-zip", "tar.gz", "meta files"],
+    status: "live",
+  },
+  {
+    id: "unitypackage-to-fbx",
+    name: "Unitypackage to FBX",
+    shortName: "Unitypackage to FBX",
+    tagline: "Pull the 3D models and textures out of a .unitypackage",
+    icon: Box,
+    category: "game-dev",
+    keywords: ["unitypackage to fbx", "extract models", "unitypackage to blender", "unitypackage to godot", "unitypackage to obj", "asset pack", "3d models"],
+    status: "live",
+  },
+  {
     id: "dds-converter",
     name: "DDS Converter",
     shortName: "DDS",
@@ -955,7 +987,7 @@ export const popularTools: readonly Tool[] = popularIds.map(getTool).filter((too
  * Shipped recently: these get a NEW sticker and the "Fresh from the burrow"
  * strip on the home page. Prune entries after a couple of months.
  */
-const freshIds: readonly ToolId[] = ["aseprite-converter", "aseprite-to-png", "aseprite-to-gif", "aseprite-to-sprite-sheet", "dds-converter", "png-to-dds", "dds-to-png", "tga-to-dds", "ktx2-converter", "tilemap-extractor", "skybox-converter", "audio-sprite-maker", "pbr-texture-generator", "wav-to-ogg", "animation-retargeter", "animation-combiner", "stl-to-glb", "glb-to-stl", "glb-to-obj", "image-to-pixel-art", "fbx-to-glb", "glb-to-usdz", "obj-to-glb", "gltf-to-glb", "autotile-generator", "3d-model-converter", "reduce-image-colors", "bitmap-font-generator", "seamless-texture-maker", "normal-map-generator", "sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif"];
+const freshIds: readonly ToolId[] = ["unitypackage-extractor", "unitypackage-to-zip", "unitypackage-to-fbx", "aseprite-converter", "aseprite-to-png", "aseprite-to-gif", "aseprite-to-sprite-sheet", "dds-converter", "png-to-dds", "dds-to-png", "tga-to-dds", "ktx2-converter", "tilemap-extractor", "skybox-converter", "audio-sprite-maker", "pbr-texture-generator", "wav-to-ogg", "animation-retargeter", "animation-combiner", "stl-to-glb", "glb-to-stl", "glb-to-obj", "image-to-pixel-art", "fbx-to-glb", "glb-to-usdz", "obj-to-glb", "gltf-to-glb", "autotile-generator", "3d-model-converter", "reduce-image-colors", "bitmap-font-generator", "seamless-texture-maker", "normal-map-generator", "sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif"];
 export const freshTools: readonly Tool[] = freshIds.map(getTool).filter((tool) => tool.status === "live");
 export const isFresh = (id: string) => (freshIds as readonly string[]).includes(id);
 
