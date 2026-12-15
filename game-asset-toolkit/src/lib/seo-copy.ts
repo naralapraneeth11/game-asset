@@ -705,6 +705,94 @@ export const toolSeo = {
       "godot orm material"
     ]
   },
+  "pixel-art-rotator": {
+    "title": "Rotate Pixel Art Without Blur – RotSprite",
+    "description": "Rotate pixel art sprites by any angle with RotSprite: clean edges, no blur and no new colors. Quarter turns stay exact, up to 8× scale. Free, in your browser.",
+    "h1": "Rotate pixel art without blur",
+    "intro": "Ordinary image rotation smears pixel art into new colors, and nearest-neighbor rotation leaves it ragged. RotSprite, made by Xenowhirl for rotating Sonic sprites and offered in Aseprite, keeps outlines clean and uses only the sprite's own palette. Drop a sprite, pick an angle and download the PNG.",
+    "steps": [
+      "Drop a PNG, GIF, WebP or BMP sprite up to 512 × 512 pixels.",
+      "Drag the angle, type an exact one, or pick a common angle like 22.5° or 45°.",
+      "Choose a scale if you want it bigger, and compare RotSprite with plain nearest neighbor.",
+      "Download the rotated PNG."
+    ],
+    "faq": [
+      {
+        "q": "What is RotSprite?",
+        "a": "A pixel-art rotation method by Xenowhirl. The sprite is enlarged 8× with Scale2x, which rounds off stair-step edges, then rotated and sampled back down with nearest neighbor. Edges stay clean and every pixel keeps a color from the original."
+      },
+      {
+        "q": "Why not rotate the sprite in an image editor?",
+        "a": "Most editors blend neighboring pixels when they rotate, which blurs pixel art and adds colors outside your palette. Rotating without blending, nearest neighbor, keeps the palette but leaves jagged, broken outlines."
+      },
+      {
+        "q": "Does rotating add colors to my palette?",
+        "a": "No. Every output pixel is copied from the sprite, and the summary under the preview counts the colors to confirm it, so indexed and palette-swapped sprites keep working."
+      },
+      {
+        "q": "Are 90° and 180° turns exact?",
+        "a": "Yes. Quarter turns are done pixel for pixel, without the 8× step, so nothing moves or changes."
+      },
+      {
+        "q": "Why do some thin lines break up?",
+        "a": "A one-pixel diagonal line is thinner than a pixel once it's smoothed, so at some angles it falls between samples. Try a degree either side, keep Restore lost single pixels on, or touch the line up by hand."
+      },
+      {
+        "q": "How big can the sprite be?",
+        "a": "Up to 512 × 512 pixels, enlarged up to 8× on the way out, with results up to 4096 × 4096. A WebAssembly engine does the work in your browser, so the sprite is never uploaded."
+      }
+    ],
+    "searches": [
+      "rotate pixel art",
+      "rotsprite online",
+      "rotate pixel art without blur",
+      "pixel art rotation tool",
+      "rotate sprite without losing quality",
+      "rotsprite algorithm"
+    ]
+  },
+  "8-direction-sprite-generator": {
+    "title": "8 Direction Sprite Generator – RotSprite",
+    "description": "Turn one top-down sprite into 8, 16 or 64 directions with RotSprite pixel-art rotation. Get a sprite sheet, frame JSON and separate PNGs, free in your browser.",
+    "h1": "Make every direction of a top-down sprite",
+    "intro": "Cars, ships, tanks and turrets in top-down games need a frame for each direction they face. Drop one sprite and get all of them rotated with RotSprite, laid out in a sheet with the frame positions in JSON, ready for Godot, Unity, Phaser or GameMaker.",
+    "steps": [
+      "Drop a sprite drawn facing the way the first frame should face.",
+      "Pick how many directions you need and which way the frames turn.",
+      "Watch the spinning preview and adjust the method, scale or color tolerance.",
+      "Download the sheet with its JSON and the separate frames as a ZIP."
+    ],
+    "faq": [
+      {
+        "q": "How are the frames laid out?",
+        "a": "Up to 8 per row in order of angle, each in a cell big enough for the sprite at any angle, with the sprite centered. The JSON lists every frame's angle and rectangle, and the frames come as separate PNGs too."
+      },
+      {
+        "q": "Which way do the frames turn?",
+        "a": "Counter-clockwise by default, like math angles, so with 8 directions the third frame is the sprite turned 90° to the left. Switch to clockwise if your engine counts that way, and set a first-frame angle if the sprite isn't drawn facing the first direction."
+      },
+      {
+        "q": "Why does the sprite shift slightly between frames?",
+        "a": "RotSprite picks the sampling offset that keeps each frame's edges cleanest, which can move it by up to half a pixel. Turn off Avoid color boundaries for steadier positions with slightly rougher edges."
+      },
+      {
+        "q": "How many directions should I make?",
+        "a": "Eight is the classic set for simple vehicles. Sixteen or 32 look smoother for cars and ships that turn freely, and 64 suits slow-turning turrets. More frames make a bigger sheet, and the tool stops at 4096 × 4096 pixels."
+      },
+      {
+        "q": "Does it work for characters?",
+        "a": "Rotation suits things seen from straight above, like vehicles, ships and turrets. A character drawn at an angle needs each direction drawn by hand, because rotating it would tip it over rather than turn it around."
+      }
+    ],
+    "searches": [
+      "8 direction sprite generator",
+      "16 direction sprite",
+      "top down car sprite rotation",
+      "rotate sprite all directions",
+      "sprite rotation sheet",
+      "rotsprite sprite sheet"
+    ]
+  },
   "wav-to-ogg": {
     "title": "WAV to OGG Converter with Volume Matching",
     "description": "Convert WAV sound effects to small OGG Vorbis files at one matched loudness. Measures LUFS and true peak, limits only the peaks, and runs in your browser.",
