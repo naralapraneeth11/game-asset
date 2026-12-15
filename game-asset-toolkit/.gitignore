@@ -19,3 +19,4 @@
 /src/tools/dds/rust/dds-engine/target/
 /src/tools/aseprite/rust/ase-engine/target/
 /src/tools/bitmap-font/rust/msdf-engine/target/
+/src/tools/convex-hull/rust/hull-engine/target/

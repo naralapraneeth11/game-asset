@@ -1,0 +1,19 @@
+[package]
+name = "hull-engine"
+version = "0.1.0"
+edition = "2021"
+description = "Convex collision hulls (one hull, or a V-HACD decomposition) for the Convex Hull Generator, compiled to WebAssembly"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+parry3d = { version = "=0.31.1", default-features = false, features = ["std", "alloc", "dim3", "f32"] }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

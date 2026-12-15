@@ -3041,6 +3041,128 @@ export const toolSeo = {
       "signed distance field font generator"
     ]
   },
+  "convex-hull-generator": {
+    "title": "Convex Hull Collision Generator (V-HACD)",
+    "description": "Split 3D models into convex collision hulls with V-HACD for Godot, Unity, Rapier and cannon-es. See how well they fit, cap the points, export. No upload.",
+    "h1": "Make convex collision hulls from 3D models",
+    "intro": "Physics engines collide convex shapes fastest, so a chair, a car or a mug needs its mesh split into convex pieces. Drop a model and get hulls that follow its shape, see how closely they fit, and save them for your engine.",
+    "steps": [
+      "Drop a GLB, glTF, FBX, OBJ, STL or PLY model.",
+      "Choose several hulls or one, the hull limit and the points per hull, and check the fit in the preview.",
+      "Pick Godot, Unity, Rapier and cannon-es, or OBJ, and download the file."
+    ],
+    "faq": [
+      {
+        "q": "What is convex decomposition?",
+        "a": "Splitting a concave shape into convex pieces that together follow it. This page runs V-HACD, as implemented in the Rust physics library Parry, on a voxel copy of your model, merges the parts down to your hull limit and trims each to the points you allow."
+      },
+      {
+        "q": "How good are the hulls?",
+        "a": "The page measures them: how much of the surface lies inside a hull or within 1% of the model's size from one, and how much hull volume sits outside the model. On nine Khronos glTF sample models, with 16 hulls of 32 points, they covered as much of the surface as the V-HACD 4 library or more, with less extra volume on eight of the nine."
+      },
+      {
+        "q": "How many points should a hull have?",
+        "a": "Fewer points collide faster, and 32 suits most props. Unity's convex Mesh Collider takes up to 255 triangles, which 128 points always fit. Trimming keeps each hull inside its full shape, so objects never float above the surface."
+      },
+      {
+        "q": "Which engines can use the hulls?",
+        "a": "Godot 4 gets a scene with a ConvexPolygonShape3D per hull, Unity a component that adds convex Mesh Colliders, and Rapier, cannon-es and other web engines a JSON file of points and triangles. The OBJ file opens in Blender and most editors."
+      },
+      {
+        "q": "Is my model uploaded?",
+        "a": "No. Opening the model, the decomposition and the export all run in your browser; the hull engine is WebAssembly compiled from Rust."
+      }
+    ],
+    "searches": [
+      "convex decomposition online",
+      "v-hacd online",
+      "convex hull generator 3d",
+      "collision mesh generator",
+      "convex collider generator",
+      "vhacd glb"
+    ]
+  },
+  "unity-convex-mesh-collider": {
+    "title": "Unity Convex Mesh Collider Generator",
+    "description": "Turn concave models into several convex Mesh Colliders for Unity, so a Rigidbody collides with its real shape, each within the 255-triangle limit. No upload.",
+    "h1": "Make convex Mesh Colliders for Unity",
+    "intro": "A Rigidbody in Unity can only use convex Mesh Colliders, and one convex collider wraps the model like shrink wrap, filling cups, arches and handles. Split the model into convex hulls here and get a component that adds one convex collider per hull.",
+    "steps": [
+      "Drop the model you use in Unity: FBX, GLB, OBJ or another format.",
+      "Set the hull limit and points per hull until the preview follows the shape.",
+      "Download the C# component, add it to the GameObject with the model, and press Play."
+    ],
+    "faq": [
+      {
+        "q": "Why not just tick Convex on the Mesh Collider?",
+        "a": "Convex wraps the whole mesh in one hull, so a mug's hollow and the gap under a table fill in. Several hulls keep them open, and each stays within the 255 triangles Unity allows."
+      },
+      {
+        "q": "Where do the colliders go?",
+        "a": "When the game starts, the component adds a child named Convex Hulls with one convex Mesh Collider per hull. With a Rigidbody on the GameObject they move as one compound body. Select the GameObject to see the hulls as gizmos in the Scene view."
+      },
+      {
+        "q": "Do the colliders line up with my model?",
+        "a": "Coordinates are the model's own with X mirrored, the change Unity makes to reach its left-handed axes. FBX files in centimeters are scaled by 0.01, as Unity's Convert Units import setting does; change Scale if you imported the model at another scale."
+      },
+      {
+        "q": "Does it work in prefabs?",
+        "a": "Yes. The meshes are built when the game starts rather than saved as assets, so prefabs and their copies need nothing extra, and every copy shares the same meshes."
+      },
+      {
+        "q": "Does my model leave my computer?",
+        "a": "No. The decomposition runs in your browser as WebAssembly, and the component is written there too."
+      }
+    ],
+    "searches": [
+      "unity convex mesh collider",
+      "unity concave mesh collider rigidbody",
+      "unity mesh collider 255 triangles",
+      "unity compound collider generator",
+      "unity convex decomposition"
+    ]
+  },
+  "godot-convex-collision-shape": {
+    "title": "Godot Convex Collision Shape Generator",
+    "description": "Make Godot 4 scenes with a ConvexPolygonShape3D per hull from any 3D model. Preview the fit, cap the points, pick RigidBody3D or StaticBody3D. No upload.",
+    "h1": "Make Godot convex collision shapes from 3D models",
+    "intro": "Godot's physics is fastest with convex shapes. Split your model into convex hulls, check how closely they follow it, and download a scene with the body and one CollisionShape3D per hull, ready to take the model as a child.",
+    "steps": [
+      "Drop a GLB, glTF, FBX, OBJ, STL or PLY file.",
+      "Adjust the hull limit, detail and points per hull while watching the preview.",
+      "Choose RigidBody3D, StaticBody3D, CharacterBody3D or Area3D and download the .tscn scene.",
+      "Open the scene in Godot, add your model under its root and save."
+    ],
+    "faq": [
+      {
+        "q": "Can't Godot make these shapes itself?",
+        "a": "Yes: a MeshInstance3D's Mesh menu can create multiple convex shapes. This page shows the hulls and how well they fit before you save, caps the points in each, and works on files that aren't in a project yet."
+      },
+      {
+        "q": "Why does the scene hold only the shapes?",
+        "a": "So one scene serves every copy of the model, and the shapes stay put when you swap or re-import the mesh. Add the model as a child of the root, with its transform left at zero."
+      },
+      {
+        "q": "How many points should each shape have?",
+        "a": "Every point costs time in each collision check, so fewer is faster. 32 per hull suits most props; raise it for large, detailed pieces."
+      },
+      {
+        "q": "Do the shapes line up with my model?",
+        "a": "glTF and GLB files use Godot's own axes and units, so the shapes line up as they are. FBX files in centimeters start at a scale of 0.01, which matches Godot importing them in meters; for other files, check Scale against your import settings."
+      },
+      {
+        "q": "Is the model sent to a server?",
+        "a": "No. The model is read and split in your browser tab, and the scene is written there as well."
+      }
+    ],
+    "searches": [
+      "godot convex collision shape",
+      "godot convexpolygonshape3d generator",
+      "godot 4 multiple convex collision",
+      "godot rigidbody3d collision shape",
+      "godot convex decomposition"
+    ]
+  },
 } as const satisfies Record<ToolId, ToolSeo>;
 
 export const hubSeo = {
