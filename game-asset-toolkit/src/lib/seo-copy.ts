@@ -2995,6 +2995,52 @@ export const toolSeo = {
       "matter js fromvertices sprite"
     ]
   },
+  "msdf-font-generator": {
+    "title": "MSDF Font Generator – TTF to MSDF Atlas",
+    "description": "Turn TTF and OTF fonts into MSDF atlases that stay sharp at any size, with BMFont and msdf-atlas-gen files for PixiJS and three.js. No upload.",
+    "h1": "Make MSDF fonts from TTF and OTF",
+    "intro": "Bitmap fonts blur when you scale them. A multi-channel signed distance field font stores the shape of every letter, so one small atlas draws crisp text at any size in WebGL.",
+    "steps": [
+      "Drop a TTF or OTF font file.",
+      "Choose the characters, the glyph size and the distance range.",
+      "Check the live preview at any size, rendered with an MSDF shader.",
+      "Download the PNG atlas and the font file for your engine."
+    ],
+    "faq": [
+      {
+        "q": "What's the difference between MSDF and SDF?",
+        "a": "An SDF stores one distance per pixel, so corners round off when text is enlarged. An MSDF splits the distance across red, green and blue, which keeps corners sharp. MTSDF adds a true distance in alpha for outlines and glows."
+      },
+      {
+        "q": "Which engines can use these fonts?",
+        "a": "PixiJS loads the .fnt or .xml file directly and switches to its MSDF shader. three.js and A-Frame setups built on msdf-bmfont read the BMFont JSON, and renderers based on msdfgen read the msdf-atlas-gen JSON."
+      },
+      {
+        "q": "How are the distance fields made?",
+        "a": "The font's outlines are read with ttf-parser and turned into distance fields by fdsm, a Rust version of msdfgen with its error correction. Both run as WebAssembly in your browser."
+      },
+      {
+        "q": "What glyph size and range should I use?",
+        "a": "42 px per em with a range of 4 suits most text. Use a bigger size for fonts with thin strokes, and a wider range if your shader adds outlines or glows."
+      },
+      {
+        "q": "Does the MSDF font keep its kerning?",
+        "a": "Yes. Kerning comes from the font's GPOS kern feature, or its older kern table, so pairs like AV and To sit the way the type designer intended."
+      },
+      {
+        "q": "Is my font uploaded?",
+        "a": "No. Reading the font, drawing the distance fields and packing the atlas all happen on your computer."
+      }
+    ],
+    "searches": [
+      "msdf font generator",
+      "msdf atlas generator online",
+      "ttf to msdf",
+      "msdf bmfont",
+      "pixijs msdf font",
+      "signed distance field font generator"
+    ]
+  },
 } as const satisfies Record<ToolId, ToolSeo>;
 
 export const hubSeo = {

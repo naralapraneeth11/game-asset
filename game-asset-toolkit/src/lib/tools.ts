@@ -1,4 +1,5 @@
 import {
+  CaseSensitive,
   Atom,
   Hexagon,
   Shapes,
@@ -742,6 +743,16 @@ const definitions = [
     status: "live",
   },
   {
+    id: "msdf-font-generator",
+    name: "MSDF Font Generator",
+    shortName: "MSDF Font",
+    tagline: "TTF and OTF to MSDF atlases that stay sharp at any size",
+    icon: CaseSensitive,
+    category: "game-dev",
+    keywords: ["msdf", "sdf", "mtsdf", "signed distance field", "msdfgen", "msdf-atlas-gen", "msdf-bmfont", "bmfont", "pixijs", "three.js", "a-frame", "font atlas", "webgl text"],
+    status: "live",
+  },
+  {
     id: "collision-shape-generator",
     name: "Collision Shape Generator",
     shortName: "Collision Shapes",
@@ -1020,7 +1031,7 @@ export const popularTools: readonly Tool[] = popularIds.map(getTool).filter((too
  * Shipped recently: these get a NEW sticker and the "Fresh from the burrow"
  * strip on the home page. Prune entries after a couple of months.
  */
-const freshIds: readonly ToolId[] = ["collision-shape-generator", "godot-collision-polygon", "phaser-matter-physics-shapes", "unitypackage-extractor", "unitypackage-to-zip", "unitypackage-to-fbx", "aseprite-converter", "aseprite-to-png", "aseprite-to-gif", "aseprite-to-sprite-sheet", "dds-converter", "png-to-dds", "dds-to-png", "tga-to-dds", "ktx2-converter", "tilemap-extractor", "skybox-converter", "audio-sprite-maker", "pbr-texture-generator", "wav-to-ogg", "animation-retargeter", "animation-combiner", "stl-to-glb", "glb-to-stl", "glb-to-obj", "image-to-pixel-art", "fbx-to-glb", "glb-to-usdz", "obj-to-glb", "gltf-to-glb", "autotile-generator", "3d-model-converter", "reduce-image-colors", "bitmap-font-generator", "seamless-texture-maker", "normal-map-generator", "sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif"];
+const freshIds: readonly ToolId[] = ["msdf-font-generator", "collision-shape-generator", "godot-collision-polygon", "phaser-matter-physics-shapes", "unitypackage-extractor", "unitypackage-to-zip", "unitypackage-to-fbx", "aseprite-converter", "aseprite-to-png", "aseprite-to-gif", "aseprite-to-sprite-sheet", "dds-converter", "png-to-dds", "dds-to-png", "tga-to-dds", "ktx2-converter", "tilemap-extractor", "skybox-converter", "audio-sprite-maker", "pbr-texture-generator", "wav-to-ogg", "animation-retargeter", "animation-combiner", "stl-to-glb", "glb-to-stl", "glb-to-obj", "image-to-pixel-art", "fbx-to-glb", "glb-to-usdz", "obj-to-glb", "gltf-to-glb", "autotile-generator", "3d-model-converter", "reduce-image-colors", "bitmap-font-generator", "seamless-texture-maker", "normal-map-generator", "sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif"];
 export const freshTools: readonly Tool[] = freshIds.map(getTool).filter((tool) => tool.status === "live");
 export const isFresh = (id: string) => (freshIds as readonly string[]).includes(id);
 

@@ -13,6 +13,7 @@ import { createZip, downloadBlob } from "@/tools/local-files/download";
 import { ColorField, ErrorNote, FileBar, NumberField, Panel, SelectField, SwitchField, inputClass } from "@/tools/game-kit/ui";
 import { CHARSETS, FONT_LIMITS, FORMATS, charset, type CharsetPreset, type FntFormat } from "./font";
 import { drawAtlasText, loadFontFile, renderFont, type RenderedFont } from "./render";
+import { MsdfBuilder } from "./MsdfFont";
 
 const INSTALLED = ["Arial", "Georgia", "Verdana", "Trebuchet MS", "Courier New", "Times New Roman", "Impact", "sans-serif", "serif", "monospace"];
 const SAMPLE = "The quick brown fox jumps over the lazy dog.\nSCORE 0123456789 · AVATAR Wave";
@@ -42,7 +43,8 @@ const DEFAULTS: Settings = {
 
 interface Built { font: RenderedFont; png: Blob; data: Blob; base: string; dataName: string }
 
-export default function BitmapFont() {
+export default function BitmapFont({ mode = "bitmap" }: { mode?: "bitmap" | "msdf" }) {
+  const [kind, setKind] = useState<"bitmap" | "msdf">(mode);
   const [source, setSource] = useState<"upload" | "installed">("upload");
   const [file, setFile] = useState<File | null>(null);
   const [uploaded, setUploaded] = useState<string | null>(null);
@@ -70,7 +72,7 @@ export default function BitmapFont() {
 
   // Rebuild shortly after any change, so the atlas and preview stay live.
   useEffect(() => {
-    if (!family || !points.list.length) { setBuilt(null); return; }
+    if (kind !== "bitmap" || !family || !points.list.length) { setBuilt(null); return; }
     const id = ++generation.current;
     const timer = setTimeout(async () => {
       setWorking("Drawing glyphs"); setError("");
@@ -94,7 +96,7 @@ export default function BitmapFont() {
       } finally { if (id === generation.current) setWorking(""); }
     }, 250);
     return () => clearTimeout(timer);
-  }, [family, face, points, settings]);
+  }, [kind, family, face, points, settings]);
 
   const downloadAll = async () => {
     if (!built) return;
@@ -104,8 +106,25 @@ export default function BitmapFont() {
     finally { setZipping(false); }
   };
 
+  const kindPicker = <PresetPicker label="Kind of font" value={kind} onChange={(value) => value && setKind(value)} options={[{ value: "bitmap", label: "Bitmap font", hint: "Pixels drawn at one size, with color, outline and shadow" }, { value: "msdf", label: "MSDF font", hint: "Sharp at any size, for WebGL engines like PixiJS and three.js" }]} className="sm:!grid-cols-2" />;
+
+  if (kind === "msdf") {
+    const unsupported = file && !/\.(ttf|otf)$/i.test(file.name);
+    return (
+      <div className="grid gap-4">
+        {kindPicker}
+        <DropZone accept=".ttf,.otf,font/ttf,font/otf" multiple={false} compact={!!file} onFiles={(files) => setFile(files[0] ?? null)} title="Drop a font to make an MSDF font" hint={file ? "Drop another font to replace this one" : "TTF or OTF · up to 20 MB"} icon={<Type aria-hidden />} buttonLabel="Choose a font" footer={<span className="text-muted-foreground">Use a font whose license allows embedding in games.</span>} />
+        {file && <FileBar name={file.name} detail={formatBytes(file.size)} onRemove={() => setFile(null)} />}
+        {unsupported ? <ErrorNote>MSDF fonts need the font&apos;s outlines, so use a TTF or OTF file. WOFF and WOFF2 web fonts are compressed; download the TTF instead (Google Fonts gives TTF files).</ErrorNote>
+          : file && file.size > FONT_LIMITS.fontBytes ? <ErrorNote>Choose a font file up to 20 MB.</ErrorNote>
+            : file && <MsdfBuilder key={`${file.name}:${file.size}:${file.lastModified}`} file={file} />}
+      </div>
+    );
+  }
+
   return (
     <div className="grid gap-4">
+      {kindPicker}
       <PresetPicker label="Font source" value={source} onChange={(value) => value && setSource(value)} options={[{ value: "upload", label: "Upload a font file", hint: "TTF, OTF, WOFF or WOFF2" }, { value: "installed", label: "Use an installed font", hint: "Fonts on this computer" }]} className="sm:!grid-cols-2" />
 
       {source === "upload" ? (

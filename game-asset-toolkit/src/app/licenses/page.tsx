@@ -29,6 +29,7 @@ const components = [
   { name: "ktx2-encoder 0.6.0", license: "MIT", source: "https://github.com/gz65555/ktx2-encoder", used: "KTX2 Converter" },
   { name: "asefile 0.3.8 with image, flate2, miniz_oxide and smaller crates, compiled to WebAssembly", license: "MIT (dependencies MIT or Apache-2.0)", source: "https://github.com/alpine-alpaca/asefile", used: "Aseprite Converter" },
   { name: "dds 0.2.0 (image-rs) with astc-decode, glam, resize, rgb, bitflags and zerocopy, compiled to WebAssembly", license: "MIT or Apache-2.0 (resize and rgb MIT, astc-decode Apache-2.0)", source: "https://github.com/image-rs/image-dds", used: "DDS Converter" },
+  { name: "fdsm 0.8.0 and fdsm-ttf-parser 0.2.0 with ttf-parser 0.25.1, nalgebra, image and smaller crates, compiled to WebAssembly", license: "MIT (dependencies MIT, Apache-2.0 or Zlib)", source: "https://gitlab.com/Kyarei/fdsm", used: "MSDF Font Generator" },
   { name: "Matter.js 0.20.0", license: "MIT", source: "https://github.com/liabru/matter-js", used: "Collision Shape Generator (the physics test box)" },
   { name: "sfxr sound model by Tomas Pettersson", license: "MIT", source: "https://www.drpetter.se/project_sfxr.html", used: "Retro Sound Effect Generator (a new TypeScript implementation of its synthesis)" },
   { name: "Next.js, React", license: "MIT", source: "https://github.com/vercel/next.js", used: "The site" },
@@ -50,6 +51,7 @@ const texts = [
   { title: "MIT License (ktx2-encoder)", file: "ktx2-encoder-MIT.txt" },
   { title: "Licenses of the DDS engine's Rust crates", file: "dds-engine-NOTICES.txt" },
   { title: "Licenses of the Aseprite engine's Rust crates", file: "ase-engine-NOTICES.txt" },
+  { title: "Licenses of the MSDF engine's Rust crates", file: "msdf-engine-NOTICES.txt" },
 ];
 
 export default function LicensesPage() {

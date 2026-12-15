@@ -17,6 +17,7 @@
     "build:palette-reducer-rust": "node src/tools/palette-reducer/scripts/build-rust.mjs",
     "build:dds-rust": "node src/tools/dds/scripts/build-rust.mjs",
     "build:aseprite-rust": "node src/tools/aseprite/scripts/build-rust.mjs",
+    "build:msdf-rust": "node src/tools/bitmap-font/scripts/build-rust.mjs",
     "postinstall": "node src/tools/image-compressor/scripts/prepare.mjs && node src/tools/video-editor/scripts/prepare.mjs && node src/tools/3d-converter/scripts/prepare.mjs"
   },
   "dependencies": {
