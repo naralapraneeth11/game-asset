@@ -2878,6 +2878,123 @@ export const toolSeo = {
       "unitypackage to obj"
     ]
   },
+  "collision-shape-generator": {
+    "title": "Collision Shape Generator for Sprites",
+    "description": "Trace sprite outlines into collision polygons for Phaser, Godot, Unity and Box2D. Edit points, split into convex parts and test the physics live. No upload.",
+    "h1": "Make collision shapes from sprites",
+    "intro": "Drop your sprites and get collision polygons that hug their outlines, split into convex parts every physics engine accepts. Drag points to adjust, then drop the sprites in a live physics box before you export.",
+    "steps": [
+      "Drop one or more PNG sprites with transparency.",
+      "Choose a traced outline, convex hull, box or circle, and set how closely it follows the edge.",
+      "Drag, add or remove points, and drop the sprites in the test box to see how they collide.",
+      "Pick your engine and download the shapes."
+    ],
+    "faq": [
+      {
+        "q": "Is this a PhysicsEditor alternative?",
+        "a": "For tracing and exporting collision shapes, yes. It writes PhysicsEditor's own Phaser (Matter.js) JSON format, so code that loads PhysicsEditor shapes loads these too, and it adds Godot scenes, Unity colliders and engine-neutral JSON."
+      },
+      {
+        "q": "Why split the outline into convex parts?",
+        "a": "Physics engines collide convex shapes quickly and reliably, so concave outlines are split into convex parts of at most 8 points, the limit in Box2D and LÖVE. Godot and Unity take the outline as it is and split it themselves."
+      },
+      {
+        "q": "How do I keep the point count low?",
+        "a": "Raise Detail to simplify the outline, use a convex hull for objects that don't need dents, or switch nearly round or rectangular sprites to a circle or box. The page suggests that when it fits."
+      },
+      {
+        "q": "Which engines are supported?",
+        "a": "Phaser 3 with Matter.js, Godot 4, Unity, and Box2D, Planck.js, LÖVE or anything else that reads JSON polygons. For Phaser's Arcade physics you get a fitted box and circle."
+      },
+      {
+        "q": "Are my sprites uploaded?",
+        "a": "No. Tracing, editing and the physics test all run in your browser, so your art stays on your computer."
+      }
+    ],
+    "searches": [
+      "collision shape generator",
+      "sprite to collision polygon",
+      "physicseditor alternative",
+      "physics shape editor",
+      "collision polygon from image",
+      "png to polygon collider"
+    ]
+  },
+  "godot-collision-polygon": {
+    "title": "Godot Collision Polygon from Sprite",
+    "description": "Make Godot 4 CollisionPolygon2D shapes from many sprites at once, edit their points, test them falling, and save ready scenes with a Sprite2D. No upload.",
+    "h1": "Make Godot collision polygons from sprites",
+    "intro": "Drop a folder of sprites and get a Godot 4 scene for each: the body you choose, a Sprite2D, and a collision polygon that follows the art. Check every shape, and test it, before it goes in your project.",
+    "steps": [
+      "Drop the sprites that need collision.",
+      "Choose an outline, hull, box or circle for each, and tidy any points.",
+      "Pick RigidBody2D, StaticBody2D, CharacterBody2D or Area2D.",
+      "Download the .tscn scenes and put them in your project beside the images."
+    ],
+    "faq": [
+      {
+        "q": "Doesn't Godot already do this?",
+        "a": "For one sprite at a time, through the Sprite2D menu's Create CollisionPolygon2D Sibling. This page does many sprites at once, lets you move points, offers hulls, boxes and circles, and shows the shapes falling before you save."
+      },
+      {
+        "q": "Where do the images need to be?",
+        "a": "Each scene points at its image in the folder you type, res:// by default. Put the PNGs there, or change the folder to match your project, before opening the scenes."
+      },
+      {
+        "q": "Does Godot accept concave polygons?",
+        "a": "Yes. A CollisionPolygon2D in Solids mode splits a concave outline into convex pieces itself, so each island of the sprite stays one polygon in the scene."
+      },
+      {
+        "q": "Are circles and boxes real Godot shapes?",
+        "a": "Yes. A circle becomes a CircleShape2D and a box a RectangleShape2D on a CollisionShape2D, which cost the physics engine less than polygons."
+      }
+    ],
+    "searches": [
+      "godot collision polygon from sprite",
+      "godot 4 collisionpolygon2d generator",
+      "godot auto collision shape",
+      "godot sprite to polygon",
+      "godot collision shape editor"
+    ]
+  },
+  "phaser-matter-physics-shapes": {
+    "title": "Phaser Matter.js Physics Shape Editor",
+    "description": "Make Matter.js physics shapes for Phaser 3 from sprites, in PhysicsEditor's JSON format. Trace, edit, watch them fall, then load them in one line. No upload.",
+    "h1": "Make Phaser Matter.js shapes from sprites",
+    "intro": "Phaser's Matter physics can use any shape, but typing vertices by hand is slow. Trace them from your sprites, adjust them, and load the JSON with this.matter.add.sprite.",
+    "steps": [
+      "Drop your sprites.",
+      "Adjust the detail and points until each shape fits.",
+      "Drop them in the test box, which builds bodies the way Phaser does.",
+      "Download shapes.json and load it with this.load.json."
+    ],
+    "faq": [
+      {
+        "q": "Is the JSON the same as PhysicsEditor's?",
+        "a": "Yes. It's PhysicsEditor's Phaser 3 (Matter.js) format, with type fromPhysicsEditor, so Phaser's own parser reads it and existing loading code keeps working."
+      },
+      {
+        "q": "Why does each shape have several parts?",
+        "a": "Matter.js only collides convex shapes. Concave outlines are split into convex parts before export, as PhysicsEditor does, so Phaser never has to guess how to split them."
+      },
+      {
+        "q": "What about Arcade Physics?",
+        "a": "Arcade bodies can only be boxes or circles. The page gives you setSize and setOffset, or setCircle, fitted to each sprite's pixels."
+      },
+      {
+        "q": "Do the shapes line up with the sprite?",
+        "a": "Yes. Points are in the sprite's own pixels, and Phaser sets the sprite's origin from the body's center of mass, so the art and the body stay together as it moves and turns."
+      }
+    ],
+    "searches": [
+      "phaser matter physics shape editor",
+      "phaser 3 physicseditor",
+      "matter.js polygon from image",
+      "phaser collision shape",
+      "phaser matter custom shape",
+      "matter js fromvertices sprite"
+    ]
+  },
 } as const satisfies Record<ToolId, ToolSeo>;
 
 export const hubSeo = {

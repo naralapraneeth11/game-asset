@@ -1,4 +1,7 @@
 import {
+  Atom,
+  Hexagon,
+  Shapes,
   FileArchive,
   PackageOpen,
   AppWindow,
@@ -739,6 +742,36 @@ const definitions = [
     status: "live",
   },
   {
+    id: "collision-shape-generator",
+    name: "Collision Shape Generator",
+    shortName: "Collision Shapes",
+    tagline: "Sprite outlines to collision polygons for Phaser, Godot, Unity, Box2D",
+    icon: Shapes,
+    category: "game-dev",
+    keywords: ["collision", "physics", "polygon", "hitbox", "convex decomposition", "physicseditor", "matter.js", "box2d", "planck", "love2d", "godot", "unity", "polygoncollider2d", "sprite outline", "trace"],
+    status: "live",
+  },
+  {
+    id: "godot-collision-polygon",
+    name: "Godot Collision Polygon Generator",
+    shortName: "Godot Collision",
+    tagline: "CollisionPolygon2D scenes traced from your sprites",
+    icon: Hexagon,
+    category: "game-dev",
+    keywords: ["godot", "collisionpolygon2d", "collisionshape2d", "rigidbody2d", "staticbody2d", "area2d", "tscn", "collision polygon"],
+    status: "live",
+  },
+  {
+    id: "phaser-matter-physics-shapes",
+    name: "Phaser Matter.js Shape Editor",
+    shortName: "Phaser Matter Shapes",
+    tagline: "Matter.js physics shapes for Phaser 3, in PhysicsEditor's format",
+    icon: Atom,
+    category: "game-dev",
+    keywords: ["phaser", "matter.js", "matter", "physicseditor", "fromPhysicsEditor", "arcade physics", "setCircle", "shape json"],
+    status: "live",
+  },
+  {
     id: "unitypackage-extractor",
     name: "Unitypackage Extractor",
     shortName: "Unitypackage",
@@ -987,7 +1020,7 @@ export const popularTools: readonly Tool[] = popularIds.map(getTool).filter((too
  * Shipped recently: these get a NEW sticker and the "Fresh from the burrow"
  * strip on the home page. Prune entries after a couple of months.
  */
-const freshIds: readonly ToolId[] = ["unitypackage-extractor", "unitypackage-to-zip", "unitypackage-to-fbx", "aseprite-converter", "aseprite-to-png", "aseprite-to-gif", "aseprite-to-sprite-sheet", "dds-converter", "png-to-dds", "dds-to-png", "tga-to-dds", "ktx2-converter", "tilemap-extractor", "skybox-converter", "audio-sprite-maker", "pbr-texture-generator", "wav-to-ogg", "animation-retargeter", "animation-combiner", "stl-to-glb", "glb-to-stl", "glb-to-obj", "image-to-pixel-art", "fbx-to-glb", "glb-to-usdz", "obj-to-glb", "gltf-to-glb", "autotile-generator", "3d-model-converter", "reduce-image-colors", "bitmap-font-generator", "seamless-texture-maker", "normal-map-generator", "sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif"];
+const freshIds: readonly ToolId[] = ["collision-shape-generator", "godot-collision-polygon", "phaser-matter-physics-shapes", "unitypackage-extractor", "unitypackage-to-zip", "unitypackage-to-fbx", "aseprite-converter", "aseprite-to-png", "aseprite-to-gif", "aseprite-to-sprite-sheet", "dds-converter", "png-to-dds", "dds-to-png", "tga-to-dds", "ktx2-converter", "tilemap-extractor", "skybox-converter", "audio-sprite-maker", "pbr-texture-generator", "wav-to-ogg", "animation-retargeter", "animation-combiner", "stl-to-glb", "glb-to-stl", "glb-to-obj", "image-to-pixel-art", "fbx-to-glb", "glb-to-usdz", "obj-to-glb", "gltf-to-glb", "autotile-generator", "3d-model-converter", "reduce-image-colors", "bitmap-font-generator", "seamless-texture-maker", "normal-map-generator", "sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif"];
 export const freshTools: readonly Tool[] = freshIds.map(getTool).filter((tool) => tool.status === "live");
 export const isFresh = (id: string) => (freshIds as readonly string[]).includes(id);
 
