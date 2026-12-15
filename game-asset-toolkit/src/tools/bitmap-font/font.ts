@@ -93,6 +93,8 @@ export interface FontInfo {
   pageFile: string;
   width: number;
   height: number;
+  /** Set for distance-field atlases: what kind, and how many pixels the field spans. */
+  distanceField?: { fieldType: "msdf" | "sdf" | "mtsdf"; distanceRange: number };
 }
 
 export interface Kerning { first: number; second: number; amount: number }
@@ -118,6 +120,7 @@ export function fntText(info: FontInfo, glyphs: readonly Glyph[], kernings: read
   return [
     line("info", head, ["face", "charset"]),
     line("common", common),
+    ...(info.distanceField ? [line("distanceField", info.distanceField)] : []),
     `page id=0 file="${clean(info.pageFile)}"`,
     `chars count=${chars.length}`,
     ...chars.map((char) => line("char", char)),
@@ -135,6 +138,7 @@ export function fntXml(info: FontInfo, glyphs: readonly Glyph[], kernings: reado
     `<font>`,
     `  ${tag("info", head)}`,
     `  ${tag("common", common)}`,
+    ...(info.distanceField ? [`  ${tag("distanceField", info.distanceField)}`] : []),
     `  <pages>`,
     `    <page id="0" file="${xml(clean(info.pageFile))}"/>`,
     `  </pages>`,
@@ -150,7 +154,7 @@ export function fntXml(info: FontInfo, glyphs: readonly Glyph[], kernings: reado
 /** The same data as JSON, for custom loaders. */
 export function fntJson(info: FontInfo, glyphs: readonly Glyph[], kernings: readonly Kerning[]): string {
   const { info: head, common, chars } = blocks(info, glyphs);
-  return JSON.stringify({ info: head, common, pages: [clean(info.pageFile)], chars, kernings }, null, 2) + "\n";
+  return JSON.stringify({ info: head, common, pages: [clean(info.pageFile)], ...(info.distanceField ? { distanceField: info.distanceField } : {}), chars, kernings }, null, 2) + "\n";
 }
 
 export const FORMATS: Record<FntFormat, { label: string; extension: string; write: typeof fntText; engines: string }> = {

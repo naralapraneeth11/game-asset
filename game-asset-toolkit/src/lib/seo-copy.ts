@@ -2878,6 +2878,291 @@ export const toolSeo = {
       "unitypackage to obj"
     ]
   },
+  "collision-shape-generator": {
+    "title": "Collision Shape Generator for Sprites",
+    "description": "Trace sprite outlines into collision polygons for Phaser, Godot, Unity and Box2D. Edit points, split into convex parts and test the physics live. No upload.",
+    "h1": "Make collision shapes from sprites",
+    "intro": "Drop your sprites and get collision polygons that hug their outlines, split into convex parts every physics engine accepts. Drag points to adjust, then drop the sprites in a live physics box before you export.",
+    "steps": [
+      "Drop one or more PNG sprites with transparency.",
+      "Choose a traced outline, convex hull, box or circle, and set how closely it follows the edge.",
+      "Drag, add or remove points, and drop the sprites in the test box to see how they collide.",
+      "Pick your engine and download the shapes."
+    ],
+    "faq": [
+      {
+        "q": "Is this a PhysicsEditor alternative?",
+        "a": "For tracing and exporting collision shapes, yes. It writes PhysicsEditor's own Phaser (Matter.js) JSON format, so code that loads PhysicsEditor shapes loads these too, and it adds Godot scenes, Unity colliders and engine-neutral JSON."
+      },
+      {
+        "q": "Why split the outline into convex parts?",
+        "a": "Physics engines collide convex shapes quickly and reliably, so concave outlines are split into convex parts of at most 8 points, the limit in Box2D and LÖVE. Godot and Unity take the outline as it is and split it themselves."
+      },
+      {
+        "q": "How do I keep the point count low?",
+        "a": "Raise Detail to simplify the outline, use a convex hull for objects that don't need dents, or switch nearly round or rectangular sprites to a circle or box. The page suggests that when it fits."
+      },
+      {
+        "q": "Which engines are supported?",
+        "a": "Phaser 3 with Matter.js, Godot 4, Unity, and Box2D, Planck.js, LÖVE or anything else that reads JSON polygons. For Phaser's Arcade physics you get a fitted box and circle."
+      },
+      {
+        "q": "Are my sprites uploaded?",
+        "a": "No. Tracing, editing and the physics test all run in your browser, so your art stays on your computer."
+      }
+    ],
+    "searches": [
+      "collision shape generator",
+      "sprite to collision polygon",
+      "physicseditor alternative",
+      "physics shape editor",
+      "collision polygon from image",
+      "png to polygon collider"
+    ]
+  },
+  "godot-collision-polygon": {
+    "title": "Godot Collision Polygon from Sprite",
+    "description": "Make Godot 4 CollisionPolygon2D shapes from many sprites at once, edit their points, test them falling, and save ready scenes with a Sprite2D. No upload.",
+    "h1": "Make Godot collision polygons from sprites",
+    "intro": "Drop a folder of sprites and get a Godot 4 scene for each: the body you choose, a Sprite2D, and a collision polygon that follows the art. Check every shape, and test it, before it goes in your project.",
+    "steps": [
+      "Drop the sprites that need collision.",
+      "Choose an outline, hull, box or circle for each, and tidy any points.",
+      "Pick RigidBody2D, StaticBody2D, CharacterBody2D or Area2D.",
+      "Download the .tscn scenes and put them in your project beside the images."
+    ],
+    "faq": [
+      {
+        "q": "Doesn't Godot already do this?",
+        "a": "For one sprite at a time, through the Sprite2D menu's Create CollisionPolygon2D Sibling. This page does many sprites at once, lets you move points, offers hulls, boxes and circles, and shows the shapes falling before you save."
+      },
+      {
+        "q": "Where do the images need to be?",
+        "a": "Each scene points at its image in the folder you type, res:// by default. Put the PNGs there, or change the folder to match your project, before opening the scenes."
+      },
+      {
+        "q": "Does Godot accept concave polygons?",
+        "a": "Yes. A CollisionPolygon2D in Solids mode splits a concave outline into convex pieces itself, so each island of the sprite stays one polygon in the scene."
+      },
+      {
+        "q": "Are circles and boxes real Godot shapes?",
+        "a": "Yes. A circle becomes a CircleShape2D and a box a RectangleShape2D on a CollisionShape2D, which cost the physics engine less than polygons."
+      }
+    ],
+    "searches": [
+      "godot collision polygon from sprite",
+      "godot 4 collisionpolygon2d generator",
+      "godot auto collision shape",
+      "godot sprite to polygon",
+      "godot collision shape editor"
+    ]
+  },
+  "phaser-matter-physics-shapes": {
+    "title": "Phaser Matter.js Physics Shape Editor",
+    "description": "Make Matter.js physics shapes for Phaser 3 from sprites, in PhysicsEditor's JSON format. Trace, edit, watch them fall, then load them in one line. No upload.",
+    "h1": "Make Phaser Matter.js shapes from sprites",
+    "intro": "Phaser's Matter physics can use any shape, but typing vertices by hand is slow. Trace them from your sprites, adjust them, and load the JSON with this.matter.add.sprite.",
+    "steps": [
+      "Drop your sprites.",
+      "Adjust the detail and points until each shape fits.",
+      "Drop them in the test box, which builds bodies the way Phaser does.",
+      "Download shapes.json and load it with this.load.json."
+    ],
+    "faq": [
+      {
+        "q": "Is the JSON the same as PhysicsEditor's?",
+        "a": "Yes. It's PhysicsEditor's Phaser 3 (Matter.js) format, with type fromPhysicsEditor, so Phaser's own parser reads it and existing loading code keeps working."
+      },
+      {
+        "q": "Why does each shape have several parts?",
+        "a": "Matter.js only collides convex shapes. Concave outlines are split into convex parts before export, as PhysicsEditor does, so Phaser never has to guess how to split them."
+      },
+      {
+        "q": "What about Arcade Physics?",
+        "a": "Arcade bodies can only be boxes or circles. The page gives you setSize and setOffset, or setCircle, fitted to each sprite's pixels."
+      },
+      {
+        "q": "Do the shapes line up with the sprite?",
+        "a": "Yes. Points are in the sprite's own pixels, and Phaser sets the sprite's origin from the body's center of mass, so the art and the body stay together as it moves and turns."
+      }
+    ],
+    "searches": [
+      "phaser matter physics shape editor",
+      "phaser 3 physicseditor",
+      "matter.js polygon from image",
+      "phaser collision shape",
+      "phaser matter custom shape",
+      "matter js fromvertices sprite"
+    ]
+  },
+  "msdf-font-generator": {
+    "title": "MSDF Font Generator – TTF to MSDF Atlas",
+    "description": "Turn TTF and OTF fonts into MSDF atlases that stay sharp at any size, with BMFont and msdf-atlas-gen files for PixiJS and three.js. No upload.",
+    "h1": "Make MSDF fonts from TTF and OTF",
+    "intro": "Bitmap fonts blur when you scale them. A multi-channel signed distance field font stores the shape of every letter, so one small atlas draws crisp text at any size in WebGL.",
+    "steps": [
+      "Drop a TTF or OTF font file.",
+      "Choose the characters, the glyph size and the distance range.",
+      "Check the live preview at any size, rendered with an MSDF shader.",
+      "Download the PNG atlas and the font file for your engine."
+    ],
+    "faq": [
+      {
+        "q": "What's the difference between MSDF and SDF?",
+        "a": "An SDF stores one distance per pixel, so corners round off when text is enlarged. An MSDF splits the distance across red, green and blue, which keeps corners sharp. MTSDF adds a true distance in alpha for outlines and glows."
+      },
+      {
+        "q": "Which engines can use these fonts?",
+        "a": "PixiJS loads the .fnt or .xml file directly and switches to its MSDF shader. three.js and A-Frame setups built on msdf-bmfont read the BMFont JSON, and renderers based on msdfgen read the msdf-atlas-gen JSON."
+      },
+      {
+        "q": "How are the distance fields made?",
+        "a": "The font's outlines are read with ttf-parser and turned into distance fields by fdsm, a Rust version of msdfgen with its error correction. Both run as WebAssembly in your browser."
+      },
+      {
+        "q": "What glyph size and range should I use?",
+        "a": "42 px per em with a range of 4 suits most text. Use a bigger size for fonts with thin strokes, and a wider range if your shader adds outlines or glows."
+      },
+      {
+        "q": "Does the MSDF font keep its kerning?",
+        "a": "Yes. Kerning comes from the font's GPOS kern feature, or its older kern table, so pairs like AV and To sit the way the type designer intended."
+      },
+      {
+        "q": "Is my font uploaded?",
+        "a": "No. Reading the font, drawing the distance fields and packing the atlas all happen on your computer."
+      }
+    ],
+    "searches": [
+      "msdf font generator",
+      "msdf atlas generator online",
+      "ttf to msdf",
+      "msdf bmfont",
+      "pixijs msdf font",
+      "signed distance field font generator"
+    ]
+  },
+  "convex-hull-generator": {
+    "title": "Convex Hull Collision Generator (V-HACD)",
+    "description": "Split 3D models into convex collision hulls with V-HACD for Godot, Unity, Rapier and cannon-es. See how well they fit, cap the points, export. No upload.",
+    "h1": "Make convex collision hulls from 3D models",
+    "intro": "Physics engines collide convex shapes fastest, so a chair, a car or a mug needs its mesh split into convex pieces. Drop a model and get hulls that follow its shape, see how closely they fit, and save them for your engine.",
+    "steps": [
+      "Drop a GLB, glTF, FBX, OBJ, STL or PLY model.",
+      "Choose several hulls or one, the hull limit and the points per hull, and check the fit in the preview.",
+      "Pick Godot, Unity, Rapier and cannon-es, or OBJ, and download the file."
+    ],
+    "faq": [
+      {
+        "q": "What is convex decomposition?",
+        "a": "Splitting a concave shape into convex pieces that together follow it. This page runs V-HACD, as implemented in the Rust physics library Parry, on a voxel copy of your model, merges the parts down to your hull limit and trims each to the points you allow."
+      },
+      {
+        "q": "How good are the hulls?",
+        "a": "The page measures them: how much of the surface lies inside a hull or within 1% of the model's size from one, and how much hull volume sits outside the model. On nine Khronos glTF sample models, with 16 hulls of 32 points, they covered as much of the surface as the V-HACD 4 library or more, with less extra volume on eight of the nine."
+      },
+      {
+        "q": "How many points should a hull have?",
+        "a": "Fewer points collide faster, and 32 suits most props. Unity's convex Mesh Collider takes up to 255 triangles, which 128 points always fit. Trimming keeps each hull inside its full shape, so objects never float above the surface."
+      },
+      {
+        "q": "Which engines can use the hulls?",
+        "a": "Godot 4 gets a scene with a ConvexPolygonShape3D per hull, Unity a component that adds convex Mesh Colliders, and Rapier, cannon-es and other web engines a JSON file of points and triangles. The OBJ file opens in Blender and most editors."
+      },
+      {
+        "q": "Is my model uploaded?",
+        "a": "No. Opening the model, the decomposition and the export all run in your browser; the hull engine is WebAssembly compiled from Rust."
+      }
+    ],
+    "searches": [
+      "convex decomposition online",
+      "v-hacd online",
+      "convex hull generator 3d",
+      "collision mesh generator",
+      "convex collider generator",
+      "vhacd glb"
+    ]
+  },
+  "unity-convex-mesh-collider": {
+    "title": "Unity Convex Mesh Collider Generator",
+    "description": "Turn concave models into several convex Mesh Colliders for Unity, so a Rigidbody collides with its real shape, each within the 255-triangle limit. No upload.",
+    "h1": "Make convex Mesh Colliders for Unity",
+    "intro": "A Rigidbody in Unity can only use convex Mesh Colliders, and one convex collider wraps the model like shrink wrap, filling cups, arches and handles. Split the model into convex hulls here and get a component that adds one convex collider per hull.",
+    "steps": [
+      "Drop the model you use in Unity: FBX, GLB, OBJ or another format.",
+      "Set the hull limit and points per hull until the preview follows the shape.",
+      "Download the C# component, add it to the GameObject with the model, and press Play."
+    ],
+    "faq": [
+      {
+        "q": "Why not just tick Convex on the Mesh Collider?",
+        "a": "Convex wraps the whole mesh in one hull, so a mug's hollow and the gap under a table fill in. Several hulls keep them open, and each stays within the 255 triangles Unity allows."
+      },
+      {
+        "q": "Where do the colliders go?",
+        "a": "When the game starts, the component adds a child named Convex Hulls with one convex Mesh Collider per hull. With a Rigidbody on the GameObject they move as one compound body. Select the GameObject to see the hulls as gizmos in the Scene view."
+      },
+      {
+        "q": "Do the colliders line up with my model?",
+        "a": "Coordinates are the model's own with X mirrored, the change Unity makes to reach its left-handed axes. FBX files in centimeters are scaled by 0.01, as Unity's Convert Units import setting does; change Scale if you imported the model at another scale."
+      },
+      {
+        "q": "Does it work in prefabs?",
+        "a": "Yes. The meshes are built when the game starts rather than saved as assets, so prefabs and their copies need nothing extra, and every copy shares the same meshes."
+      },
+      {
+        "q": "Does my model leave my computer?",
+        "a": "No. The decomposition runs in your browser as WebAssembly, and the component is written there too."
+      }
+    ],
+    "searches": [
+      "unity convex mesh collider",
+      "unity concave mesh collider rigidbody",
+      "unity mesh collider 255 triangles",
+      "unity compound collider generator",
+      "unity convex decomposition"
+    ]
+  },
+  "godot-convex-collision-shape": {
+    "title": "Godot Convex Collision Shape Generator",
+    "description": "Make Godot 4 scenes with a ConvexPolygonShape3D per hull from any 3D model. Preview the fit, cap the points, pick RigidBody3D or StaticBody3D. No upload.",
+    "h1": "Make Godot convex collision shapes from 3D models",
+    "intro": "Godot's physics is fastest with convex shapes. Split your model into convex hulls, check how closely they follow it, and download a scene with the body and one CollisionShape3D per hull, ready to take the model as a child.",
+    "steps": [
+      "Drop a GLB, glTF, FBX, OBJ, STL or PLY file.",
+      "Adjust the hull limit, detail and points per hull while watching the preview.",
+      "Choose RigidBody3D, StaticBody3D, CharacterBody3D or Area3D and download the .tscn scene.",
+      "Open the scene in Godot, add your model under its root and save."
+    ],
+    "faq": [
+      {
+        "q": "Can't Godot make these shapes itself?",
+        "a": "Yes: a MeshInstance3D's Mesh menu can create multiple convex shapes. This page shows the hulls and how well they fit before you save, caps the points in each, and works on files that aren't in a project yet."
+      },
+      {
+        "q": "Why does the scene hold only the shapes?",
+        "a": "So one scene serves every copy of the model, and the shapes stay put when you swap or re-import the mesh. Add the model as a child of the root, with its transform left at zero."
+      },
+      {
+        "q": "How many points should each shape have?",
+        "a": "Every point costs time in each collision check, so fewer is faster. 32 per hull suits most props; raise it for large, detailed pieces."
+      },
+      {
+        "q": "Do the shapes line up with my model?",
+        "a": "glTF and GLB files use Godot's own axes and units, so the shapes line up as they are. FBX files in centimeters start at a scale of 0.01, which matches Godot importing them in meters; for other files, check Scale against your import settings."
+      },
+      {
+        "q": "Is the model sent to a server?",
+        "a": "No. The model is read and split in your browser tab, and the scene is written there as well."
+      }
+    ],
+    "searches": [
+      "godot convex collision shape",
+      "godot convexpolygonshape3d generator",
+      "godot 4 multiple convex collision",
+      "godot rigidbody3d collision shape",
+      "godot convex decomposition"
+    ]
+  },
 } as const satisfies Record<ToolId, ToolSeo>;
 
 export const hubSeo = {

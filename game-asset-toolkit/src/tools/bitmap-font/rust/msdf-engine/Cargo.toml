@@ -1,0 +1,23 @@
+[package]
+name = "msdf-engine"
+version = "0.1.0"
+edition = "2021"
+description = "Multi-channel signed distance field glyphs and font metrics for the Bitmap Font Generator, compiled to WebAssembly"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+fdsm = "=0.8.0"
+fdsm-ttf-parser = "=0.2.0"
+ttf-parser = { version = "=0.25.1", default-features = false, features = ["std", "opentype-layout"] }
+image = { version = "0.25", default-features = false }
+nalgebra = "0.34"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

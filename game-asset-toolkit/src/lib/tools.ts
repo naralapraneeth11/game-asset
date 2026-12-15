@@ -1,4 +1,11 @@
 import {
+  CaseSensitive,
+  Gem,
+  Pyramid,
+  Diamond,
+  Atom,
+  Hexagon,
+  Shapes,
   FileArchive,
   PackageOpen,
   AppWindow,
@@ -739,6 +746,76 @@ const definitions = [
     status: "live",
   },
   {
+    id: "msdf-font-generator",
+    name: "MSDF Font Generator",
+    shortName: "MSDF Font",
+    tagline: "TTF and OTF to MSDF atlases that stay sharp at any size",
+    icon: CaseSensitive,
+    category: "game-dev",
+    keywords: ["msdf", "sdf", "mtsdf", "signed distance field", "msdfgen", "msdf-atlas-gen", "msdf-bmfont", "bmfont", "pixijs", "three.js", "a-frame", "font atlas", "webgl text"],
+    status: "live",
+  },
+  {
+    id: "collision-shape-generator",
+    name: "Collision Shape Generator",
+    shortName: "Collision Shapes",
+    tagline: "Sprite outlines to collision polygons for Phaser, Godot, Unity, Box2D",
+    icon: Shapes,
+    category: "game-dev",
+    keywords: ["collision", "physics", "polygon", "hitbox", "convex decomposition", "physicseditor", "matter.js", "box2d", "planck", "love2d", "godot", "unity", "polygoncollider2d", "sprite outline", "trace"],
+    status: "live",
+  },
+  {
+    id: "godot-collision-polygon",
+    name: "Godot Collision Polygon Generator",
+    shortName: "Godot Collision",
+    tagline: "CollisionPolygon2D scenes traced from your sprites",
+    icon: Hexagon,
+    category: "game-dev",
+    keywords: ["godot", "collisionpolygon2d", "collisionshape2d", "rigidbody2d", "staticbody2d", "area2d", "tscn", "collision polygon"],
+    status: "live",
+  },
+  {
+    id: "phaser-matter-physics-shapes",
+    name: "Phaser Matter.js Shape Editor",
+    shortName: "Phaser Matter Shapes",
+    tagline: "Matter.js physics shapes for Phaser 3, in PhysicsEditor's format",
+    icon: Atom,
+    category: "game-dev",
+    keywords: ["phaser", "matter.js", "matter", "physicseditor", "fromPhysicsEditor", "arcade physics", "setCircle", "shape json"],
+    status: "live",
+  },
+  {
+    id: "convex-hull-generator",
+    name: "Convex Hull Collision Generator",
+    shortName: "Convex Hulls",
+    tagline: "3D models to convex collision hulls (V-HACD) for Godot, Unity, Rapier",
+    icon: Gem,
+    category: "game-dev",
+    keywords: ["convex hull", "convex decomposition", "v-hacd", "vhacd", "coacd", "collision", "physics", "3d", "mesh collider", "rapier", "cannon-es", "godot", "unity", "glb", "fbx"],
+    status: "live",
+  },
+  {
+    id: "unity-convex-mesh-collider",
+    name: "Unity Convex Mesh Collider Generator",
+    shortName: "Unity Convex Colliders",
+    tagline: "Concave models to several convex Mesh Colliders for Unity",
+    icon: Pyramid,
+    category: "game-dev",
+    keywords: ["unity", "mesh collider", "convex", "255 triangles", "rigidbody", "compound collider", "concave", "physx"],
+    status: "live",
+  },
+  {
+    id: "godot-convex-collision-shape",
+    name: "Godot Convex Collision Shape Generator",
+    shortName: "Godot Convex Shapes",
+    tagline: "ConvexPolygonShape3D scenes for RigidBody3D, from any 3D model",
+    icon: Diamond,
+    category: "game-dev",
+    keywords: ["godot", "convexpolygonshape3d", "collisionshape3d", "rigidbody3d", "staticbody3d", "tscn", "convex decomposition"],
+    status: "live",
+  },
+  {
     id: "unitypackage-extractor",
     name: "Unitypackage Extractor",
     shortName: "Unitypackage",
@@ -987,7 +1064,7 @@ export const popularTools: readonly Tool[] = popularIds.map(getTool).filter((too
  * Shipped recently: these get a NEW sticker and the "Fresh from the burrow"
  * strip on the home page. Prune entries after a couple of months.
  */
-const freshIds: readonly ToolId[] = ["unitypackage-extractor", "unitypackage-to-zip", "unitypackage-to-fbx", "aseprite-converter", "aseprite-to-png", "aseprite-to-gif", "aseprite-to-sprite-sheet", "dds-converter", "png-to-dds", "dds-to-png", "tga-to-dds", "ktx2-converter", "tilemap-extractor", "skybox-converter", "audio-sprite-maker", "pbr-texture-generator", "wav-to-ogg", "animation-retargeter", "animation-combiner", "stl-to-glb", "glb-to-stl", "glb-to-obj", "image-to-pixel-art", "fbx-to-glb", "glb-to-usdz", "obj-to-glb", "gltf-to-glb", "autotile-generator", "3d-model-converter", "reduce-image-colors", "bitmap-font-generator", "seamless-texture-maker", "normal-map-generator", "sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif"];
+const freshIds: readonly ToolId[] = ["convex-hull-generator", "unity-convex-mesh-collider", "godot-convex-collision-shape", "msdf-font-generator", "collision-shape-generator", "godot-collision-polygon", "phaser-matter-physics-shapes", "unitypackage-extractor", "unitypackage-to-zip", "unitypackage-to-fbx", "aseprite-converter", "aseprite-to-png", "aseprite-to-gif", "aseprite-to-sprite-sheet", "dds-converter", "png-to-dds", "dds-to-png", "tga-to-dds", "ktx2-converter", "tilemap-extractor", "skybox-converter", "audio-sprite-maker", "pbr-texture-generator", "wav-to-ogg", "animation-retargeter", "animation-combiner", "stl-to-glb", "glb-to-stl", "glb-to-obj", "image-to-pixel-art", "fbx-to-glb", "glb-to-usdz", "obj-to-glb", "gltf-to-glb", "autotile-generator", "3d-model-converter", "reduce-image-colors", "bitmap-font-generator", "seamless-texture-maker", "normal-map-generator", "sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif"];
 export const freshTools: readonly Tool[] = freshIds.map(getTool).filter((tool) => tool.status === "live");
 export const isFresh = (id: string) => (freshIds as readonly string[]).includes(id);
 

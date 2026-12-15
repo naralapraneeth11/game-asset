@@ -449,6 +449,8 @@ export class Viewer {
   private restBox: THREE.Box3 | null = null;
   private rootBone: { bone: THREE.Object3D; rest: THREE.Vector3 } | null = null;
   private model: LoadedModel | null = null;
+  /** Extra objects drawn with the model, such as collision hulls; owned and disposed by the viewer. */
+  private overlay: THREE.Object3D | null = null;
   private home: { position: THREE.Vector3; target: THREE.Vector3 } | null = null;
   /** The model's bounding sphere, which framing fits into view. */
   private bounds: THREE.Sphere | null = null;
@@ -624,6 +626,20 @@ export class Viewer {
     if (this.autoFrame) this.frame();
   }
 
+  /** Shows `object` in the model's space alongside it, replacing and disposing the previous overlay. */
+  setOverlay(object: THREE.Object3D | null) {
+    if (this.overlay) {
+      this.scene.remove(this.overlay);
+      this.overlay.traverse((child) => {
+        const item = child as THREE.Mesh;
+        item.geometry?.dispose();
+        for (const material of item.material ? (Array.isArray(item.material) ? item.material : [item.material]) : []) material.dispose();
+      });
+    }
+    this.overlay = object;
+    if (object) this.scene.add(object);
+  }
+
   /** Pauses or resumes the playing clip. */
   setPaused(paused: boolean) { if (this.action) this.action.paused = paused; }
 
@@ -656,6 +672,7 @@ export class Viewer {
     this.timer.dispose();
     this.observer.disconnect();
     this.controls.dispose();
+    this.setOverlay(null);
     if (this.model) this.scene.remove(this.model.root);
     this.scene.environment?.dispose();
     this.renderer.dispose();
