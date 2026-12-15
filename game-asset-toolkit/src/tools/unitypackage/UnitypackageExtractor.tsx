@@ -15,9 +15,11 @@ import type { JobProgress } from "@/tools/game-kit/job";
 import type { LoadedModel, Viewer } from "@/tools/3d-converter/viewer";
 import { KIND_LABELS, KIND_ORDER, buildTree, countKinds, extensionOf, initialOpen, initialSelection, outputFiles, packageStem, plural, previewKind, safePath, usedBy, withDependencies, type AssetKind, type OutputFile, type PackageAsset, type TreeNode, type UnityPackage } from "./unitypackage";
 import type { UnitypackageRequest, UnitypackageResult } from "./unitypackage.worker";
+import { GlbBatch, GlbPreview, convertible, useConverter } from "./GlbConvert";
+import type { UnityConverter } from "./unity-convert";
 
 /** Which page this is: the main extractor, the ZIP page, or the 3D model page. */
-export type UnitypackageMode = "auto" | "zip" | "models";
+export type UnitypackageMode = "auto" | "zip" | "models" | "glb";
 
 const ACCEPT = ".unitypackage";
 const workerFactory = () => new Worker(new URL("./unitypackage.worker.ts", import.meta.url), { type: "module" });
@@ -312,13 +314,15 @@ function Thumbnail({ blob, size = 20, className }: { blob: Blob; size?: number; 
   return url ? <img src={url} alt="" width={size} height={size} className={cn("shrink-0 rounded object-contain", className)} loading="lazy" /> : <span style={{ width: size, height: size }} className="shrink-0" />;
 }
 
-function AssetPreview({ asset, assets }: { asset: PackageAsset; assets: readonly PackageAsset[] }) {
-  const [view, setView] = useState<"file" | "meta">("file");
-  useEffect(() => setView("file"), [asset]);
+function AssetPreview({ asset, assets, converter }: { asset: PackageAsset; assets: readonly PackageAsset[]; converter: UnityConverter | null }) {
+  const glb = convertible(asset) !== null;
+  const [view, setView] = useState<"glb" | "file" | "meta">(glb ? "glb" : "file");
+  useEffect(() => setView(convertible(asset) ? "glb" : "file"), [asset]);
   const kind = previewKind(asset.name);
   if (!asset.data) return null;
   let body: ReactNode;
   if (view === "meta" && asset.meta) body = <TextPreview blob={asset.meta} />;
+  else if (view === "glb" && glb) body = <GlbPreview asset={asset} converter={converter} />;
   else if (asset.size === 0) body = <Muted>This file is empty.</Muted>;
   else if (kind === "image") body = <ImagePreview asset={asset} />;
   else if (kind === "decoded-image") body = <DecodedImagePreview asset={asset} />;
@@ -327,13 +331,14 @@ function AssetPreview({ asset, assets }: { asset: PackageAsset; assets: readonly
   else if (kind === "font") body = <FontPreview asset={asset} />;
   else if (kind === "text") body = <TextPreview blob={asset.data} binary={asset.binary} />;
   else body = <Muted>There’s no preview for .{extensionOf(asset.name) || "this"} files. Download it to open it in the app it’s made for.</Muted>;
-  const showThumb = asset.thumbnail && view === "file" && kind !== "image" && kind !== "decoded-image" && kind !== "model";
+  const showThumb = asset.thumbnail && (view === "file" || view === "glb") && kind !== "image" && kind !== "decoded-image" && kind !== "model";
+  const views = [...(glb ? ["glb"] as const : []), "file" as const, ...(asset.meta ? ["meta"] as const : [])];
   return (
     <div className="grid gap-3">
-      {asset.meta && (
-        <div role="group" aria-label="Show" className="inline-flex w-fit rounded-xl border-2 border-border p-0.5 text-[13px]">
-          {(["file", "meta"] as const).map((value) => (
-            <button key={value} type="button" aria-pressed={view === value} onClick={() => setView(value)} className={cn("rounded-lg px-3 py-1 font-medium", view === value ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:text-foreground")}>{value === "file" ? "File" : "Import settings (.meta)"}</button>
+      {views.length > 1 && (
+        <div role="group" aria-label="Show" className="inline-flex w-fit flex-wrap rounded-xl border-2 border-border p-0.5 text-[13px]">
+          {views.map((value) => (
+            <button key={value} type="button" aria-pressed={view === value} onClick={() => setView(value)} className={cn("rounded-lg px-3 py-1 font-medium", view === value ? "bg-accent text-accent-foreground" : "text-muted-foreground hover:text-foreground")}>{value === "glb" ? "With materials (GLB)" : value === "file" ? "File" : "Import settings (.meta)"}</button>
           ))}
         </div>
       )}
@@ -364,6 +369,7 @@ function Explorer({ file, mode, onReset }: { file: File; mode: UnitypackageMode;
   const [saved, setSaved] = useState<{ text: string; blob?: Blob; name?: string } | null>(null);
   const [folderJob, setFolderJob] = useState<{ progress: JobProgress; signal: { cancelled: boolean } } | null>(null);
   const [folderError, setFolderError] = useState("");
+  const [lod0Only, setLod0Only] = useState(true);
   const canPickFolder = useMemo(() => directoryPicker() !== null, []);
 
   const { run: openRun } = opener;
@@ -373,10 +379,11 @@ function Explorer({ file, mode, onReset }: { file: File; mode: UnitypackageMode;
       const next = result.package;
       const tree = buildTree(next.assets);
       setPkg(next);
-      setSelected(initialSelection(next.assets, mode === "models" ? "models" : "all"));
+      setSelected(mode === "glb" ? new Set(next.assets.filter((asset) => convertible(asset)).map((asset) => asset.id)) : initialSelection(next.assets, mode === "models" ? "models" : "all"));
       setOpen(initialOpen(tree));
       const files = next.assets.filter((asset) => !asset.folder);
-      const first = (mode === "models" ? files.find((asset) => previewKind(asset.name) === "model") : null)
+      const first = (mode === "glb" ? files.find((asset) => extensionOf(asset.name) === "prefab" && convertible(asset)) : null)
+        ?? (mode === "models" ? files.find((asset) => previewKind(asset.name) === "model") : null)
         ?? files.find((asset) => previewKind(asset.name) === "model")
         ?? files.find((asset) => previewKind(asset.name) === "image" && asset.kind === "texture")
         ?? null;
@@ -390,6 +397,7 @@ function Explorer({ file, mode, onReset }: { file: File; mode: UnitypackageMode;
   }, [file, mode, openRun]);
 
   const tree = useMemo(() => (pkg ? buildTree(pkg.assets) : null), [pkg]);
+  const converter = useConverter(pkg?.assets ?? null, workerFactory, lod0Only);
   const byId = useMemo(() => new Map((pkg?.assets ?? []).map((asset) => [asset.id, asset])), [pkg]);
   const reverse = useMemo(() => usedBy(pkg?.assets ?? []), [pkg]);
   const kinds = useMemo(() => countKinds(pkg?.assets ?? []), [pkg]);
@@ -448,6 +456,8 @@ function Explorer({ file, mode, onReset }: { file: File; mode: UnitypackageMode;
 
   const chosen = useMemo(() => files.filter((asset) => selected.has(asset.id)), [files, selected]);
   const chosenBytes = chosen.reduce((sum, asset) => sum + asset.size, 0);
+  const chosenConvertible = useMemo(() => chosen.filter((asset) => convertible(asset)), [chosen]);
+  const hasConvertible = useMemo(() => files.some((asset) => convertible(asset)), [files]);
   const chosenKinds = useMemo(() => { const map = countKinds(chosen); return KIND_ORDER.filter((kind) => map.get(kind)).map((kind) => `${map.get(kind)} ${(map.get(kind) === 1 ? KIND_LABELS[kind].one : KIND_LABELS[kind].many).toLowerCase().replace("3d", "3D")}`); }, [chosen]);
   const stem = packageStem(file.name);
   const busy = zipper.busy || !!folderJob;
@@ -572,7 +582,7 @@ function Explorer({ file, mode, onReset }: { file: File; mode: UnitypackageMode;
                       <p className="break-all text-xs text-muted-foreground">{focused.path}</p>
                       <p className="text-xs text-muted-foreground">{KIND_LABELS[focused.kind].one} · {formatBytes(focused.size)} · <span className="font-mono">GUID {focused.id}</span></p>
                     </div>
-                    <AssetPreview key={focused.id} asset={focused} assets={pkg.assets} />
+                    <AssetPreview key={focused.id} asset={focused} assets={pkg.assets} converter={converter} />
                     <Links key={`u:${focused.id}`} title="Uses" ids={focused.uses} byId={byId} onPick={setFocus} />
                     <Links key={`b:${focused.id}`} title="Used by" ids={reverse.get(focused.id) ?? []} byId={byId} onPick={setFocus} />
                     {focused.outside > 0 && <p className="text-xs leading-relaxed text-muted-foreground">Also uses {plural(focused.outside, "file")} that {focused.outside === 1 ? "isn’t" : "aren’t"} in this package, like Unity’s built-in shaders or another package’s assets.</p>}
@@ -581,9 +591,14 @@ function Explorer({ file, mode, onReset }: { file: File; mode: UnitypackageMode;
                       {focused.uses.length > 0 && <button type="button" className={buttonClass("secondary", "sm")} disabled={busy} onClick={() => setMany([...withDependencies([focused.id], byId)], true)}>Select it with what it uses</button>}
                     </div>
                   </div>
-                ) : <Muted>Pick a file in the list to preview it. Images, PSD and TGA textures, 3D models, audio, fonts, scripts and Unity’s YAML files all show here.</Muted>}
+                ) : <Muted>Pick a file in the list to preview it. Images, PSD, TGA and TIFF textures, 3D models and prefabs with their materials, audio, fonts, scripts and Unity’s YAML files all show here.</Muted>}
               </Panel>
 
+              {hasConvertible && mode === "glb" && (
+                <Panel title="Convert to GLB">
+                  <GlbBatch assets={chosenConvertible} converter={converter} stem={stem} lod0Only={lod0Only} onLod0Only={setLod0Only} />
+                </Panel>
+              )}
               <Panel title="Extract">
                 <div className="grid gap-4">
                   <div>
@@ -613,6 +628,11 @@ function Explorer({ file, mode, onReset }: { file: File; mode: UnitypackageMode;
                   )}
                 </div>
               </Panel>
+              {hasConvertible && mode !== "glb" && (
+                <Panel title="Convert to GLB">
+                  <GlbBatch assets={chosenConvertible} converter={converter} stem={stem} lod0Only={lod0Only} onLod0Only={setLod0Only} />
+                </Panel>
+              )}
             </div>
           </div>
         </>
@@ -656,7 +676,7 @@ export default function UnitypackageExtractor({ mode = "auto" }: { mode?: Unityp
     setNotice(files.length > 1 ? "One package at a time; the first .unitypackage was opened." : "");
     setFile(chosen);
   };
-  const title = mode === "zip" ? "Drop a .unitypackage to turn it into a ZIP" : mode === "models" ? "Drop a .unitypackage to get its 3D models" : "Drop a .unitypackage";
+  const title = mode === "zip" ? "Drop a .unitypackage to turn it into a ZIP" : mode === "models" ? "Drop a .unitypackage to get its 3D models" : mode === "glb" ? "Drop a .unitypackage to convert its models and prefabs to GLB" : "Drop a .unitypackage";
   return (
     <div className="space-y-5">
       {!file && <DropZone accept={ACCEPT} multiple={false} title={title} hint="Asset Store, itch.io or exported packages, any size. Nothing is uploaded." icon={<PackageOpen className="h-6 w-6" aria-hidden />} buttonLabel="Choose a package" onFiles={take} />}

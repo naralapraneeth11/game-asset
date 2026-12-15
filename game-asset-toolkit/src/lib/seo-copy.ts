@@ -2840,6 +2840,47 @@ export const toolSeo = {
       "unitypackage 7zip"
     ]
   },
+  "unitypackage-to-glb": {
+    "title": "Unitypackage to GLB with Materials",
+    "description": "Convert the models, prefabs and scenes in a .unitypackage to GLB with their Unity materials and textures, for Godot, Blender and three.js. No Unity needed.",
+    "h1": "Convert a .unitypackage to GLB",
+    "intro": "Asset Store and itch.io packs come as .unitypackage files, and their materials only make sense to Unity. Drop the package here to get each model, prefab or scene as a GLB with the materials Unity shows: colors, textures, normal maps, metal and smoothness.",
+    "steps": [
+      "Drop the .unitypackage file.",
+      "Pick a prefab or model to see it with its Unity materials, and download that one GLB.",
+      "Or select several and convert them all to GLB files in one ZIP, keeping their folders."
+    ],
+    "faq": [
+      {
+        "q": "What carries over from Unity?",
+        "a": "Each prefab's hierarchy, positions, built-in shapes like cubes and capsules, nested prefabs and models with their overrides, and the materials of Unity's Standard, URP and HDRP shaders: color, texture, normal map, metallic, smoothness, occlusion, emission, transparency and tiling. Scripts, lights, particles and terrain stay behind."
+      },
+      {
+        "q": "How are Unity's materials converted?",
+        "a": "Unity keeps smoothness in a texture's alpha and occlusion in green, while glTF wants roughness and metallic packed together and occlusion in red. The page repacks those channels, so the GLB looks the way the material looks in Unity."
+      },
+      {
+        "q": "Which texture formats work?",
+        "a": "PNG, JPEG, TGA, PSD and TIFF, the formats Asset Store packs use most. Textures are resized to the max size Unity's import settings give them."
+      },
+      {
+        "q": "Will the GLB work in Godot?",
+        "a": "Yes. GLB is Godot's preferred 3D format: drop the file into the project and it imports as a scene with its materials. Units are meters with Y up, as Godot expects."
+      },
+      {
+        "q": "Is the package uploaded?",
+        "a": "No. The package is unpacked and converted in your browser, so paid assets stay on your computer."
+      }
+    ],
+    "searches": [
+      "unitypackage to glb",
+      "unitypackage to godot",
+      "convert unity prefab to glb",
+      "unity asset store to godot",
+      "unitypackage to gltf",
+      "unitypackage to blender with materials"
+    ]
+  },
   "unitypackage-to-fbx": {
     "title": "Unitypackage to FBX – Extract 3D Models",
     "description": "Get the FBX and OBJ models out of a .unitypackage for Blender, Godot or Unreal. Preview each model in 3D, keep its textures, then save them as a ZIP. No upload.",

@@ -1,13 +1,14 @@
 /// <reference lib="webworker" />
 /**
  * Reads a .unitypackage as it streams off disk, builds ZIPs of the chosen
- * files, and decodes TGA and PSD textures for the preview.
+ * files, and decodes TGA, PSD and TIFF textures for previews and GLB conversion.
  */
 
 import { Gunzip, Zip, ZipDeflate, ZipPassThrough } from "fflate";
 import { serveJob } from "../game-kit/job";
 import { decodeTga } from "../dds/dds";
 import { decodePsd, isPsd } from "./psd";
+import { TiffEngine } from "./tiff";
 import { TarError } from "./tar";
 import { PackageReader, extensionOf, safePath, type OutputFile, type UnityPackage } from "./unitypackage";
 
@@ -167,6 +168,11 @@ async function image(blob: Blob, name: string): Promise<{ bitmap: ImageBitmap; w
     const psd = decodePsd(bytes);
     ({ width, height } = psd); rgba = psd.data;
     if (!psd.merged) note = "Saved without Maximize Compatibility, so Photoshop stored no real flattened image. Unity shows the same thing.";
+  } else if (ext === "tif" || ext === "tiff" || (bytes[0] === 0x49 && bytes[1] === 0x49 && bytes[2] === 42) || (bytes[0] === 0x4d && bytes[1] === 0x4d && bytes[3] === 42)) {
+    const response = await fetch("/tools/unitypackage/tiff-engine.wasm");
+    if (!response.ok) throw new Error("The TIFF decoder couldn’t load. Check your connection and reload the page.");
+    const tiff = (await TiffEngine.fromBytes(await response.arrayBuffer())).decode(bytes);
+    ({ width, height } = tiff); rgba = tiff.rgba;
   } else {
     const tga = decodeTga(bytes);
     ({ width, height } = tga); rgba = new Uint8ClampedArray(tga.data.buffer, tga.data.byteOffset, tga.data.byteLength);

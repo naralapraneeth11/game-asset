@@ -191,6 +191,11 @@ export async function loadGlb(bytes: ArrayBuffer, name: string): Promise<LoadedM
   return { kind: "glb", name, root: gltf.scene, animations: gltf.animations, missing: [], source: { kind: "glb", bytes: new Uint8Array(bytes) }, bytes: bytes.byteLength, metersPerUnit: 1, rest: restPose(gltf.scene), urls: [] };
 }
 
+/** A scene built in code (such as a converted Unity prefab) wrapped as a LoadedModel the viewer can show and export. */
+export function asLoadedModel(root: THREE.Object3D, name: string, animations: THREE.AnimationClip[] = []): LoadedModel {
+  return { kind: "glb", name, root, animations, missing: [], source: null, bytes: 0, metersPerUnit: 1, rest: restPose(root), urls: [] };
+}
+
 /** STL geometry with its file's flat normals, and with smoothed ones once asked for. */
 const shading = new WeakMap<THREE.Mesh, { flat: THREE.BufferGeometry; smooth: THREE.BufferGeometry | null }>();
 /** Faces meeting at a sharper angle than this keep a hard edge when smoothing. */
@@ -284,24 +289,27 @@ export function modelStats(model: LoadedModel): ModelStats {
  * glTF and USDZ describe natively. FBX and OBJ arrive with Phong or
  * Lambert materials, so their color, maps and shininess are carried over.
  */
+/** A Phong or Lambert material (FBX, OBJ) as MeshStandardMaterial, with its color, maps and shininess carried over. */
+export function toStandardMaterial(material: THREE.Material): THREE.Material {
+  if ((material as THREE.MeshStandardMaterial).isMeshStandardMaterial || (material as THREE.MeshBasicMaterial).isMeshBasicMaterial) return material;
+  const source = material as THREE.MeshPhongMaterial;
+  const shininess = (source as THREE.MeshPhongMaterial).shininess ?? 30;
+  return new THREE.MeshStandardMaterial({
+    name: source.name, color: source.color?.clone() ?? new THREE.Color(0xffffff), map: source.map ?? null, normalMap: source.normalMap ?? null,
+    emissive: source.emissive?.clone() ?? new THREE.Color(0), emissiveMap: source.emissiveMap ?? null, alphaMap: source.alphaMap ?? null, aoMap: source.aoMap ?? null,
+    transparent: source.transparent, opacity: source.opacity, side: source.side, vertexColors: source.vertexColors, alphaTest: source.alphaTest,
+    roughness: Math.min(1, Math.max(0.05, 1 - Math.sqrt(Math.min(shininess, 100) / 100))), metalness: 0,
+  });
+}
+
 function standardized(root: THREE.Object3D, rest: RestPose): THREE.Object3D {
   // A plain clone leaves skinned meshes bound to the original bones.
   const copy = cloneWithSkeletons(root);
   applyRestPose(copy, rest);
   const cache = new Map<THREE.Material, THREE.Material>();
   const convert = (material: THREE.Material): THREE.Material => {
-    if ((material as THREE.MeshStandardMaterial).isMeshStandardMaterial) return material;
-    if (cache.has(material)) return cache.get(material)!;
-    const source = material as THREE.MeshPhongMaterial;
-    const shininess = (source as THREE.MeshPhongMaterial).shininess ?? 30;
-    const next = new THREE.MeshStandardMaterial({
-      name: source.name, color: source.color?.clone() ?? new THREE.Color(0xffffff), map: source.map ?? null, normalMap: source.normalMap ?? null,
-      emissive: source.emissive?.clone() ?? new THREE.Color(0), emissiveMap: source.emissiveMap ?? null, alphaMap: source.alphaMap ?? null, aoMap: source.aoMap ?? null,
-      transparent: source.transparent, opacity: source.opacity, side: source.side, vertexColors: source.vertexColors, alphaTest: source.alphaTest,
-      roughness: Math.min(1, Math.max(0.05, 1 - Math.sqrt(Math.min(shininess, 100) / 100))), metalness: 0,
-    });
-    cache.set(material, next);
-    return next;
+    if (!cache.has(material)) cache.set(material, toStandardMaterial(material));
+    return cache.get(material)!;
   };
   copy.traverse((object) => {
     const mesh = object as THREE.Mesh;

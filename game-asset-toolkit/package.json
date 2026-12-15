@@ -19,6 +19,7 @@
     "build:aseprite-rust": "node src/tools/aseprite/scripts/build-rust.mjs",
     "build:msdf-rust": "node src/tools/bitmap-font/scripts/build-rust.mjs",
     "build:hull-rust": "node src/tools/convex-hull/scripts/build-rust.mjs",
+    "build:tiff-rust": "node src/tools/unitypackage/scripts/build-rust.mjs",
     "postinstall": "node src/tools/image-compressor/scripts/prepare.mjs && node src/tools/video-editor/scripts/prepare.mjs && node src/tools/3d-converter/scripts/prepare.mjs"
   },
   "dependencies": {
