@@ -1,4 +1,6 @@
 import {
+  Blend,
+  Layers2,
   CaseSensitive,
   Gem,
   Pyramid,
@@ -926,6 +928,36 @@ const definitions = [
     status: "live",
   },
   {
+    id: "texture-channel-packer",
+    name: "Texture Channel Packer",
+    shortName: "Channel Packer",
+    tagline: "Pack AO, roughness and metallic maps into one texture, or unpack them",
+    icon: Blend,
+    category: "game-dev",
+    keywords: ["channel packing", "texture packer", "rgba channels", "mask map", "orm", "arm", "metallic smoothness", "roughness to smoothness", "unpack texture", "unity", "unreal", "godot", "gltf"],
+    status: "live",
+  },
+  {
+    id: "unity-mask-map-generator",
+    name: "Unity Mask Map Generator",
+    shortName: "Unity Mask Map",
+    tagline: "HDRP mask maps from metallic, AO and roughness maps",
+    icon: Layers2,
+    category: "game-dev",
+    keywords: ["unity mask map", "hdrp mask map", "mask map generator", "metallic smoothness", "ambient occlusion", "roughness to smoothness", "hdrp", "urp", "unity lit shader"],
+    status: "live",
+  },
+  {
+    id: "orm-texture-packer",
+    name: "ORM Texture Packer",
+    shortName: "ORM Packer",
+    tagline: "Occlusion, roughness and metallic in one texture for Unreal, glTF and Godot",
+    icon: Layers2,
+    category: "game-dev",
+    keywords: ["orm texture", "orm packer", "arm texture", "occlusion roughness metallic", "unreal", "gltf", "godot", "blender", "pack textures"],
+    status: "live",
+  },
+  {
     id: "reduce-image-colors",
     name: "Palette Reducer",
     shortName: "Palette Reducer",
@@ -1074,7 +1106,7 @@ export const popularTools: readonly Tool[] = popularIds.map(getTool).filter((too
  * Shipped recently: these get a NEW sticker and the "Fresh from the burrow"
  * strip on the home page. Prune entries after a couple of months.
  */
-const freshIds: readonly ToolId[] = ["unitypackage-to-glb", "convex-hull-generator", "unity-convex-mesh-collider", "godot-convex-collision-shape", "msdf-font-generator", "collision-shape-generator", "godot-collision-polygon", "phaser-matter-physics-shapes", "unitypackage-extractor", "unitypackage-to-zip", "unitypackage-to-fbx", "aseprite-converter", "aseprite-to-png", "aseprite-to-gif", "aseprite-to-sprite-sheet", "dds-converter", "png-to-dds", "dds-to-png", "tga-to-dds", "ktx2-converter", "tilemap-extractor", "skybox-converter", "audio-sprite-maker", "pbr-texture-generator", "wav-to-ogg", "animation-retargeter", "animation-combiner", "stl-to-glb", "glb-to-stl", "glb-to-obj", "image-to-pixel-art", "fbx-to-glb", "glb-to-usdz", "obj-to-glb", "gltf-to-glb", "autotile-generator", "3d-model-converter", "reduce-image-colors", "bitmap-font-generator", "seamless-texture-maker", "normal-map-generator", "sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif"];
+const freshIds: readonly ToolId[] = ["texture-channel-packer", "unity-mask-map-generator", "orm-texture-packer", "unitypackage-to-glb", "convex-hull-generator", "unity-convex-mesh-collider", "godot-convex-collision-shape", "msdf-font-generator", "collision-shape-generator", "godot-collision-polygon", "phaser-matter-physics-shapes", "unitypackage-extractor", "unitypackage-to-zip", "unitypackage-to-fbx", "aseprite-converter", "aseprite-to-png", "aseprite-to-gif", "aseprite-to-sprite-sheet", "dds-converter", "png-to-dds", "dds-to-png", "tga-to-dds", "ktx2-converter", "tilemap-extractor", "skybox-converter", "audio-sprite-maker", "pbr-texture-generator", "wav-to-ogg", "animation-retargeter", "animation-combiner", "stl-to-glb", "glb-to-stl", "glb-to-obj", "image-to-pixel-art", "fbx-to-glb", "glb-to-usdz", "obj-to-glb", "gltf-to-glb", "autotile-generator", "3d-model-converter", "reduce-image-colors", "bitmap-font-generator", "seamless-texture-maker", "normal-map-generator", "sound-effect-generator", "audio-trimmer", "sprite-sheet-to-gif"];
 export const freshTools: readonly Tool[] = freshIds.map(getTool).filter((tool) => tool.status === "live");
 export const isFresh = (id: string) => (freshIds as readonly string[]).includes(id);
 
@@ -1090,10 +1122,22 @@ export function getDeveloperToolsByGroup(group: DeveloperGroup): readonly Tool[]
   return tools.filter((tool) => tool.category === "developer" && tool.group === group);
 }
 
-/** Up to `limit` live tools, same category (then developer group) first. */
+/** Words a tool is about: its keywords and name, split into words, minus filler. */
+const topicWords = (tool: Tool) => new Set(
+  [...tool.keywords, tool.name].join(" ").toLowerCase().split(/[^a-z0-9.+]+/).filter((word) => word.length > 1 && !TOPIC_FILLER.has(word)),
+);
+const TOPIC_FILLER = new Set(["to", "and", "or", "for", "the", "of", "in", "from", "with", "converter", "convert", "generator", "maker", "tool", "online", "free", "file", "files"]);
+
+/**
+ * Up to `limit` live tools: same category (then developer group) first, and
+ * within that the ones sharing the most topic words, so a texture tool links
+ * to texture tools rather than whatever comes first in the registry.
+ */
 export function getRelatedTools(id: ToolId, limit = 4): readonly Tool[] {
   const tool = getTool(id);
-  const score = (other: Tool) => (other.category === tool.category ? 2 : 0) + (tool.group && other.group === tool.group ? 1 : 0);
+  const words = topicWords(tool);
+  const shared = (other: Tool) => [...topicWords(other)].filter((word) => words.has(word)).length;
+  const score = (other: Tool) => (other.category === tool.category ? 100 : 0) + (tool.group && other.group === tool.group ? 50 : 0) + Math.min(shared(other), 20);
   return tools
     .filter((other) => other.id !== id)
     .map((other, index) => ({ other, index, score: score(other) }))

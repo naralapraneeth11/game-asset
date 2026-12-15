@@ -575,6 +575,136 @@ export const toolSeo = {
       "orm texture"
     ]
   },
+  "texture-channel-packer": {
+    "title": "Texture Channel Packer – Mask Map and ORM",
+    "description": "Pack AO, roughness and metallic maps into one texture: Unity HDRP mask maps, metallic-smoothness, or ORM for Unreal and glTF. Unpack them too, in your browser.",
+    "h1": "Pack texture maps into one image's channels",
+    "intro": "Game engines save memory by storing several grayscale maps in the red, green, blue and alpha channels of one texture. Drop your maps, pick the layout your engine reads, and download the packed PNG, or split a packed texture back into separate maps.",
+    "steps": [
+      "Drop the maps for one or more materials. Names like Rock_AO.png and Rock_Roughness.png are matched into sets.",
+      "Check what each file is. The guess comes from its name, and you can change it.",
+      "Pick a layout: HDRP mask map, metallic-smoothness, ORM, or separate grayscale maps.",
+      "Download the packed PNG for each set, or every set at once as a ZIP."
+    ],
+    "faq": [
+      {
+        "q": "Which channel layouts can it write?",
+        "a": "Unity HDRP's mask map (metallic, occlusion, detail mask, smoothness), Unity's metallic-smoothness for the Built-in and URP Lit shaders, and ORM (occlusion, roughness, metallic) for Unreal, glTF and Godot. Separate maps writes one grayscale PNG per map."
+      },
+      {
+        "q": "Does it convert between roughness and smoothness?",
+        "a": "Yes. Smoothness is one minus roughness, so a roughness map is inverted when the layout wants smoothness, and the other way round. Gloss and glossiness maps count as smoothness."
+      },
+      {
+        "q": "What happens when a map is missing?",
+        "a": "Its channel is filled with a flat value you can set: full white for occlusion, no metal, and half rough unless you change it. Each result says which maps were filled in."
+      },
+      {
+        "q": "My maps aren't all the same size. Is that a problem?",
+        "a": "No. Every map in a set is stretched to the largest width and height with bilinear filtering, and the result names the maps that were resized."
+      },
+      {
+        "q": "Are the values changed on the way through?",
+        "a": "No. Files are read without color management or premultiplied alpha, so gray values land in their channel byte for byte. Import the packed texture with sRGB off, because it holds data rather than color."
+      },
+      {
+        "q": "Which file types does it read?",
+        "a": "PNG, JPEG, TGA, TIFF, PSD, WebP and BMP, up to 8192 pixels on a side. Nothing is uploaded: decoding and packing run in a web worker in your browser."
+      }
+    ],
+    "searches": [
+      "texture channel packer",
+      "channel packing textures",
+      "pack textures into rgba channels",
+      "combine grayscale maps into one texture",
+      "unpack orm texture",
+      "roughness to smoothness converter"
+    ]
+  },
+  "unity-mask-map-generator": {
+    "title": "Unity Mask Map Generator for HDRP",
+    "description": "Make an HDRP mask map from metallic, ambient occlusion, detail and roughness or smoothness maps. Roughness is inverted for you, and it all runs in your browser.",
+    "h1": "Make a Unity HDRP mask map",
+    "intro": "HDRP's Lit shader reads metallic, occlusion, a detail mask and smoothness from one Mask Map texture. Drop the separate maps from Substance, Quixel or a texture site and get a mask map that's ready to assign.",
+    "steps": [
+      "Drop the metallic, AO and roughness or smoothness maps, for one material or many.",
+      "Check the map types it guessed from the file names.",
+      "Set a value for anything missing, such as metallic on a surface that isn't metal.",
+      "Download the _MaskMap PNG and assign it to the Lit material's Mask Map with sRGB unticked."
+    ],
+    "faq": [
+      {
+        "q": "What goes in each channel of an HDRP mask map?",
+        "a": "Red holds metallic, green ambient occlusion, blue the detail mask and alpha smoothness. HDRP's Lit and LayeredLit shaders and its terrain layers read this layout."
+      },
+      {
+        "q": "My texture set has roughness, not smoothness. What do I do?",
+        "a": "Drop it as it is. Smoothness is one minus roughness, so the generator inverts the roughness map into the alpha channel. Glossiness maps go in unchanged."
+      },
+      {
+        "q": "Should the mask map be sRGB?",
+        "a": "No. Untick sRGB (Color Texture) in the texture's import settings, or Unity reads the metallic and smoothness values wrongly and the material looks too shiny or too dull."
+      },
+      {
+        "q": "What does the detail mask channel do?",
+        "a": "It says where the material's detail map shows: white shows it and black hides it. Without a detail map the channel is unused, so the default of white is fine."
+      },
+      {
+        "q": "Can it make the URP and Built-in metallic map instead?",
+        "a": "Yes. Choose Unity metallic-smoothness under Pack into to get metallic in RGB and smoothness in alpha, for the Standard and URP Lit shaders with Smoothness source set to Metallic Alpha."
+      }
+    ],
+    "searches": [
+      "unity mask map generator",
+      "hdrp mask map",
+      "how to make a mask map in unity",
+      "metallic smoothness map unity",
+      "roughness to smoothness unity",
+      "hdrp mask map from substance"
+    ]
+  },
+  "orm-texture-packer": {
+    "title": "ORM Texture Packer for Unreal, glTF and Godot",
+    "description": "Pack ambient occlusion, roughness and metallic maps into one ORM texture for Unreal Engine, glTF and Godot, or unpack an ORM back into maps, in your browser.",
+    "h1": "Pack an ORM texture",
+    "intro": "ORM keeps occlusion in red, roughness in green and metallic in blue, so a material gets all three from one texture. Drop the maps from any texture set, or an ARM map from Poly Haven, and download the packed PNG.",
+    "steps": [
+      "Drop AO, roughness and metallic maps. Several materials at once are grouped by name.",
+      "Check the map types and change any guess that's wrong.",
+      "Set flat values for missing maps, like metallic at zero for wood or stone.",
+      "Download each ORM PNG, or a ZIP with all of them."
+    ],
+    "faq": [
+      {
+        "q": "Which engines use ORM textures?",
+        "a": "Unreal Engine materials commonly read one, glTF keeps occlusion, roughness and metallic in the red, green and blue of a single image, and Godot's ORMMaterial3D takes it directly. Blender's glTF exporter writes the same layout."
+      },
+      {
+        "q": "Is ARM the same as ORM?",
+        "a": "Yes. Poly Haven calls it ARM, for ambient occlusion, roughness and metallic in the same order. Files named _arm are recognised as ORM."
+      },
+      {
+        "q": "My maps have smoothness or gloss instead of roughness. Will that work?",
+        "a": "Yes. Smoothness and gloss are inverted into roughness on the way in, so maps made for Unity pack into ORM correctly."
+      },
+      {
+        "q": "How do I set up the ORM texture in Unreal?",
+        "a": "Set the texture's Compression Settings to Masks (no sRGB), then connect R to Ambient Occlusion, G to Roughness and B to Metallic in the material."
+      },
+      {
+        "q": "Can it split an ORM back into separate maps?",
+        "a": "Yes. Mark the file as Packed ORM and choose Separate grayscale maps to get _AO, _Roughness and _Metallic PNGs."
+      }
+    ],
+    "searches": [
+      "orm texture packer",
+      "orm texture unreal",
+      "pack ao roughness metallic",
+      "arm texture poly haven",
+      "gltf occlusion roughness metallic",
+      "godot orm material"
+    ]
+  },
   "wav-to-ogg": {
     "title": "WAV to OGG Converter with Volume Matching",
     "description": "Convert WAV sound effects to small OGG Vorbis files at one matched loudness. Measures LUFS and true peak, limits only the peaks, and runs in your browser.",
