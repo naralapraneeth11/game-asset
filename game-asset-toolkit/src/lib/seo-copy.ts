@@ -575,6 +575,224 @@ export const toolSeo = {
       "orm texture"
     ]
   },
+  "texture-channel-packer": {
+    "title": "Texture Channel Packer – Mask Map and ORM",
+    "description": "Pack AO, roughness and metallic maps into one texture: Unity HDRP mask maps, metallic-smoothness, or ORM for Unreal and glTF. Unpack them too, in your browser.",
+    "h1": "Pack texture maps into one image's channels",
+    "intro": "Game engines save memory by storing several grayscale maps in the red, green, blue and alpha channels of one texture. Drop your maps, pick the layout your engine reads, and download the packed PNG, or split a packed texture back into separate maps.",
+    "steps": [
+      "Drop the maps for one or more materials. Names like Rock_AO.png and Rock_Roughness.png are matched into sets.",
+      "Check what each file is. The guess comes from its name, and you can change it.",
+      "Pick a layout: HDRP mask map, metallic-smoothness, ORM, or separate grayscale maps.",
+      "Download the packed PNG for each set, or every set at once as a ZIP."
+    ],
+    "faq": [
+      {
+        "q": "Which channel layouts can it write?",
+        "a": "Unity HDRP's mask map (metallic, occlusion, detail mask, smoothness), Unity's metallic-smoothness for the Built-in and URP Lit shaders, and ORM (occlusion, roughness, metallic) for Unreal, glTF and Godot. Separate maps writes one grayscale PNG per map."
+      },
+      {
+        "q": "Does it convert between roughness and smoothness?",
+        "a": "Yes. Smoothness is one minus roughness, so a roughness map is inverted when the layout wants smoothness, and the other way round. Gloss and glossiness maps count as smoothness."
+      },
+      {
+        "q": "What happens when a map is missing?",
+        "a": "Its channel is filled with a flat value you can set: full white for occlusion, no metal, and half rough unless you change it. Each result says which maps were filled in."
+      },
+      {
+        "q": "My maps aren't all the same size. Is that a problem?",
+        "a": "No. Every map in a set is stretched to the largest width and height with bilinear filtering, and the result names the maps that were resized."
+      },
+      {
+        "q": "Are the values changed on the way through?",
+        "a": "No. Files are read without color management or premultiplied alpha, so gray values land in their channel byte for byte. Import the packed texture with sRGB off, because it holds data rather than color."
+      },
+      {
+        "q": "Which file types does it read?",
+        "a": "PNG, JPEG, TGA, TIFF, PSD, WebP and BMP, up to 8192 pixels on a side. Nothing is uploaded: decoding and packing run in a web worker in your browser."
+      }
+    ],
+    "searches": [
+      "texture channel packer",
+      "channel packing textures",
+      "pack textures into rgba channels",
+      "combine grayscale maps into one texture",
+      "unpack orm texture",
+      "roughness to smoothness converter"
+    ]
+  },
+  "unity-mask-map-generator": {
+    "title": "Unity Mask Map Generator for HDRP",
+    "description": "Make an HDRP mask map from metallic, ambient occlusion, detail and roughness or smoothness maps. Roughness is inverted for you, and it all runs in your browser.",
+    "h1": "Make a Unity HDRP mask map",
+    "intro": "HDRP's Lit shader reads metallic, occlusion, a detail mask and smoothness from one Mask Map texture. Drop the separate maps from Substance, Quixel or a texture site and get a mask map that's ready to assign.",
+    "steps": [
+      "Drop the metallic, AO and roughness or smoothness maps, for one material or many.",
+      "Check the map types it guessed from the file names.",
+      "Set a value for anything missing, such as metallic on a surface that isn't metal.",
+      "Download the _MaskMap PNG and assign it to the Lit material's Mask Map with sRGB unticked."
+    ],
+    "faq": [
+      {
+        "q": "What goes in each channel of an HDRP mask map?",
+        "a": "Red holds metallic, green ambient occlusion, blue the detail mask and alpha smoothness. HDRP's Lit and LayeredLit shaders and its terrain layers read this layout."
+      },
+      {
+        "q": "My texture set has roughness, not smoothness. What do I do?",
+        "a": "Drop it as it is. Smoothness is one minus roughness, so the generator inverts the roughness map into the alpha channel. Glossiness maps go in unchanged."
+      },
+      {
+        "q": "Should the mask map be sRGB?",
+        "a": "No. Untick sRGB (Color Texture) in the texture's import settings, or Unity reads the metallic and smoothness values wrongly and the material looks too shiny or too dull."
+      },
+      {
+        "q": "What does the detail mask channel do?",
+        "a": "It says where the material's detail map shows: white shows it and black hides it. Without a detail map the channel is unused, so the default of white is fine."
+      },
+      {
+        "q": "Can it make the URP and Built-in metallic map instead?",
+        "a": "Yes. Choose Unity metallic-smoothness under Pack into to get metallic in RGB and smoothness in alpha, for the Standard and URP Lit shaders with Smoothness source set to Metallic Alpha."
+      }
+    ],
+    "searches": [
+      "unity mask map generator",
+      "hdrp mask map",
+      "how to make a mask map in unity",
+      "metallic smoothness map unity",
+      "roughness to smoothness unity",
+      "hdrp mask map from substance"
+    ]
+  },
+  "orm-texture-packer": {
+    "title": "ORM Texture Packer for Unreal, glTF and Godot",
+    "description": "Pack ambient occlusion, roughness and metallic maps into one ORM texture for Unreal Engine, glTF and Godot, or unpack an ORM back into maps, in your browser.",
+    "h1": "Pack an ORM texture",
+    "intro": "ORM keeps occlusion in red, roughness in green and metallic in blue, so a material gets all three from one texture. Drop the maps from any texture set, or an ARM map from Poly Haven, and download the packed PNG.",
+    "steps": [
+      "Drop AO, roughness and metallic maps. Several materials at once are grouped by name.",
+      "Check the map types and change any guess that's wrong.",
+      "Set flat values for missing maps, like metallic at zero for wood or stone.",
+      "Download each ORM PNG, or a ZIP with all of them."
+    ],
+    "faq": [
+      {
+        "q": "Which engines use ORM textures?",
+        "a": "Unreal Engine materials commonly read one, glTF keeps occlusion, roughness and metallic in the red, green and blue of a single image, and Godot's ORMMaterial3D takes it directly. Blender's glTF exporter writes the same layout."
+      },
+      {
+        "q": "Is ARM the same as ORM?",
+        "a": "Yes. Poly Haven calls it ARM, for ambient occlusion, roughness and metallic in the same order. Files named _arm are recognised as ORM."
+      },
+      {
+        "q": "My maps have smoothness or gloss instead of roughness. Will that work?",
+        "a": "Yes. Smoothness and gloss are inverted into roughness on the way in, so maps made for Unity pack into ORM correctly."
+      },
+      {
+        "q": "How do I set up the ORM texture in Unreal?",
+        "a": "Set the texture's Compression Settings to Masks (no sRGB), then connect R to Ambient Occlusion, G to Roughness and B to Metallic in the material."
+      },
+      {
+        "q": "Can it split an ORM back into separate maps?",
+        "a": "Yes. Mark the file as Packed ORM and choose Separate grayscale maps to get _AO, _Roughness and _Metallic PNGs."
+      }
+    ],
+    "searches": [
+      "orm texture packer",
+      "orm texture unreal",
+      "pack ao roughness metallic",
+      "arm texture poly haven",
+      "gltf occlusion roughness metallic",
+      "godot orm material"
+    ]
+  },
+  "pixel-art-rotator": {
+    "title": "Rotate Pixel Art Without Blur – RotSprite",
+    "description": "Rotate pixel art sprites by any angle with RotSprite: clean edges, no blur and no new colors. Quarter turns stay exact, up to 8× scale. Free, in your browser.",
+    "h1": "Rotate pixel art without blur",
+    "intro": "Ordinary image rotation smears pixel art into new colors, and nearest-neighbor rotation leaves it ragged. RotSprite, made by Xenowhirl for rotating Sonic sprites and offered in Aseprite, keeps outlines clean and uses only the sprite's own palette. Drop a sprite, pick an angle and download the PNG.",
+    "steps": [
+      "Drop a PNG, GIF, WebP or BMP sprite up to 512 × 512 pixels.",
+      "Drag the angle, type an exact one, or pick a common angle like 22.5° or 45°.",
+      "Choose a scale if you want it bigger, and compare RotSprite with plain nearest neighbor.",
+      "Download the rotated PNG."
+    ],
+    "faq": [
+      {
+        "q": "What is RotSprite?",
+        "a": "A pixel-art rotation method by Xenowhirl. The sprite is enlarged 8× with Scale2x, which rounds off stair-step edges, then rotated and sampled back down with nearest neighbor. Edges stay clean and every pixel keeps a color from the original."
+      },
+      {
+        "q": "Why not rotate the sprite in an image editor?",
+        "a": "Most editors blend neighboring pixels when they rotate, which blurs pixel art and adds colors outside your palette. Rotating without blending, nearest neighbor, keeps the palette but leaves jagged, broken outlines."
+      },
+      {
+        "q": "Does rotating add colors to my palette?",
+        "a": "No. Every output pixel is copied from the sprite, and the summary under the preview counts the colors to confirm it, so indexed and palette-swapped sprites keep working."
+      },
+      {
+        "q": "Are 90° and 180° turns exact?",
+        "a": "Yes. Quarter turns are done pixel for pixel, without the 8× step, so nothing moves or changes."
+      },
+      {
+        "q": "Why do some thin lines break up?",
+        "a": "A one-pixel diagonal line is thinner than a pixel once it's smoothed, so at some angles it falls between samples. Try a degree either side, keep Restore lost single pixels on, or touch the line up by hand."
+      },
+      {
+        "q": "How big can the sprite be?",
+        "a": "Up to 512 × 512 pixels, enlarged up to 8× on the way out, with results up to 4096 × 4096. A WebAssembly engine does the work in your browser, so the sprite is never uploaded."
+      }
+    ],
+    "searches": [
+      "rotate pixel art",
+      "rotsprite online",
+      "rotate pixel art without blur",
+      "pixel art rotation tool",
+      "rotate sprite without losing quality",
+      "rotsprite algorithm"
+    ]
+  },
+  "8-direction-sprite-generator": {
+    "title": "8 Direction Sprite Generator – RotSprite",
+    "description": "Turn one top-down sprite into 8, 16 or 64 directions with RotSprite pixel-art rotation. Get a sprite sheet, frame JSON and separate PNGs, free in your browser.",
+    "h1": "Make every direction of a top-down sprite",
+    "intro": "Cars, ships, tanks and turrets in top-down games need a frame for each direction they face. Drop one sprite and get all of them rotated with RotSprite, laid out in a sheet with the frame positions in JSON, ready for Godot, Unity, Phaser or GameMaker.",
+    "steps": [
+      "Drop a sprite drawn facing the way the first frame should face.",
+      "Pick how many directions you need and which way the frames turn.",
+      "Watch the spinning preview and adjust the method, scale or color tolerance.",
+      "Download the sheet with its JSON and the separate frames as a ZIP."
+    ],
+    "faq": [
+      {
+        "q": "How are the frames laid out?",
+        "a": "Up to 8 per row in order of angle, each in a cell big enough for the sprite at any angle, with the sprite centered. The JSON lists every frame's angle and rectangle, and the frames come as separate PNGs too."
+      },
+      {
+        "q": "Which way do the frames turn?",
+        "a": "Counter-clockwise by default, like math angles, so with 8 directions the third frame is the sprite turned 90° to the left. Switch to clockwise if your engine counts that way, and set a first-frame angle if the sprite isn't drawn facing the first direction."
+      },
+      {
+        "q": "Why does the sprite shift slightly between frames?",
+        "a": "RotSprite picks the sampling offset that keeps each frame's edges cleanest, which can move it by up to half a pixel. Turn off Avoid color boundaries for steadier positions with slightly rougher edges."
+      },
+      {
+        "q": "How many directions should I make?",
+        "a": "Eight is the classic set for simple vehicles. Sixteen or 32 look smoother for cars and ships that turn freely, and 64 suits slow-turning turrets. More frames make a bigger sheet, and the tool stops at 4096 × 4096 pixels."
+      },
+      {
+        "q": "Does it work for characters?",
+        "a": "Rotation suits things seen from straight above, like vehicles, ships and turrets. A character drawn at an angle needs each direction drawn by hand, because rotating it would tip it over rather than turn it around."
+      }
+    ],
+    "searches": [
+      "8 direction sprite generator",
+      "16 direction sprite",
+      "top down car sprite rotation",
+      "rotate sprite all directions",
+      "sprite rotation sheet",
+      "rotsprite sprite sheet"
+    ]
+  },
   "wav-to-ogg": {
     "title": "WAV to OGG Converter with Volume Matching",
     "description": "Convert WAV sound effects to small OGG Vorbis files at one matched loudness. Measures LUFS and true peak, limits only the peaks, and runs in your browser.",
@@ -2838,6 +3056,47 @@ export const toolSeo = {
       "unitypackage to folder",
       "unpack unitypackage",
       "unitypackage 7zip"
+    ]
+  },
+  "unitypackage-to-glb": {
+    "title": "Unitypackage to GLB with Materials",
+    "description": "Convert the models, prefabs and scenes in a .unitypackage to GLB with their Unity materials and textures, for Godot, Blender and three.js. No Unity needed.",
+    "h1": "Convert a .unitypackage to GLB",
+    "intro": "Asset Store and itch.io packs come as .unitypackage files, and their materials only make sense to Unity. Drop the package here to get each model, prefab or scene as a GLB with the materials Unity shows: colors, textures, normal maps, metal and smoothness.",
+    "steps": [
+      "Drop the .unitypackage file.",
+      "Pick a prefab or model to see it with its Unity materials, and download that one GLB.",
+      "Or select several and convert them all to GLB files in one ZIP, keeping their folders."
+    ],
+    "faq": [
+      {
+        "q": "What carries over from Unity?",
+        "a": "Each prefab's hierarchy, positions, built-in shapes like cubes and capsules, nested prefabs and models with their overrides, and the materials of Unity's Standard, URP and HDRP shaders: color, texture, normal map, metallic, smoothness, occlusion, emission, transparency and tiling. Scripts, lights, particles and terrain stay behind."
+      },
+      {
+        "q": "How are Unity's materials converted?",
+        "a": "Unity keeps smoothness in a texture's alpha and occlusion in green, while glTF wants roughness and metallic packed together and occlusion in red. The page repacks those channels, so the GLB looks the way the material looks in Unity."
+      },
+      {
+        "q": "Which texture formats work?",
+        "a": "PNG, JPEG, TGA, PSD and TIFF, the formats Asset Store packs use most. Textures are resized to the max size Unity's import settings give them."
+      },
+      {
+        "q": "Will the GLB work in Godot?",
+        "a": "Yes. GLB is Godot's preferred 3D format: drop the file into the project and it imports as a scene with its materials. Units are meters with Y up, as Godot expects."
+      },
+      {
+        "q": "Is the package uploaded?",
+        "a": "No. The package is unpacked and converted in your browser, so paid assets stay on your computer."
+      }
+    ],
+    "searches": [
+      "unitypackage to glb",
+      "unitypackage to godot",
+      "convert unity prefab to glb",
+      "unity asset store to godot",
+      "unitypackage to gltf",
+      "unitypackage to blender with materials"
     ]
   },
   "unitypackage-to-fbx": {

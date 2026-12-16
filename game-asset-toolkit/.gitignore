@@ -20,3 +20,5 @@
 /src/tools/aseprite/rust/ase-engine/target/
 /src/tools/bitmap-font/rust/msdf-engine/target/
 /src/tools/convex-hull/rust/hull-engine/target/
+/src/tools/unitypackage/rust/tiff-engine/target/
+/src/tools/pixel-rotator/rust/rotsprite-engine/target/

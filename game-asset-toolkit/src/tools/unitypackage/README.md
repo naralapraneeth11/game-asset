@@ -1,9 +1,11 @@
 # Unitypackage Extractor
 
-There are three pages: `/unitypackage-extractor`, `/unitypackage-to-zip` and
-`/unitypackage-to-fbx`. All three use one component, `UnitypackageExtractor`.
-The mode sets what starts selected and shown. The FBX page starts with models
-and textures selected and the 3D models filter on.
+There are four pages: `/unitypackage-extractor`, `/unitypackage-to-zip`,
+`/unitypackage-to-fbx` and `/unitypackage-to-glb`. All use one component,
+`UnitypackageExtractor`. The mode sets what starts selected and shown. The
+FBX page starts with models and textures selected and the 3D models filter
+on; the GLB page starts with every model, prefab and scene selected and the
+Convert to GLB panel first.
 
 It opens a `.unitypackage` without Unity. You can browse the original folder
 tree, preview files, and save the files you pick as a ZIP or straight into a
@@ -65,8 +67,8 @@ dots and spaces are removed.
 
 - PNG, JPEG, GIF, WebP, BMP, SVG: `<img>`. Textures of 128 px or smaller are
   scaled by a whole number, without smoothing.
-- TGA (`decodeTga` from the DDS tool) and PSD/PSB (`psd.ts`): decoded in the
-  worker and drawn to a canvas.
+- TGA (`decodeTga` from the DDS tool), PSD/PSB (`psd.ts`) and TIFF (`tiff.ts`,
+  the Rust engine below): decoded in the worker and drawn to a canvas.
 - FBX, OBJ, glTF, GLB, STL, PLY: the 3D converter's three.js viewer, loaded
   on demand. Package textures are matched to the model by file name; the
   nearest folder wins. Browsers can't show PSDs, so any PSD named in the
@@ -100,6 +102,58 @@ Against Pillow on psd-tools' 652 test files:
 | Different on purpose | 9 | Pillow inverts 1-bit images. It also ignores extra gray and CMYK channels. |
 | Clear error | 6 | 5 Lab files, and one test file that is itself truncated |
 | Not compared | 78 | Pillow can't open 16- or 32-bit files, or PSBs |
+
+## GLB conversion
+
+Models, prefabs and scenes open in a "With materials (GLB)" view, and the
+Convert to GLB panel writes the selected ones as GLB files in a ZIP that keeps
+their folders. `unity-convert.ts` (three.js, loaded with the 3D viewer) does
+the work:
+
+- **YAML** (`unity-yaml.ts`): Unity's subset, with 64-bit file IDs kept as
+  strings. It reads all 533 Unity files of ML-Agents' examples exactly as
+  PyYAML does.
+- **IDs inside models** (`unity-ids.ts`): a prefab names a mesh, material or
+  renderer inside an FBX by fileID. The `.meta`'s `internalIDToNameTable` and
+  legacy `fileIDToRecycleName` come first; otherwise Unity generates the ID as
+  the signed xxHash64 of `Type:<Class>-><Name><n>`, which was worked out from
+  and checked against real prefabs.
+- **Materials** (`unity-material.ts`): Standard, Standard (Specular setup),
+  Autodesk Interactive (roughness), URP Lit/Simple Lit/Unlit, HDRP Lit/Unlit,
+  and custom shaders by Unity's usual property names. Channels are repacked for
+  glTF: metallic R + smoothness A (or the base map's A) become roughness G +
+  metallic B; occlusion moves from G to R; HDRP's mask map becomes one ORM
+  texture with its remap ranges. Colors are converted from sRGB, emission
+  keeps HDR intensity, and the render mode, cutoff, culling and tiling carry
+  over. Textures are resized to the import's max size, use point filtering
+  when Unity does, and flip green when the importer says to.
+- **Models** load with the 3D viewer, are scaled to meters the way Unity's
+  importer scales them (file units and Scale Factor), and get the materials
+  Unity's importer would give them: `externalObjects` remaps, the legacy
+  Materials-folder search, or their own. FBX pivots are baked as Unity does,
+  so a mesh used on its own sits where Unity puts it.
+- **Prefabs and scenes**: GameObjects and Transforms (left-handed, so X is
+  mirrored), Unity's built-in meshes at Unity's sizes, nested prefabs and
+  models with their overrides (transforms, names, activity, renderer
+  materials), stripped objects, and Unity's XOR IDs for objects inside nested
+  instances. Inactive objects and disabled renderers are left out, as are
+  LOD1 and lower by default. Scripts, lights, cameras, particles and terrain
+  are not converted.
+- **Export**: GLTFExporter with TRS nodes, binary.
+
+Checked on ML-Agents' example assets (Apache-2.0), packed as a
+`.unitypackage`: 111 models, prefabs and scenes convert in about 7 s; every
+GLB passes the Khronos glTF Validator with no errors; each of 44 FBX meshes
+that carries a BoxCollider in its prefab shares at least 4 of the 6 faces of
+the box Unity fitted to it (18 share all 6; the rest are colliders drawn over
+part of a mesh); Godot 4.4 imports the GLBs with the same meshes, materials
+and textures.
+
+The TIFF engine (`rust/tiff-engine`, built with `npm run build:tiff-rust`) is
+the `tiff` crate with LZW, Deflate, PackBits and JPEG, plus palette and planar
+images the crate itself refuses (rewritten as one-channel images first) and
+YCbCr from JPEG. Of Pillow's 109 test TIFFs it decodes 78, matching tifffile;
+the rest are fax, Lab, LZMA, WebP-in-TIFF and deliberately broken files.
 
 ## Saving
 

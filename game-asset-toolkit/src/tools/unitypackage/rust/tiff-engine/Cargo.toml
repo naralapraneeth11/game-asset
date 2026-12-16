@@ -1,0 +1,22 @@
+[package]
+name = "tiff-engine"
+version = "0.1.0"
+edition = "2021"
+description = "Decodes TIFF textures to RGBA for the Unitypackage tools, compiled to WebAssembly"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+tiff = { version = "=0.10.3", default-features = false, features = ["deflate", "lzw", "jpeg"] }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[dev-dependencies]
+tiff = { version = "=0.10.3", features = ["lzw"] }

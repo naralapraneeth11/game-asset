@@ -60,7 +60,7 @@ export type PreviewKind = "image" | "decoded-image" | "audio" | "video" | "model
 export function previewKind(name: string): PreviewKind {
   const ext = extensionOf(name);
   if (["png", "jpg", "jpeg", "gif", "webp", "bmp", "svg"].includes(ext)) return "image";
-  if (["tga", "psd", "psb"].includes(ext)) return "decoded-image";
+  if (["tga", "psd", "psb", "tif", "tiff"].includes(ext)) return "decoded-image";
   if (["wav", "mp3", "ogg", "flac", "aif", "aiff"].includes(ext)) return "audio";
   if (["mp4", "webm", "mov", "m4v", "ogv"].includes(ext)) return "video";
   if (["fbx", "obj", "gltf", "glb", "stl", "ply", "vrm"].includes(ext)) return "model";
