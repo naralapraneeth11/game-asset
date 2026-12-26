@@ -25,6 +25,7 @@ function SectionHeading({ id, sticker, stickerClass, title, highlight, intro }: 
 }
 
 const ticker = [
+  { sound: "Action!", text: "Webcam to mocap", color: "text-pop-butter" },
   { sound: "Chomp!", text: "Images squished", color: "text-pop-pink" },
   { sound: "Chop!", text: "Sprite sheets split", color: "text-pop-butter" },
   { sound: "Boop!", text: "WAV to OGG", color: "text-pop-mint" },

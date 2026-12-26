@@ -1,0 +1,20 @@
+[package]
+name = "mocap-engine"
+version = "0.1.0"
+edition = "2021"
+description = "Markerless motion capture engine: calibration, skeleton solving, foot locking, export"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+# No dependencies on purpose: builds anywhere, tiny .wasm, same code in browser and server.
+
+[profile.release]
+opt-level = 3
+lto = true
+panic = "abort"
+codegen-units = 1
+strip = true
+
+[profile.test]
+opt-level = 3

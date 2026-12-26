@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { site } from "@/lib/site";
 import { homeSeo } from "@/lib/seo-copy";
 import { ogImage, pageMetadata, serializeJsonLd, siteJsonLd } from "@/lib/seo";
+import { FlagshipBand } from "@/components/home/FlagshipBand";
 import { HomeHero } from "@/components/home/HomeHero";
 import { LogoGlyph } from "@/components/shell/Logo";
 import { FreshStrip, HowItWorks, Issues, Ticker, Warren, WhyPanels } from "@/components/home/HomeSections";
@@ -24,7 +25,7 @@ export default function Home() {
         <p className="mx-auto mt-6 max-w-xl text-pretty text-lg leading-relaxed text-muted-foreground">
           Sprites, game audio, pixel art, video, images and code. {site.promise}
         </p>
-        <HomeHero />
+        <HomeHero flagship={<FlagshipBand className="mx-auto mt-14 max-w-[1200px] text-left" />} />
       </section>
 
       <Ticker />

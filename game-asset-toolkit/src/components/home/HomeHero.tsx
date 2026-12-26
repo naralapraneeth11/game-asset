@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, AudioLines, Film, Grid3x3, Search, Sparkles, Star, X } from "lucide-react";
@@ -16,8 +16,9 @@ const quick = ["mp4", "sprite", "ogg", "png", "pixel", "json"];
  * The hero's three panels: game-dev pitch, the bunny with the search box,
  * and the zero-uploads promise. Below them, search results or the "Start
  * here" picks.
+ * The flagship band sits between the two until someone searches.
  */
-export function HomeHero() {
+export function HomeHero({ flagship }: { flagship?: ReactNode }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
@@ -126,6 +127,8 @@ export function HomeHero() {
           </div>
         </div>
       </div>
+
+      {!results && flagship}
 
       <div className="mx-auto mt-16 max-w-[1200px] text-left">
         {results ? (

@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Crown } from "lucide-react";
 import { isFresh, type Tool } from "@/lib/tools";
 import { ToolLink } from "@/components/shell/ToolLink";
 import { categoryTone } from "@/components/brand/tones";
@@ -24,7 +24,9 @@ export function ToolCard({ tool, className }: { tool: Tool; className?: string }
       <span className="min-w-0 flex-1 pr-5">
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="text-[15px] font-semibold leading-snug tracking-[-0.01em] text-foreground">{tool.name}</span>
-          {fresh && <span className="sticker bg-pop-carrot !px-1.5 !py-px !text-[10px] !shadow-none">New</span>}
+          {tool.flagship
+            ? <span className="sticker bg-pop-butter !gap-1 !px-1.5 !py-px !text-[10px] !shadow-none"><Crown className="h-3 w-3" strokeWidth={2.6} aria-hidden />Flagship</span>
+            : fresh && <span className="sticker bg-pop-carrot !px-1.5 !py-px !text-[10px] !shadow-none">New</span>}
         </span>
         <span className="mt-1 block text-[13px] leading-relaxed text-muted-foreground">{tool.tagline}</span>
       </span>

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { notFound } from "next/navigation";
 import { CloudOff, ShieldCheck, WifiOff } from "lucide-react";
 import { getCategory, getRelatedTools, getTool, type ToolId } from "@/lib/tools";
-import { privacyNote, toolSeo } from "@/lib/seo-copy";
+import { privacyNote, toolSeo, type ToolSeo } from "@/lib/seo-copy";
 import { serializeJsonLd, toolJsonLd } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import { Breadcrumb } from "@/components/shell/Breadcrumb";
@@ -19,16 +19,20 @@ const widths = { narrow: "max-w-[1000px]", default: "max-w-[1200px]", wide: "max
  * then how-to, privacy note and FAQ, then related tools. Everything except
  * the tool UI comes from the registry and src/lib/seo-copy.ts.
  *
+ * `studio` is for tools that are an app in themselves: a one-line header, and
+ * the tool as wide as the window.
+ *
  * The comic styling stays around the edges; the work area in the middle is
  * kept calm.
  */
-export function ToolPage({ id, children, width = "default" }: { id: ToolId; children: ReactNode; width?: keyof typeof widths }) {
+export function ToolPage({ id, children, width = "default", studio = false }: { id: ToolId; children: ReactNode; width?: keyof typeof widths; studio?: boolean }) {
   const tool = getTool(id);
   if (tool.status !== "live" && process.env.NODE_ENV === "production") notFound();
   const category = getCategory(tool.category);
   const tone = categoryTone[tool.category];
-  const seo = toolSeo[id];
+  const seo: ToolSeo = toolSeo[id];
   const related = getRelatedTools(id);
+  const crumbs = [{ name: "Home", href: "/" }, { name: category.label, href: category.href }, { name: tool.name, href: tool.href }];
   const container = cn("mx-auto w-full px-4 sm:px-6 lg:px-8", widths[width]);
 
   return (
@@ -40,8 +44,16 @@ export function ToolPage({ id, children, width = "default" }: { id: ToolId; chil
             Hidden tool: off navigation and the sitemap, and returns 404 in production until its engine ships.
           </p>
         )}
-        <header className="pt-6 sm:pt-8">
-          <Breadcrumb items={[{ name: "Home", href: "/" }, { name: category.label, href: category.href }, { name: tool.name, href: tool.href }]} />
+        {studio ? (
+          <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2 pt-5">
+            <div className="min-w-0">
+              <Breadcrumb items={crumbs} />
+              <h1 className="display mt-3 text-balance text-[28px] sm:text-[36px]">{seo.h1}</h1>
+            </div>
+            <p className="max-w-xl text-pretty text-[14px] leading-relaxed text-muted-foreground">{seo.intro}</p>
+          </header>
+        ) : <header className="pt-6 sm:pt-8">
+          <Breadcrumb items={crumbs} />
           <div className="mt-5 flex items-start gap-4 sm:gap-5">
             <span aria-hidden className={cn("mt-1 hidden h-14 w-14 shrink-0 -rotate-6 items-center justify-center rounded-2xl border-2 border-pop-ink text-pop-ink shadow-pop sm:flex", tone.pop)}>
               <tool.icon className="h-7 w-7" strokeWidth={2.1} />
@@ -56,9 +68,10 @@ export function ToolPage({ id, children, width = "default" }: { id: ToolId; chil
               </ul>
             </div>
           </div>
-        </header>
-        <div className="mt-8">{children}</div>
+        </header>}
+        {!studio && <div className="mt-8">{children}</div>}
       </div>
+      {studio && <div className="mx-auto mt-5 w-full max-w-[1900px] px-3 sm:px-5">{children}</div>}
 
       <div className={cn(container, "mt-24")}>
         <section aria-labelledby="how-to">
@@ -78,7 +91,7 @@ export function ToolPage({ id, children, width = "default" }: { id: ToolId; chil
             <div className="min-w-0 flex-1">
               <span className="sticker bg-pop-mint"><ShieldCheck className="h-3.5 w-3.5" strokeWidth={2.6} aria-hidden />Private by design</span>
               <h2 id="privacy" className="display mt-4 text-[24px]">Your files stay in the burrow</h2>
-              <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{privacyNote}</p>
+              <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{seo.privacy ?? privacyNote}</p>
             </div>
             <BunnyBurrow width={130} rise={0.88} className="hidden self-end sm:block" />
           </section>

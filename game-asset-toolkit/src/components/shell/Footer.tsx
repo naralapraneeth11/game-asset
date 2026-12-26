@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { categories } from "@/lib/tools";
+import { categories, flagship } from "@/lib/tools";
 import { site } from "@/lib/site";
 import { Bunny } from "@/components/brand/Bunny";
 import { LogoMark } from "./Logo";
+import { ToolLink } from "./ToolLink";
 
 const siteLinks = [
   { name: "About", href: "/about" },
@@ -33,6 +34,7 @@ export function Footer() {
           <nav aria-label="Tool categories">
             <h2 className="eyebrow">Tools</h2>
             <ul className="mt-4 space-y-2.5 text-[15px]">
+              {flagship && <li><ToolLink tool={flagship} className={link}>{flagship.name}</ToolLink></li>}
               {categories.map((category) => (
                 <li key={category.id}><Link href={category.href} className={link}>{category.label}</Link></li>
               ))}
