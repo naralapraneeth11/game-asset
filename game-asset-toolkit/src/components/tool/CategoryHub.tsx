@@ -1,10 +1,11 @@
-import { developerGroups, getCategory, getDeveloperToolsByGroup, getToolsByCategory, type ToolCategory } from "@/lib/tools";
+import { developerGroups, flagship, getCategory, getDeveloperToolsByGroup, getToolsByCategory, type ToolCategory } from "@/lib/tools";
 import { hubSeo } from "@/lib/seo-copy";
 import { hubJsonLd, serializeJsonLd } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import { Breadcrumb } from "@/components/shell/Breadcrumb";
 import { Bunny } from "@/components/brand/Bunny";
 import { categoryTone } from "@/components/brand/tones";
+import { FlagshipBand } from "@/components/home/FlagshipBand";
 import { Faq } from "./Faq";
 import { ToolCard } from "./ToolCard";
 
@@ -16,7 +17,7 @@ export function CategoryHub({ id }: { id: ToolCategory }) {
   const list = getToolsByCategory(id);
   const groups = id === "developer"
     ? developerGroups.map((group) => ({ name: group as string, tools: getDeveloperToolsByGroup(group) })).filter((group) => group.tools.length)
-    : [{ name: "", tools: list }];
+    : [{ name: "", tools: list.filter((tool) => !tool.flagship) }];
 
   return (
     <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
@@ -42,6 +43,8 @@ export function CategoryHub({ id }: { id: ToolCategory }) {
           </div>
         </div>
       </header>
+
+      {flagship?.category === id && <FlagshipBand className="mt-12" />}
 
       <div className="mt-12 space-y-12">
         {groups.map((group) => (

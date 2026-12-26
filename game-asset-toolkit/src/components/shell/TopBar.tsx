@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown, Menu, Search, X } from "lucide-react";
-import { categories, getToolsByCategory } from "@/lib/tools";
+import { ChevronDown, Crown, Menu, Search, X } from "lucide-react";
+import { categories, flagship, getToolsByCategory } from "@/lib/tools";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import { categoryTone } from "@/components/brand/tones";
@@ -94,6 +94,18 @@ export function TopBar() {
           <ChevronDown className={cn("h-4 w-4 transition-transform", menuOpen && "rotate-180")} aria-hidden />
         </button>
 
+        {/* The flagship has a place of its own, at every width, rather than a line in the menu. */}
+        {flagship && (
+          <ToolLink
+            tool={flagship}
+            aria-current={pathname === flagship.href ? "page" : undefined}
+            className="ml-1 inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-xl border-2 border-pop-ink bg-pop-butter px-2.5 text-sm font-bold text-pop-ink shadow-[2px_2px_0_var(--pop-shadow-color)] transition-transform hover:-translate-y-0.5 active:translate-y-0.5 aria-[current=page]:bg-pop-carrot sm:px-3"
+          >
+            <Crown className="h-4 w-4 shrink-0" strokeWidth={2.4} aria-hidden />
+            <span className="max-[439px]:sr-only">{flagship.name}</span>
+          </ToolLink>
+        )}
+
         <div className="flex-1" />
 
         <button
@@ -134,7 +146,7 @@ export function TopBar() {
         >
           <nav aria-label="All tools" className="grid gap-8 p-5 sm:grid-cols-2 md:p-6 lg:grid-cols-4">
             {categories.map((category) => {
-              const list = getToolsByCategory(category.id);
+              const list = getToolsByCategory(category.id).filter((tool) => !tool.flagship);
               if (!list.length) return null;
               return (
                 <div key={category.id} className="min-w-0">

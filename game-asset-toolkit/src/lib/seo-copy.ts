@@ -31,6 +31,8 @@ export interface ToolSeo {
   steps: readonly string[];
   /** 4–6 real questions. */
   faq: readonly Faq[];
+  /** Replaces the shared privacy note when a tool keeps something, such as saved takes. */
+  privacy?: string;
   /** Phrases this page targets. Internal planning only; never rendered. */
   searches: readonly string[];
 }
@@ -791,6 +793,55 @@ export const toolSeo = {
       "rotate sprite all directions",
       "sprite rotation sheet",
       "rotsprite sprite sheet"
+    ]
+  },
+  "mocap-studio": {
+    "title": "Free Motion Capture from Webcam or Video",
+    "description": "Free browser motion capture: film yourself with a webcam or open a video and get a 3D animation with hands. Export FBX, GLB or BVH. Nothing is uploaded.",
+    "h1": "Motion capture from your webcam",
+    "intro": "Stand in front of a camera, or open a video, and record a 3D animation of your whole body and fingers. Preview it on your own character, fix it on the timeline, and export FBX, GLB or BVH.",
+    "steps": [
+      "Turn on the camera, type your height, and stand 8 to 9 feet back so your whole body is in view.",
+      "Press Start take and match the outline in a T-pose for about 3 seconds. That measures your body and the camera.",
+      "Perform after the countdown. Press Stop or Space, or hold a T-pose for a second, to finish.",
+      "Trim the take, bridge any stretch the camera couldn't see, load your character if you have one, and export."
+    ],
+    "faq": [
+      {
+        "q": "Do I need a suit, markers or special hardware?",
+        "a": "No. One ordinary webcam or a video file is enough, and it runs in Chrome or Edge. A computer with a graphics card tracks more frames per second, which gives cleaner motion. Good light and a plain background help more than an expensive camera."
+      },
+      {
+        "q": "How accurate is motion capture from one camera?",
+        "a": "Good enough for game animation, previs and blocking, not for biomechanics. One camera can't measure depth well, so movements toward or away from it, limbs hidden behind the body and fast spins are the weak spots. The timeline marks stretches the camera couldn't see in red so you know where to look."
+      },
+      {
+        "q": "Can I put the motion on my own character?",
+        "a": "Yes. Load a GLB, glTF, VRM or FBX character with a humanoid skeleton, such as one from Mixamo, VRoid or a Blender rig. The studio matches the bones by name, corrects the starting pose, scales the steps to its legs and keeps the feet on the ground."
+      },
+      {
+        "q": "Which export format should I pick?",
+        "a": "FBX for Unity, Unreal, Maya and Blender. GLB for Godot, three.js and the web, with the mesh included. BVH for tools that want a plain skeleton. The skeleton uses Mixamo's bone names, so most retargeting tools recognise it."
+      },
+      {
+        "q": "Can I use a video instead of the camera?",
+        "a": "Yes. Open a video with one person fully in view, filmed by a camera that doesn't move. It's tracked frame by frame with the most accurate model. A T-pose anywhere in the clip improves the measurements. Without one, body proportions are estimated."
+      },
+      {
+        "q": "Why is the first start slow?",
+        "a": "The tracking models download once, about 31 MB for live capture and another 31 MB for the most accurate model. After that your browser keeps them, so the next visit starts quickly."
+      }
+    ],
+    "privacy": "Your camera picture and videos never leave this device. Tracking, solving and export all run in your browser, and this page blocks every connection to other servers, including the usage statistics Google's tracking library tries to send. Takes, with their video, are saved in this browser until you delete them or clear the site's data.",
+    "searches": [
+      "webcam motion capture",
+      "free motion capture software",
+      "video to animation ai free",
+      "markerless motion capture online",
+      "ai mocap free",
+      "video to fbx animation",
+      "video to bvh",
+      "vrm motion capture webcam"
     ]
   },
   "wav-to-ogg": {

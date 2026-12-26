@@ -1,7 +1,8 @@
 import path from "node:path";
 import type { NextConfig } from "next";
+import { withMocapStudio } from "./src/tools/mocap-studio/config/next";
 import { withVideoEditor } from "./src/tools/video-editor/config/next";
-import { LEGACY_REDIRECTS, VIDEO_ROUTES } from "./src/lib/routes";
+import { LEGACY_REDIRECTS, MOCAP_ROUTE, VIDEO_ROUTES } from "./src/lib/routes";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -34,4 +35,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default withVideoEditor(nextConfig, VIDEO_ROUTES);
+export default withMocapStudio(withVideoEditor(nextConfig, VIDEO_ROUTES), MOCAP_ROUTE);

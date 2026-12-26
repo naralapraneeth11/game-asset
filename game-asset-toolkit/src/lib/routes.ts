@@ -10,6 +10,9 @@
  */
 export const VIDEO_ROUTES = ["/video-compressor", "/video-converter", "/video-to-gif", "/video-editor", "/mp4-to-mp3", "/mov-to-mp4", "/mp4-to-gif", "/webm-to-mp4", "/wav-to-ogg", "/mp3-to-ogg", "/audio-sprite-maker"] as const;
 
+/** Mocap Studio, which sends its own Content-Security-Policy. Must match the tool marked `ownDocument`. */
+export const MOCAP_ROUTE = "/mocap-studio";
+
 /**
  * Permanent redirects from pre-launch URLs, in case a preview link was shared.
  * After launch, every renamed or removed page needs an entry here.

@@ -32,6 +32,8 @@ const components = [
   { name: "fdsm 0.8.0 and fdsm-ttf-parser 0.2.0 with ttf-parser 0.25.1, nalgebra, image and smaller crates, compiled to WebAssembly", license: "MIT (dependencies MIT, Apache-2.0 or Zlib)", source: "https://gitlab.com/Kyarei/fdsm", used: "MSDF Font Generator" },
   { name: "Parry 0.31.1 (parry3d, by Dimforge) with glam, simba and smaller crates, compiled to WebAssembly", license: "Apache-2.0 (dependencies MIT, Apache-2.0 or Zlib)", source: "https://github.com/dimforge/parry", used: "Convex Hull Collision Generator" },
   { name: "tiff 0.10.3 (image-rs) with weezl, flate2, miniz_oxide, zune-jpeg and smaller crates, compiled to WebAssembly", license: "MIT (dependencies MIT, Apache-2.0 or Zlib)", source: "https://github.com/image-rs/image-tiff", used: "Unitypackage tools (TIFF textures)" },
+  { name: "MediaPipe Tasks Vision 1.5.0, with the BlazePose, hand and face landmark models (Google)", license: "Apache-2.0", source: "https://github.com/google-ai-edge/mediapipe", used: "Mocap Studio" },
+  { name: "three.js 0.187.0", license: "MIT", source: "https://github.com/mrdoob/three.js", used: "Mocap Studio and the 3D tools" },
   { name: "Matter.js 0.20.0", license: "MIT", source: "https://github.com/liabru/matter-js", used: "Collision Shape Generator (the physics test box)" },
   { name: "sfxr sound model by Tomas Pettersson", license: "MIT", source: "https://www.drpetter.se/project_sfxr.html", used: "Retro Sound Effect Generator (a new TypeScript implementation of its synthesis)" },
   { name: "Next.js, React", license: "MIT", source: "https://github.com/vercel/next.js", used: "The site" },
@@ -96,7 +98,7 @@ export default function LicensesPage() {
             </tbody>
           </table>
         </div>
-        <p className="text-sm">Codec license files for the Image Compressor are served with the codecs under <code className="font-mono text-[13px]">/tools/image-compressor/v2/codecs/</code>.</p>
+        <p className="text-sm">Codec license files for the Image Compressor are served with the codecs under <code className="font-mono text-[13px]">/tools/image-compressor/v2/codecs/</code>. MediaPipe&apos;s license and notices are at <a href="/tools/mocap-studio/vendor/1.5.0/NOTICE.txt">/tools/mocap-studio/vendor/1.5.0/NOTICE.txt</a>.</p>
       </section>
 
       <section>

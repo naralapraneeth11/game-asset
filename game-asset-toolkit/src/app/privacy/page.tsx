@@ -20,7 +20,8 @@ export default function PrivacyPage() {
         <h2>Your files and text</h2>
         <p>
           Every tool on {site.name} processes files and text inside your browser, using JavaScript, WebAssembly and web workers. Nothing you
-          drop, paste or type is uploaded, logged or stored on a server. Closing the tab discards it.
+          drop, paste or type is uploaded, logged or stored on a server. Unless a tool below says it keeps something, closing the tab
+          discards it.
         </p>
         <p>
           The video tools may keep exports in your browser&apos;s private storage (the origin private file system) until you save them or
@@ -32,9 +33,23 @@ export default function PrivacyPage() {
         <h2>What is stored in your browser</h2>
         <ul>
           <li>Your theme choice (light, dark or system), in local storage.</li>
+          <li>
+            Mocap Studio saves your takes, including the camera video recorded with them, in your browser&apos;s database so you can come back
+            to them. Delete a take in the studio, or clear this site&apos;s data, to remove it. It also remembers your height and camera
+            settings.
+          </li>
           <li>Offline files for the Image Compressor, only if you choose Prepare for offline. You can remove them from the tool at any time.</li>
         </ul>
         <p>There are no accounts, no cookies and no advertising or analytics scripts.</p>
+      </section>
+
+      <section>
+        <h2>Camera</h2>
+        <p>
+          Only Mocap Studio asks for your camera, and only after you press Turn on camera. The picture is analysed on your device and never
+          sent anywhere. The tracking library it uses, Google&apos;s MediaPipe, tries to send usage statistics to Google; the page blocks
+          that, along with every other connection to another server.
+        </p>
       </section>
 
       <section>
